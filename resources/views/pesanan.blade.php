@@ -26,6 +26,17 @@
                     default => $ord->status,
                 },
             };
+            $badgeClass = match($statusRaw) {
+                'menunggu verifikasi' => 'bg-amber-50 text-amber-800 border-amber-300',
+                default => match($statusKey) {
+                    'menunggu_pembayaran' => 'bg-amber-100 text-amber-900 border-amber-300',
+                    'diproses' => 'bg-blue-100 text-blue-900 border-blue-300',
+                    'dikirim' => 'bg-indigo-100 text-indigo-900 border-indigo-300',
+                    'selesai' => 'bg-emerald-100 text-emerald-900 border-emerald-300',
+                    'dibatalkan' => 'bg-rose-100 text-rose-900 border-rose-300',
+                    default => 'bg-stone-100 text-stone-900 border-stone-300',
+                },
+            };
             $trackingNo = $ord->tracking_number ?: ($ord->shipment?->tracking_number ?: ($ord->shipment?->no_resi ?: 'JNE-88291039912'));
             $ordCourier = $ord->shipment?->ekspedisi ?: ($ord->shipment?->courier ?: 'JNE Reguler');
             $firstItem = $ord->items->first();
@@ -41,13 +52,25 @@
                 $initialBatasBayar = sprintf('%02d jam %02d menit', $totalHours, $diff->i);
             }
 
+            // Hitung subtotal produk, ongkos kirim, dan diskon untuk rincian pembayaran
+            $ordSubtotal = (float) $ord->items->sum(fn($it) => $it->price * $it->quantity);
+            $ordOngkir = (float) ($ord->shipping_cost ?? max(0, $ord->total_price - $ordSubtotal));
+            $ordDiskon = (float) max(0, ($ordSubtotal + $ordOngkir) - $ord->total_price);
+
+            // Bersihkan alamat pengiriman dari tag kurir internal [Kurir: ...]
+            $cleanAddress = trim(preg_replace('/\[Kurir:.*?\]/i', '', (string) ($ord->address ?? '')));
+            $cleanAddress = rtrim($cleanAddress, " ,•-");
+
             $orderItems = [];
             foreach ($ord->items as $it) {
                 $itReviewed = isset($reviewMap[$ord->id][$it->produk_id]);
                 $itReview = $reviewMap[$ord->id][$it->produk_id] ?? null;
+                $cleanItemName = trim(preg_replace('/\s*\([^)]*\)\s*$/', '', (string) ($it->produk_name ?? '')));
                 $orderItems[] = [
                     'produk_id' => (int) $it->produk_id,
                     'nama' => (string) ($it->produk_name ?? ''),
+                    'cleanNama' => $cleanItemName ?: (string) ($it->produk_name ?? ''),
+                    'varian' => 'Ukuran: ' . ($it->ukuran ?: 'All Size'),
                     'harga' => (float) $it->price,
                     'qty' => (int) $it->quantity,
                     'gambar' => (string) ($it->produk ? $it->produk->gambar_url : asset('images/beranda/folded-shirts.jpg')),
@@ -62,11 +85,15 @@
                 'tanggal' => $ord->created_at->format('d M Y, H:i') . ' WIB',
                 'status' => $statusKey,
                 'statusLabel' => $statusLabel,
+                'statusBadgeClass' => $badgeClass,
                 'categoryTag' => $categoryTag,
                 'nama' => (string) ($firstItem?->produk_name ?? 'Kemeja Batik Premium'),
                 'varian' => 'Ukuran: ' . ($firstItem?->ukuran ?? 'L'),
                 'extraItemsCount' => $otherItemsCount,
                 'extraItemsText' => $otherItemsCount > 0 ? "+ {$otherItemsCount} produk lainnya" : '',
+                'subtotal' => $ordSubtotal > 0 ? $ordSubtotal : (float) $ord->total_price,
+                'ongkir' => $ordOngkir,
+                'diskon' => $ordDiskon,
                 'total' => (float) $ord->total_price,
                 'batasBayarText' => $initialBatasBayar,
                 'deadlineTimestamp' => $deadline->getTimestamp() * 1000,
@@ -74,8 +101,10 @@
                 'noResi' => (string) $trackingNo,
                 'estimasi' => 'Estimasi tiba besok di Jakarta Selatan',
                 'penerima' => (string) ($ord->customer_name ?? ''),
+                'telepon' => (string) ($ord->phone ?? ''),
                 'metodePembayaran' => (string) ($ord->payment_method ?? 'Transfer Bank'),
-                'alamat' => (string) ($ord->address ?? ''),
+                'alamat' => $cleanAddress ?: (string) ($ord->address ?? ''),
+                'rawAlamat' => (string) ($ord->address ?? ''),
                 'gambar' => (string) ($firstItem?->produk ? $firstItem->produk->gambar_url : asset('images/beranda/folded-shirts.jpg')),
                 'items' => $orderItems,
             ];
@@ -313,16 +342,15 @@
 
                                     {{-- Sisi Kanan: Tombol Aksi --}}
                                     <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-                                        {{-- Tombol Lihat Detail (Selalu Ada) --}}
-                                        <button @click="openDetail(order)"
-                                                type="button"
-                                                class="inline-flex items-center gap-1.5 rounded-xl bg-[#F5EDE1] px-4 py-2 text-xs font-semibold text-stone-800 transition hover:bg-[#EFE4D5]">
+                                        {{-- Tombol Lihat Detail (Navigasi ke Halaman Penuh Detail Pesanan) --}}
+                                        <a :href="'{{ url('/pesanan') }}/' + (order.id || order.dbId)"
+                                           class="inline-flex items-center gap-1.5 rounded-xl bg-[#F5EDE1] px-4 py-2 text-xs font-semibold text-stone-800 transition hover:bg-[#EFE4D5]">
                                             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                             </svg>
                                             <span>Lihat Detail</span>
-                                        </button>
+                                        </a>
 
                                         {{-- Tombol Status Menunggu Pembayaran -> Batalkan & Bayar Sekarang --}}
                                         <template x-if="order.status === 'menunggu_pembayaran'">
@@ -434,86 +462,157 @@
 
         {{-- ================= MODAL: DETAIL PESANAN ================= --}}
         <div x-cloak x-show="detailModalOpen"
-             class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
-             x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="opacity-0"
-             x-transition:enter-end="opacity-100"
-             x-transition:leave="transition ease-in duration-200"
-             x-transition:leave-start="opacity-100"
-             x-transition:leave-end="opacity-0">
-            <div class="fixed inset-0 bg-black/50 backdrop-blur-xs" @click="detailModalOpen = false"></div>
+             class="fixed inset-0 z-50 overflow-y-auto"
+             aria-labelledby="modal-title" role="dialog" aria-modal="true">
+            <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
 
-            <div class="relative w-full max-w-xl rounded-3xl border border-[#ECE4D8] bg-white p-6 shadow-2xl sm:p-8 max-h-[90vh] overflow-y-auto"
-                 @click.stop>
-                <div class="flex items-center justify-between border-b border-stone-100 pb-4">
-                    <div>
-                        <h3 class="text-lg font-bold text-stone-900">Detail Pesanan</h3>
-                        <p class="text-xs text-stone-500 font-mono mt-0.5" x-text="selectedOrder ? '#' + selectedOrder.id : ''"></p>
-                    </div>
-                    <button @click="detailModalOpen = false" class="rounded-full p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700">
-                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-                </div>
+                <div x-show="detailModalOpen"
+                     x-transition:enter="ease-out duration-300"
+                     x-transition:enter-start="opacity-0"
+                     x-transition:enter-end="opacity-100"
+                     x-transition:leave="ease-in duration-200"
+                     x-transition:leave-start="opacity-100"
+                     x-transition:leave-end="opacity-0"
+                     @click="detailModalOpen = false"
+                     class="fixed inset-0 bg-stone-900/60 backdrop-blur-xs transition-opacity"
+                     aria-hidden="true"></div>
 
-                <template x-if="selectedOrder">
-                    <div class="mt-5 space-y-5 text-sm">
-                        {{-- Ringkasan Status & Waktu --}}
-                        <div class="rounded-2xl bg-[#FAF7F2] p-4 flex items-center justify-between">
-                            <div>
-                                <span class="text-xs text-stone-500 block">Status Transaksi</span>
-                                <span class="font-bold text-stone-900 text-sm" x-text="selectedOrder.statusLabel"></span>
-                            </div>
-                            <div class="text-right">
-                                <span class="text-xs text-stone-500 block">Tanggal Pemesanan</span>
-                                <span class="text-xs font-semibold text-stone-800" x-text="selectedOrder.tanggal"></span>
-                            </div>
-                        </div>
+                <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
 
-                        {{-- Daftar Produk --}}
+                <div x-show="detailModalOpen"
+                     x-transition:enter="ease-out duration-300"
+                     x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                     x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                     x-transition:leave="ease-in duration-200"
+                     x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+                     x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                     class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full border border-stone-200"
+                     @click.stop>
+
+                    <div class="px-6 py-5 bg-[#FAF7F2] border-b border-[#ECE4D8] flex items-center justify-between">
                         <div>
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-3">Item Pesanan</h4>
-                            <div class="space-y-3">
-                                <template x-for="(item, idx) in selectedOrder.items" :key="idx">
-                                    <div class="flex items-center justify-between gap-3 rounded-xl border border-stone-100 p-3">
-                                        <div class="flex items-center gap-3">
-                                            <img :src="item.gambar" :alt="item.nama" class="h-12 w-12 rounded-lg object-cover bg-stone-100">
-                                            <div>
-                                                <p class="font-bold text-stone-900 text-xs sm:text-sm" x-text="item.nama"></p>
-                                                <p class="text-xs text-stone-500" x-text="item.qty + ' barang'"></p>
-                                            </div>
-                                        </div>
-                                        <div class="text-right">
-                                            <p class="font-bold text-stone-900 text-xs sm:text-sm" x-text="formatRupiah(item.harga * item.qty)"></p>
-                                        </div>
-                                    </div>
-                                </template>
+                            <h3 class="text-base font-bold text-stone-900">
+                                Detail Pesanan
+                            </h3>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span class="text-xs text-stone-500 font-mono" x-text="selectedOrder ? '#' + selectedOrder.id : ''"></span>
+                                <button @click="copyText(selectedOrder.id)" type="button" class="text-stone-400 hover:text-stone-700 transition" title="Salin Kode Pesanan">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                </button>
                             </div>
                         </div>
-
-                        {{-- Info Pengiriman & Pembayaran --}}
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-stone-100 pt-4 text-xs">
-                            <div>
-                                <span class="font-bold text-stone-400 uppercase tracking-wider block mb-1">Alamat Penerima</span>
-                                <p class="font-semibold text-stone-900" x-text="selectedOrder.penerima"></p>
-                                <p class="text-stone-600 mt-0.5 leading-relaxed" x-text="selectedOrder.alamat"></p>
-                            </div>
-                            <div>
-                                <span class="font-bold text-stone-400 uppercase tracking-wider block mb-1">Pengiriman & Pembayaran</span>
-                                <p class="text-stone-700">Kurir: <strong x-text="selectedOrder.kurir"></strong></p>
-                                <template x-if="selectedOrder.noResi">
-                                    <p class="text-stone-700">No. Resi: <strong class="font-mono" x-text="selectedOrder.noResi"></strong></p>
-                                </template>
-                                <p class="text-stone-700 mt-1">Metode: <strong x-text="selectedOrder.metodePembayaran"></strong></p>
-                            </div>
-                        </div>
-
-                        {{-- Total Pembayaran --}}
-                        <div class="border-t border-stone-100 pt-4 flex items-center justify-between">
-                            <span class="font-bold text-stone-900 text-sm">Total Pembayaran</span>
-                            <span class="text-lg font-extrabold text-stone-900" x-text="formatRupiah(selectedOrder.total)"></span>
-                        </div>
+                        <button @click="detailModalOpen = false" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-200/50">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
                     </div>
-                </template>
+
+                    <div class="p-6 max-h-[70vh] overflow-y-auto space-y-6">
+                        <template x-if="selectedOrder">
+                            <div>
+                                <!-- Status & Tanggal Pemesanan -->
+                                <div class="flex items-center justify-between p-4 rounded-xl bg-stone-50 border border-stone-200">
+                                    <div>
+                                        <span class="text-xs text-stone-500 block">Status Transaksi</span>
+                                        <span :class="selectedOrder.statusBadgeClass" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border mt-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                            <span x-text="selectedOrder.statusLabel"></span>
+                                        </span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-xs text-stone-500 block">Tanggal Pemesanan</span>
+                                        <span class="text-xs font-semibold text-stone-800" x-text="selectedOrder.tanggal"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Item Pesanan -->
+                                <div class="mt-6">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-3">Item Pesanan</h4>
+                                    <div class="space-y-3">
+                                        <template x-for="(item, idx) in selectedOrder.items" :key="idx">
+                                            <div class="flex items-center gap-3 p-3 rounded-xl border border-stone-100 bg-white">
+                                                <img :src="item.gambar" :alt="item.nama" class="w-14 h-14 rounded-lg object-cover border border-stone-200 shrink-0 bg-stone-50">
+                                                <div class="flex-1 min-w-0">
+                                                    <h5 class="text-xs sm:text-sm font-bold text-stone-900 truncate" x-text="item.cleanNama || item.nama"></h5>
+                                                    <p class="text-[11px] text-stone-500" x-text="item.varian"></p>
+                                                    <p class="text-xs text-stone-700 mt-0.5"><span x-text="item.qty"></span> x <span x-text="formatRupiah(item.harga)"></span></p>
+                                                </div>
+                                                <div class="text-right shrink-0">
+                                                    <span class="font-bold text-xs sm:text-sm text-stone-900" x-text="formatRupiah(item.harga * item.qty)"></span>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <!-- Alamat Pengiriman & Kurir/Pembayaran -->
+                                <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-stone-100 pt-4 text-xs">
+                                    <div>
+                                        <span class="font-bold text-stone-400 uppercase tracking-wider block mb-1">Alamat Penerima</span>
+                                        <p class="font-bold text-stone-900" x-text="selectedOrder.penerima + (selectedOrder.telepon ? ' (' + selectedOrder.telepon + ')' : '')"></p>
+                                        <p class="text-stone-600 mt-1 leading-relaxed" x-text="selectedOrder.alamat"></p>
+                                    </div>
+                                    <div>
+                                        <span class="font-bold text-stone-400 uppercase tracking-wider block mb-1">Pengiriman & Pembayaran</span>
+                                        <p class="text-stone-700">Kurir: <strong class="text-stone-900" x-text="selectedOrder.kurir"></strong></p>
+                                        <template x-if="selectedOrder.noResi">
+                                            <p class="text-stone-700 mt-0.5">No. Resi: <strong class="font-mono text-stone-900" x-text="selectedOrder.noResi"></strong></p>
+                                        </template>
+                                        <p class="text-stone-700 mt-1">Metode: <strong class="text-stone-900" x-text="selectedOrder.metodePembayaran"></strong></p>
+                                    </div>
+                                </div>
+
+                                <!-- Rincian Pembayaran (Payment Breakdown) -->
+                                <div class="mt-6 border-t border-stone-200 pt-4 space-y-2 text-xs">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">Rincian Pembayaran</h4>
+                                    <div class="flex justify-between text-stone-600">
+                                        <span>Subtotal Produk</span>
+                                        <span class="font-medium text-stone-900" x-text="formatRupiah(selectedOrder.subtotal)"></span>
+                                    </div>
+                                    <div class="flex justify-between text-stone-600">
+                                        <span>Ongkos Kirim</span>
+                                        <span class="font-medium text-stone-900" x-text="formatRupiah(selectedOrder.ongkir)"></span>
+                                    </div>
+                                    <template x-if="selectedOrder.diskon > 0">
+                                        <div class="flex justify-between text-emerald-700">
+                                            <span>Diskon Voucher</span>
+                                            <span class="font-medium" x-text="'- ' + formatRupiah(selectedOrder.diskon)"></span>
+                                        </div>
+                                    </template>
+                                    <div class="flex justify-between text-sm font-bold text-stone-900 pt-2 border-t border-stone-200">
+                                        <span>Total Pembayaran</span>
+                                        <span class="text-base text-stone-900" x-text="formatRupiah(selectedOrder.total)"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div class="px-6 py-4 bg-stone-50 border-t border-stone-200 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <button @click="showToast('Mengunduh faktur invoice PDF...')"
+                                    type="button"
+                                    class="text-xs font-semibold text-stone-700 hover:text-stone-900 flex items-center gap-1.5 transition">
+                                <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                <span>Cetak / Unduh Invoice</span>
+                            </button>
+                            <template x-if="selectedOrder && selectedOrder.status === 'menunggu_pembayaran'">
+                                <a :href="'{{ url('/pembayaran') }}/' + selectedOrder.id"
+                                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-[#B58742] hover:bg-[#966E33] rounded-xl transition shadow-xs">
+                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/>
+                                    </svg>
+                                    <span>Bayar Sekarang</span>
+                                </a>
+                            </template>
+                        </div>
+                        <button @click="detailModalOpen = false"
+                                type="button"
+                                class="px-5 py-2 text-xs font-semibold text-white bg-[#201A17] hover:bg-stone-800 rounded-xl transition shadow-xs">
+                            Tutup
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -848,6 +947,11 @@
                     if (!txt) return;
                     navigator.clipboard.writeText(txt);
                     window.dispatchEvent(new CustomEvent('show-toast', { detail: 'Berhasil disalin: ' + txt }));
+                },
+
+                showToast(msg) {
+                    if (!msg) return;
+                    window.dispatchEvent(new CustomEvent('show-toast', { detail: msg }));
                 },
 
                 openTracking(order) {

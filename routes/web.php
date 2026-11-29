@@ -256,6 +256,37 @@ Route::get('/pesanan', function () {
     return view('pesanan', compact('orders', 'reviewedIds', 'reviewedPairs', 'reviewMap', 'pesananAktif'));
 })->name('pesanan.index');
 
+Route::get('/pesanan/{order}', function ($orderParam) {
+    if (! Auth::check()) {
+        return redirect()->route('login');
+    }
+
+    $cleanParam = trim(ltrim((string) $orderParam, '#'));
+
+    $order = Order::with(['items.produk', 'shipment', 'payments', 'user'])
+        ->where('user_id', Auth::id())
+        ->where(function ($q) use ($cleanParam, $orderParam) {
+            $q->where('code', $orderParam)
+                ->orWhere('code', $cleanParam)
+                ->orWhere('id', is_numeric($cleanParam) ? (int) $cleanParam : 0);
+        })
+        ->firstOrFail();
+
+    if ($order->isPaymentExpired()) {
+        $order->markAsExpired();
+    }
+
+    $pesananAktif = Order::where('user_id', Auth::id())
+        ->whereIn('status', [
+            'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi',
+            'Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi', 'Dikirim', 'sedang dikirim', 'sedang diproses',
+        ])->count();
+
+    return view('pesanan-detail', compact('order', 'pesananAktif'));
+})->name('pesanan.show');
+
+Route::get('/pesanan-detail/{order}', fn ($order) => redirect()->route('pesanan.show', $order));
+
 Route::get('/pembayaran/{id}', [PaymentController::class, 'show'])->name('pembayaran');
 Route::get('/pembayaran/{id}/snap-token', [PaymentController::class, 'getSnapToken'])->name('pembayaran.snap-token');
 Route::get('/midtrans/finish', [PaymentController::class, 'finish'])->name('midtrans.finish');

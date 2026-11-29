@@ -208,4 +208,85 @@ class PesananPageTest extends TestCase
         $this->assertSame('Diproses', $order->status);
         $this->assertNotNull($order->cancel_requested_at);
     }
+
+    /**
+     * Test customer can view dedicated order detail page by code or id.
+     */
+    public function test_customer_can_view_order_detail_page(): void
+    {
+        $user = User::factory()->create(['role' => 'customer']);
+        $product = Product::create([
+            'nama' => 'Artisan Batik Tote Bag',
+            'sku' => 'ART-TOT-01',
+            'kategori' => 'Kain Batik',
+            'harga' => 245000,
+            'stok' => 10,
+            'status' => 'Tersedia',
+            'deskripsi' => 'Tas batik eco patchwork',
+        ]);
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'code' => 'ORD-DETAIL-TEST-01',
+            'status' => 'Dikirim',
+            'total_price' => 265000,
+            'shipping_cost' => 20000,
+            'tracking_number' => 'JNE-88291839912',
+            'address' => 'Jl. Senopati No. 42, Jakarta Selatan [Kurir: JNE - REG (Layanan Reguler)]',
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id,
+            'produk_id' => $product->id,
+            'produk_name' => $product->nama,
+            'price' => $product->harga,
+            'quantity' => 1,
+            'ukuran' => 'All Size',
+        ]);
+
+        // Access by order code
+        $response = $this->actingAs($user)->get(route('pesanan.show', $order->code));
+        $response->assertOk();
+        $response->assertSee('Detail Pesanan');
+        $response->assertSee('Lacak Pengiriman');
+        $response->assertSee('Informasi Pengiriman');
+        $response->assertSee('Rincian Pembayaran');
+        $response->assertSee('Produk yang Dibeli');
+        $response->assertSee('Artisan Batik Tote Bag');
+        $response->assertSee('JNE-88291839912');
+        $response->assertDontSee('[Kurir: JNE - REG (Layanan Reguler)]');
+
+        // Access by ID
+        $responseById = $this->actingAs($user)->get(route('pesanan.show', $order->id));
+        $responseById->assertOk();
+        $responseById->assertSee($order->code);
+    }
+
+    /**
+     * Test customer cannot view other customers order detail.
+     */
+    public function test_customer_cannot_view_other_customers_order(): void
+    {
+        $user1 = User::factory()->create(['role' => 'customer']);
+        $user2 = User::factory()->create(['role' => 'customer']);
+        $order = Order::factory()->create([
+            'user_id' => $user1->id,
+            'code' => 'ORD-OTHER-01',
+        ]);
+
+        $response = $this->actingAs($user2)->get(route('pesanan.show', $order->code));
+        $response->assertNotFound();
+    }
+
+    /**
+     * Test guest is redirected to login when visiting order detail page.
+     */
+    public function test_guest_is_redirected_to_login_when_viewing_order_detail(): void
+    {
+        $user = User::factory()->create(['role' => 'customer']);
+        $order = Order::factory()->create([
+            'user_id' => $user->id,
+            'code' => 'ORD-GUEST-01',
+        ]);
+        $response = $this->get(route('pesanan.show', $order->code));
+        $response->assertRedirect(route('login'));
+    }
 }
