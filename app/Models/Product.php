@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -192,6 +193,25 @@ class Product extends Model
     public function admin(): BelongsTo
     {
         return $this->belongsTo(User::class, 'admin_id');
+    }
+
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class, 'product_id');
+    }
+
+    /**
+     * Eager-load jumlah produk terjual (terjual_sum) dalam satu query,
+     * sehingga grid kartu produk tidak memicu query per baris.
+     */
+    public function scopeWithTerjual(Builder $query): Builder
+    {
+        return $query->withSum([
+            'orderItems as terjual_sum' => static fn ($items) => $items->whereHas(
+                'order',
+                static fn (Builder $order) => $order->paid()
+            ),
+        ], 'quantity');
     }
 
     // ── Indonesian Compatibility Relations ─────────────────────────────────────
@@ -401,6 +421,24 @@ class Product extends Model
         }
 
         return (int) $this->reviews()->where('status', 'Disetujui')->count();
+    }
+
+    /**
+     * Jumlah unit yang terjual (pesanan lunas / sedang diproses).
+     *
+     * Memakai nilai eager-loaded dari scope withTerjual bila tersedia;
+     * null pada kolom agregat berarti belum ada penjualan, bukan berarti
+     * datanya belum dimuat.
+     */
+    public function getTerjualAttribute(): int
+    {
+        if (array_key_exists('terjual_sum', $this->attributes)) {
+            return (int) $this->attributes['terjual_sum'];
+        }
+
+        return (int) $this->orderItems()
+            ->whereHas('order', static fn (Builder $order) => $order->paid())
+            ->sum('quantity');
     }
 
     public function getDiscountPercentageAttribute(): int

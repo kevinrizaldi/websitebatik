@@ -50,6 +50,7 @@ Route::get('/', function () {
                 ->where('is_featured', true)
                 ->withAvg(['reviews as avg_rating' => $approvedReviews], 'rating')
                 ->withCount(['reviews as approved_reviews_count' => $approvedReviews])
+                ->withTerjual()
                 ->latest()
                 ->take(8)
                 ->get();
@@ -107,6 +108,7 @@ $catalogHandler = function () {
                 ->where('status', '!=', 'Diarsipkan')
                 ->withAvg(['reviews as avg_rating' => $approvedReviews], 'rating')
                 ->withCount(['reviews as approved_reviews_count' => $approvedReviews])
+                ->withTerjual()
                 ->latest()
                 ->get();
         }

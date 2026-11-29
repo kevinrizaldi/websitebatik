@@ -401,6 +401,9 @@
                                     <p class="text-base font-extrabold text-stone-900">
                                         Rp {{ number_format($p->harga, 0, ',', '.') }}
                                     </p>
+                                    <p class="text-[11px] font-semibold text-stone-500 whitespace-nowrap">
+                                        {{ number_format($p->terjual, 0, ',', '.') }} terjual
+                                    </p>
                                     @if(!empty($p->harga_coret) && (float)$p->harga_coret > (float)$p->harga)
                                         <p class="text-xs text-stone-400 line-through">
                                             Rp {{ number_format($p->harga_coret, 0, ',', '.') }}

@@ -86,6 +86,7 @@
                       hargaCoret: {{ (!empty($p->harga_coret) && (float)$p->harga_coret > (float)$p->harga) ? json_encode('Rp ' . number_format((float)$p->harga_coret, 0, ',', '.')) : 'null' }},
                       rating: '{{ $p->avg_rating > 0 ? number_format($p->avg_rating, 1) : '-' }}',
                       reviews: {{ $p->reviews_count }},
+                      terjualFormatted: {{ json_encode(number_format((int) $p->terjual, 0, ',', '.')) }},
                       detailUrl: '{{ route('produk.detail', $p->id) }}',
                       gambar: '{{ $p->gambar_url }}'
                   }@if(!$loop->last),@endif
@@ -322,6 +323,7 @@
                                 <!-- Price -->
                                 <div class="flex items-baseline gap-2 mb-3">
                                     <p class="text-sm sm:text-base font-extrabold text-stone-900" x-text="item.hargaFormatted"></p>
+                                    <p class="text-[11px] font-semibold text-stone-500 whitespace-nowrap" x-text="item.terjualFormatted + ' terjual'"></p>
                                     <template x-if="item.hargaCoret">
                                         <p class="text-xs text-stone-400 line-through" x-text="item.hargaCoret"></p>
                                     </template>
