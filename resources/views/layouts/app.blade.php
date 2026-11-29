@@ -43,32 +43,15 @@
 
                 {{-- MAIN CONTENT AREA --}}
                 <div class="flex-1 min-w-0 flex flex-col bg-[#FAF7F2]">
-                    {{-- TOP HEADER BAR --}}
-                    <header class="sticky top-0 z-20 bg-[#FAF7F2]/95 backdrop-blur-xs border-b border-[#EFECE6] px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
-                        {{-- Mobile Hamburger Toggle --}}
-                        <button type="button"
-                                @click="mobileNavOpen = true"
-                                class="lg:hidden p-2 -ml-2 rounded-xl text-stone-600 hover:bg-[#EFECE6] hover:text-[#1E1B18] transition focus:outline-none"
-                                aria-label="Buka Navigasi">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                            </svg>
-                        </button>
-
-                        {{-- Search Input --}}
-                        <div class="flex-1 max-w-lg">
-                            <form action="{{ route('admin.orders.index') }}" method="GET" class="relative">
-                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                                    </svg>
-                                </div>
-                                <input type="search" name="search"
-                                       placeholder="Cari nomor pesanan, kode produk, pelanggan..."
-                                       class="w-full rounded-2xl border border-[#E8E4DC] bg-white py-2 pl-10 pr-4 text-xs placeholder:text-stone-400 focus:border-[#C59A53] focus:outline-none focus:ring-1 focus:ring-[#C59A53]/30 shadow-2xs">
-                            </form>
-                        </div>
-                    </header>
+                    {{-- Mobile Hamburger Toggle --}}
+                    <button type="button"
+                            @click="mobileNavOpen = true"
+                            class="lg:hidden fixed top-3 left-3 z-40 p-2 rounded-xl border border-[#EFECE6] bg-white text-stone-600 shadow-sm hover:bg-[#EFECE6] hover:text-[#1E1B18] transition focus:outline-none"
+                            aria-label="Buka Navigasi">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
 
                     {{-- Optional Header slot --}}
                     @isset($header)

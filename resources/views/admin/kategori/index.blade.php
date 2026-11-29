@@ -47,7 +47,7 @@
             {{-- 1. TOTAL KATEGORI --}}
             <div class="rounded-2xl border border-[#EFECE6] bg-white p-5 shadow-2xs hover:shadow-xs transition">
                 <div class="flex items-center justify-between text-stone-400 mb-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider">TOTAL KATEGORI</span>
+                    <span class="text-[20px] font-bold uppercase tracking-wider">TOTAL KATEGORI</span>
                     <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FAF7F2] text-[#1E1B18]">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
@@ -63,7 +63,6 @@
                 <div class="mt-4 flex items-center gap-2 text-[11px]">
                     <span class="rounded bg-[#FAF0E4] px-2 py-0.5 font-bold text-[#8C5E28]">100% Aktif</span>
                     <span class="text-stone-300">•</span>
-                    <span class="text-stone-500">Tersedia di etalase toko</span>
                 </div>
             </div>
 
@@ -85,8 +84,8 @@
                 </div>
                 <div class="mt-4 flex items-center gap-2 text-[11px] text-stone-500 font-medium">
                     <strong class="font-bold text-[#1E1B18]">{{ $totalTerjualKeseluruhan ?? 0 }} pcs terjual</strong>
-                    <span>•</span>
-                    <span>Total pesanan toko</span>
+
+
                 </div>
             </div>
 
@@ -104,10 +103,6 @@
                     <p class="text-2xl sm:text-3xl font-extrabold text-[#1E1B18] truncate">
                         Rp {{ number_format($totalNilaiAset ?? 0, 0, ',', '.') }}
                     </p>
-                </div>
-                <div class="mt-4 flex items-center gap-2 text-[10px] font-bold">
-                    <span class="rounded bg-[#FAF0E4] px-2 py-0.5 text-[#8C5E28]">Nilai Inventaris</span>
-                    <span class="text-stone-400 font-normal">Akumulasi harga &times; stok</span>
                 </div>
             </div>
         </div>

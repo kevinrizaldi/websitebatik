@@ -25,10 +25,7 @@
                         {{ $totalProduk > 0 ? $totalProduk : 48 }} Produk
                     </p>
                 </div>
-                <div class="mt-4 flex items-center gap-1.5 text-[11px] font-semibold text-[#8C5E28]">
-                    <span>✓</span>
-                    <span>{{ $totalKategori ?? 4 }} Kategori Produk</span>
-                </div>
+
             </div>
 
             {{-- 2. TOTAL UNIT STOK FISIK (INTEGRASI FITUR STOK) --}}
@@ -48,7 +45,6 @@
                     <span class="text-xs text-[#5A544E] font-medium">Pcs</span>
                 </div>
                 <div class="mt-4 flex items-center justify-between text-[11px] text-stone-500 font-medium">
-                    <span>Gudang Toko</span>
                     <span class="text-emerald-700 font-bold">{{ $stokAmanCount ?? 0 }} Produk Stok Aman</span>
                 </div>
             </div>
@@ -74,8 +70,7 @@
                     @endif
                 </div>
                 <div class="mt-4 flex items-center justify-between text-[11px] font-semibold text-rose-600">
-                    <span>⚠️ Stok &le; 10 unit</span>
-                    <span class="text-xs text-stone-400">Filter →</span>
+                    <span>Stok &le; 10 unit</span>
                 </div>
             </a>
 
@@ -101,7 +96,7 @@
                     </p>
                 </div>
                 <div class="mt-4 flex items-center justify-between text-[11px] text-stone-500 font-medium">
-                    <span>Nilai produk aktif</span>
+
                     <span class="text-emerald-700 font-bold">Aktif</span>
                 </div>
             </div>
@@ -116,9 +111,7 @@
                     Manajemen Produk &amp; Stok
                     <span class="sr-only">Kelola Produk, Stok, &amp; SKU</span>
                 </h1>
-                <p class="mt-1 text-xs sm:text-sm text-[#5A544E] max-w-2xl leading-relaxed">
-                    Kelola daftar produk batik, harga, foto, dan ketersediaan stok per ukuran dalam satu halaman.
-                </p>
+
             </div>
 
             {{-- Action Buttons --}}
@@ -160,17 +153,17 @@
                 <a href="{{ route('produk.index', array_merge(request()->only(['search', 'kategori', 'sort']), ['stok_menipis' => 1])) }}"
                    style="{{ $isMenipis ? 'background-color: #A86544 !important; color: #ffffff !important;' : '' }}"
                    class="px-3.5 py-1.5 rounded-full font-bold transition shadow-2xs {{ $isMenipis ? 'bg-[#A86544] text-white border border-[#A86544]' : 'bg-white text-[#A86544] border border-[#E9DFD0] hover:bg-[#FAF0E4]' }}">
-                    ⚠️ Stok Menipis ({{ $lowStockCount }})
+                    Stok Menipis ({{ $lowStockCount }})
                 </a>
                 <a href="{{ route('produk.index', array_merge(request()->only(['search', 'kategori', 'sort']), ['stok_habis' => 1])) }}"
                    style="{{ $isHabis ? 'background-color: #991B1B !important; color: #ffffff !important;' : '' }}"
                    class="px-3.5 py-1.5 rounded-full font-bold transition shadow-2xs {{ $isHabis ? 'bg-[#991B1B] text-white border border-[#991B1B]' : 'bg-white text-rose-700 border border-rose-200 hover:bg-rose-50' }}">
-                    🚫 Stok Habis ({{ $outOfStockCount }})
+                    Stok Habis ({{ $outOfStockCount }})
                 </a>
                 <a href="{{ route('produk.index', array_merge(request()->only(['search', 'kategori', 'sort']), ['status_stok' => 'arsip'])) }}"
                    style="{{ $isArsip ? 'background-color: #78716C !important; color: #ffffff !important;' : '' }}"
                    class="px-3.5 py-1.5 rounded-full font-bold transition shadow-2xs {{ $isArsip ? 'bg-stone-500 text-white border border-stone-500' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
-                    📦 Diarsipkan ({{ $archivedCount ?? 0 }})
+                    Diarsipkan ({{ $archivedCount ?? 0 }})
                 </a>
             </div>
         </div>

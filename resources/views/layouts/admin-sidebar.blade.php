@@ -48,9 +48,7 @@
 
     {{-- MENU ITEMS --}}
     <div class="px-3 py-4 flex-1">
-        <p class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-stone-400">
-            MANAJEMEN TOKO
-        </p>
+
         <nav class="space-y-1">
             {{-- 1. Dashboard --}}
             @php $st = $navStyle($isDashboard); @endphp
