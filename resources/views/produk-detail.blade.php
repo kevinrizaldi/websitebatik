@@ -55,6 +55,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $namaProduk }} — Hamzah Style</title>
     <meta name="description" content="{{ $namaProduk }} berbahan {{ $materialProduk }} dari Hamzah Style. Warisan batik nusantara modern berkualitas premium.">
+    <x-favicon />
 
     <!-- Google Fonts: Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

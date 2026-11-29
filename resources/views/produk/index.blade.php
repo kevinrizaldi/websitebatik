@@ -26,7 +26,6 @@
                     </p>
                 </div>
                 <div class="mt-4 flex items-center gap-1.5 text-[11px] font-semibold text-[#8C5E28]">
-                    
                     <span>{{ $totalKategori ?? 4 }} Kategori Produk</span>
                 </div>
             </div>
@@ -48,7 +47,6 @@
                     <span class="text-xs text-[#5A544E] font-medium">Pcs</span>
                 </div>
                 <div class="mt-4 flex items-center justify-between text-[11px] text-stone-500 font-medium">
-                    <span>Gudang Toko</span>
                     <span class="text-emerald-700 font-bold">{{ $stokAmanCount ?? 0 }} Produk Stok Aman</span>
                 </div>
             </div>
@@ -101,7 +99,7 @@
                     </p>
                 </div>
                 <div class="mt-4 flex items-center justify-between text-[11px] text-stone-500 font-medium">
-                    <span>Nilai produk aktif</span>
+
                     <span class="text-emerald-700 font-bold">Aktif</span>
                 </div>
             </div>
@@ -116,9 +114,7 @@
                     Manajemen Produk &amp; Stok
                     <span class="sr-only">Kelola Produk, Stok, &amp; SKU</span>
                 </h1>
-                <p class="mt-1 text-xs sm:text-sm text-[#5A544E] max-w-2xl leading-relaxed">
-                    Kelola daftar produk batik, harga, foto, dan ketersediaan stok per ukuran dalam satu halaman.
-                </p>
+
             </div>
 
             {{-- Action Buttons --}}
@@ -240,7 +236,7 @@
 
                     @if ($search !== '' || $lowStockOnly || $outOfStockOnly || request('kategori') || request('status_stok') || request('sort'))
                         <a href="{{ route('produk.index') }}" class="inline-flex items-center gap-1 rounded-xl border border-[#E8E4DC] bg-white px-3 py-2 text-xs font-semibold text-stone-700 shadow-2xs hover:bg-[#FAF7F2] transition" title="Reset filter">
-                            
+
                             <span>Reset</span>
                         </a>
                     @endif

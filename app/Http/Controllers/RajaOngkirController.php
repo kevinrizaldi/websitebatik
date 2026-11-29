@@ -72,9 +72,12 @@ class RajaOngkirController extends Controller
         $uniqueZipCodes = [];
         $seenCombinations = [];
 
+        $cleanedCityName = trim((string) preg_replace('/\b(kota|kabupaten|kab)\b[\s.]*/i', '', $cityName));
+        $normCityName = preg_replace('/[^a-zA-Z0-9]/', '', strtolower($cleanedCityName));
+        $normDistrict = preg_replace('/[^a-zA-Z0-9]/', '', strtolower($districtName));
+
         if ($search !== '') {
             $destinations = $this->rajaOngkirService->searchDestination($search, 50);
-            $cleanedCityName = trim(preg_replace('/\b(kota|kabupaten|kab\.)\b/i', '', $cityName));
 
             foreach ($destinations as $dest) {
                 $zip = trim($dest['zip_code'] ?? '');
@@ -87,15 +90,17 @@ class RajaOngkirController extends Controller
                 $city = trim($dest['city_name'] ?? '');
 
                 // Filter by city if both are provided to avoid cross-city district collisions
-                if ($cleanedCityName !== '' && $city !== '') {
-                    if (stripos($city, $cleanedCityName) === false && stripos($cleanedCityName, $city) === false) {
+                if ($normCityName !== '' && $city !== '') {
+                    $normDestCity = preg_replace('/[^a-zA-Z0-9]/', '', strtolower($city));
+                    if ($normCityName !== $normDestCity && ! str_contains($normDestCity, $normCityName) && ! str_contains($normCityName, $normDestCity)) {
                         continue;
                     }
                 }
 
                 // If districtName is provided, ensure it matches the district name from destination
-                if ($districtName !== '' && $district !== '') {
-                    if (stripos($district, $districtName) === false && stripos($districtName, $district) === false) {
+                if ($normDistrict !== '' && $district !== '') {
+                    $normDestDist = preg_replace('/[^a-zA-Z0-9]/', '', strtolower($district));
+                    if ($normDistrict !== $normDestDist && ! str_contains($normDestDist, $normDistrict) && ! str_contains($normDistrict, $normDestDist)) {
                         continue;
                     }
                 }
@@ -128,7 +133,58 @@ class RajaOngkirController extends Controller
             });
         }
 
-        // Fallback 1: If Komerce searchDestination is rate-limited/empty, resolve postal codes via OpenStreetMap Nominatim
+        // Fallback 1: Resolve postal codes from local authoritative dataset
+        if (empty($items) && $districtName !== '') {
+            $dataset = $this->rajaOngkirService->getWilayahDataset();
+            if (! empty($dataset['cities'])) {
+                // Known subdistrict hints for multi-code districts
+                $subdistrictHints = [
+                    '68121' => 'Sumbersari / Kranjingan',
+                    '68122' => 'Kebonsari',
+                    '68124' => 'Tegalgede',
+                    '68125' => 'Antirogo',
+                    '68126' => 'Wirolegi / Karangrejo',
+                ];
+
+                foreach ($dataset['cities'] as $c) {
+                    if ($normCityName !== '') {
+                        $normCCity = preg_replace('/[^a-zA-Z0-9]/', '', strtolower($c['city_name']));
+                        if ($normCityName !== $normCCity && ! str_contains($normCCity, $normCityName) && ! str_contains($normCityName, $normCCity)) {
+                            continue;
+                        }
+                    }
+                    foreach ($c['districts'] as $d) {
+                        $normDName = preg_replace('/[^a-zA-Z0-9]/', '', strtolower($d['district_name']));
+                        if ($normDistrict === $normDName ||
+                            ($normDistrict !== '' && str_contains($normDName, $normDistrict)) ||
+                            ($normDName !== '' && str_contains($normDistrict, $normDName)) ||
+                            strcasecmp($d['district_name'], $districtName) === 0 ||
+                            stripos($d['district_name'], $districtName) !== false ||
+                            stripos($districtName, $d['district_name']) !== false) {
+                            foreach ($d['postal_codes'] as $zip) {
+                                $subName = $subdistrictHints[$zip] ?? $d['district_name'];
+                                $combinationKey = $zip.'_'.strtolower($subName);
+                                if (! isset($seenCombinations[$combinationKey])) {
+                                    $seenCombinations[$combinationKey] = true;
+                                    if (! in_array($zip, $uniqueZipCodes, true)) {
+                                        $uniqueZipCodes[] = $zip;
+                                    }
+                                    $items[] = [
+                                        'postal_code' => $zip,
+                                        'subdistrict' => $subName,
+                                        'district' => $d['district_name'],
+                                        'city' => $c['city_name'],
+                                        'label' => "{$zip} ({$subName})",
+                                    ];
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Fallback 2: If Komerce searchDestination is rate-limited/empty, resolve postal codes via OpenStreetMap Nominatim
         if (empty($items) && $districtName !== '' && ! app()->runningUnitTests()) {
             $nomQuery = trim($districtName.($cleanedCityName !== '' ? ', '.$cleanedCityName : '').', Indonesia');
             $nomCacheKey = 'nominatim_postal_'.md5(strtolower($nomQuery));

@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>Daftar Akun | Hamzah Store</title>
+    <x-favicon />
 
     <!-- Google Fonts: Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -71,14 +72,12 @@
             <!-- Header Branding & Emblem -->
             <div class="mb-6">
                 <div class="flex items-center gap-3 mb-3">
-                    <div class="w-8 h-8 rounded-lg bg-[#201A17] flex items-center justify-center text-[#E5C38E]">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-                        </svg>
+                    <div class="w-9 h-9 rounded-lg bg-[#FAF7F2] border border-[#ECE4D8] flex items-center justify-center p-1">
+                        <img src="{{ asset('images/logo-mark.png') }}" alt="Hamzah Style" class="w-full h-full object-contain">
                     </div>
                     <div class="h-4 w-px bg-[#ECE4D8]"></div>
                     <span class="text-xs uppercase tracking-widest text-stone-700 font-semibold">
-                        Hamzah Store
+                        Hamzah Style
                     </span>
                 </div>
 
