@@ -170,6 +170,7 @@
           checkoutMap: null,
           checkoutMarker: null,
           geoLocating: false,
+          geoErrorMsg: '',
           resolvingAddress: false,
           pinAddressHint: '',
 
@@ -242,9 +243,32 @@
               try {
                   const res = await fetch(`{{ route('alamat.reverse-geocode') }}?lat=${lat}&lng=${lng}`);
                   const data = await res.json();
-                  if (data && data.success && data.display_name) {
-                      this.pinAddressHint = data.display_name;
-                      if (!this.tempAddress.postalCode && data.postcode) {
+                  if (data && data.success) {
+                      if (data.display_name) {
+                          this.pinAddressHint = data.display_name;
+                      }
+                      if (data.matched_region) {
+                          const mr = data.matched_region;
+                          if (mr.province_id && mr.province) {
+                              this.tempAddress.provinceId = String(mr.province_id);
+                              this.tempAddress.province = mr.province;
+                              await this.loadCitiesForCheckout(mr.province_id);
+                          }
+                          if (mr.city_id && mr.city) {
+                              this.tempAddress.cityId = String(mr.city_id);
+                              this.tempAddress.city = mr.city;
+                              await this.loadDistrictsForCheckout(mr.city_id);
+                          }
+                          if (mr.district_id) {
+                              this.tempAddress.districtId = String(mr.district_id);
+                          }
+                          if (mr.district) {
+                              this.tempAddress.district = mr.district;
+                          }
+                          if (mr.postal_code) {
+                              this.tempAddress.postalCode = mr.postal_code;
+                          }
+                      } else if (!this.tempAddress.postalCode && data.postcode) {
                           this.tempAddress.postalCode = data.postcode;
                       }
                   }
@@ -255,43 +279,81 @@
               }
           },
 
+          applyCheckoutMapCoordinates(lat, lng, zoom = 16) {
+              if (!this.checkoutMap) {
+                  this.initOrRefreshCheckoutMap();
+              }
+              this.setCheckoutCoordinates(lat, lng);
+              if (this.checkoutMap) {
+                  this.checkoutMap.setView([lat, lng], zoom);
+                  if (this.checkoutMarker) {
+                      this.checkoutMarker.setLatLng([lat, lng]);
+                      this.checkoutMarker.setOpacity(1);
+                  }
+                  setTimeout(() => {
+                      if (this.checkoutMap) this.checkoutMap.invalidateSize();
+                  }, 100);
+              }
+              this.$nextTick(() => {
+                  const mapEl = document.getElementById('checkout-leaflet-map-picker');
+                  if (mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              });
+          },
+
+          async fallbackCheckoutIpLocation(onDoneError, isPermissionError = false) {
+              try {
+                  const res = await fetch('{{ route('alamat.ip-location') }}');
+                  const data = await res.json();
+                  if (data && data.success && data.latitude && data.longitude) {
+                      this.geoLocating = false;
+                      this.applyCheckoutMapCoordinates(Number(data.latitude), Number(data.longitude), 15);
+                      const area = data.city ? ' (' + data.city + ')' : '';
+                      this.geoErrorMsg = isPermissionError
+                          ? 'Lokasi presisi browser/Windows tidak tersedia. Peta otomatis diarahkan ke perkiraan area Anda' + area + ' — geser pin merah untuk titik tujuan yang tepat.'
+                          : 'Lokasi presisi GPS tidak tersedia. Peta diarahkan ke perkiraan area Anda' + area + ' — geser pin merah untuk titik tujuan yang tepat.';
+                      return true;
+                  }
+              } catch (e) {
+                  // Ignore
+              }
+              onDoneError();
+              return false;
+          },
+
           getCheckoutCurrentLocation() {
+              this.geoErrorMsg = '';
               if (!navigator.geolocation) {
-                  alert('Browser Anda tidak mendukung deteksi lokasi otomatis.');
+                  this.geoLocating = true;
+                  this.fallbackCheckoutIpLocation(() => {
+                      this.geoLocating = false;
+                      this.geoErrorMsg = 'Browser Anda tidak mendukung deteksi lokasi otomatis. Silakan klik atau geser pin merah pada peta.';
+                  });
                   return;
               }
               this.geoLocating = true;
 
               const onSuccess = (pos) => {
                   this.geoLocating = false;
-                  const lat = pos.coords.latitude;
-                  const lng = pos.coords.longitude;
-                  this.setCheckoutCoordinates(lat, lng);
-                  if (this.checkoutMap) {
-                      this.checkoutMap.setView([lat, lng], 17);
-                      if (this.checkoutMarker) {
-                          this.checkoutMarker.setLatLng([lat, lng]);
-                          this.checkoutMarker.setOpacity(1);
-                      }
-                      setTimeout(() => {
-                          if (this.checkoutMap) this.checkoutMap.invalidateSize();
-                      }, 100);
-                  }
+                  this.geoErrorMsg = '';
+                  this.applyCheckoutMapCoordinates(pos.coords.latitude, pos.coords.longitude, 16);
               };
 
-              const onFinalError = (err) => {
-                  this.geoLocating = false;
-                  let msg = 'Tidak dapat mendeteksi lokasi otomatis.';
-                  if (err && err.code === 1) {
-                      msg = 'Izin akses lokasi ditolak oleh browser.\n\nCara mengizinkan:\n1. Klik ikon pengaturan / gembok di samping link localhost:8000.\n2. Ubah izin Location menjadi Allow (Izinkan).\n3. Muat ulang halaman.';
-                  } else if (err && err.code === 2) {
-                      msg = 'Layanan lokasi tidak tersedia di perangkat Anda (fitur Location Windows tidak aktif atau PC tidak memiliki modul WiFi/GPS).\n\nTips: Anda tetap bisa menentukan titik dengan langsung mengklik atau menggeser pin merah pada peta.';
-                  } else if (err && err.code === 3) {
-                      msg = 'Waktu pencarian lokasi habis.\n\nTips: Anda dapat langsung mengklik atau menggeser pin merah pada peta di lokasi rumah Anda.';
-                  } else {
-                      msg = 'Gagal mendeteksi lokasi otomatis. Anda dapat langsung mengklik atau menggeser pin pada peta.';
+              const onFinalError = async (err) => {
+                  if (err && (err.code === 1 || err.code === 2 || err.code === 3)) {
+                      await this.fallbackCheckoutIpLocation(() => {
+                          this.geoLocating = false;
+                          if (err.code === 1) {
+                              this.geoErrorMsg = 'Izin akses lokasi ditolak oleh browser/Windows dan lokasi jaringan gagal dimuat. Silakan klik atau geser pin merah langsung pada peta.';
+                          } else if (err.code === 2) {
+                              this.geoErrorMsg = 'Layanan lokasi tidak tersedia di perangkat Anda. Silakan klik atau geser pin merah pada peta.';
+                          } else {
+                              this.geoErrorMsg = 'Waktu pencarian lokasi habis. Silakan klik atau geser pin merah langsung pada peta.';
+                          }
+                      }, err.code === 1);
+                      return;
                   }
-                  this.showToast(msg);
+                  this.geoLocating = false;
+                  this.geoErrorMsg = 'Gagal mendeteksi lokasi otomatis. Silakan klik atau geser pin merah pada peta.';
               };
 
               navigator.geolocation.getCurrentPosition(
@@ -301,13 +363,13 @@
                           navigator.geolocation.getCurrentPosition(
                               onSuccess,
                               onFinalError,
-                              { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+                              { enableHighAccuracy: false, timeout: 4500, maximumAge: 300000 }
                           );
                       } else {
                           onFinalError(err);
                       }
                   },
-                  { enableHighAccuracy: true, timeout: 6000, maximumAge: 0 }
+                  { enableHighAccuracy: true, timeout: 4500, maximumAge: 60000 }
               );
           },
 
@@ -660,13 +722,28 @@
               const postalCode = (this.tempAddress.postalCode || '').trim();
               const isUtama = !!this.tempAddress.isUtama;
 
-              if (!recipient || !phone || !address || !city) {
-                  this.showToast('Mohon lengkapi Nama Penerima, No HP, Kota, dan Alamat Lengkap');
+              if (!recipient) {
+                  this.showToast('Nama penerima wajib diisi.');
                   return;
               }
-
+              if (!phone) {
+                  this.showToast('Nomor telepon wajib diisi.');
+                  return;
+              }
               if (!/^[0-9]{10,15}$/.test(phone)) {
-                  this.showToast('Nomor WhatsApp / HP hanya boleh berisi angka (10 - 15 digit)');
+                  this.showToast('Nomor WhatsApp / HP hanya boleh berisi angka (10 - 15 digit).');
+                  return;
+              }
+              if (!province && !this.tempAddress.provinceId && (this.formMode !== 'edit' || !city)) {
+                  this.showToast('Provinsi wajib dipilih.');
+                  return;
+              }
+              if (!city) {
+                  this.showToast('Kabupaten/Kota wajib dipilih.');
+                  return;
+              }
+              if (!address) {
+                  this.showToast('Alamat lengkap wajib diisi.');
                   return;
               }
 
@@ -1507,6 +1584,15 @@
                                 <svg class="w-3.5 h-3.5 text-[#B58742]" x-show="!geoLocating" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
                                 <span x-text="geoLocating ? 'Mencari...' : 'Gunakan Lokasi Saya'"></span>
                             </button>
+                        </div>
+
+                        <!-- Pesan Status Geolocation Non-blocking -->
+                        <div x-show="geoErrorMsg" x-transition class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-start justify-between gap-2">
+                            <div class="flex items-start gap-1.5">
+                                <span class="text-amber-600 font-bold shrink-0">ℹ️</span>
+                                <span class="whitespace-pre-line leading-relaxed" x-text="geoErrorMsg"></span>
+                            </div>
+                            <button type="button" @click="geoErrorMsg = ''" class="text-amber-500 hover:text-amber-800 font-bold shrink-0">✕</button>
                         </div>
 
                         <!-- Leaflet Map Container -->

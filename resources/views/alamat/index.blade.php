@@ -104,30 +104,40 @@
                     </button>
                 </div>
 
-                <div class="mt-4 space-y-3 max-h-[70vh] overflow-y-auto pr-1">
-                    <div x-show="formErrors.length > 0" class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
-                        <template x-for="(err, i) in formErrors" :key="i">
-                            <p x-text="'• ' + err"></p>
-                        </template>
+                <div x-ref="modalBody" class="mt-4 space-y-3 max-h-[70vh] overflow-y-auto pr-1">
+                    <div x-show="formErrors.length > 0"
+                         x-transition
+                         class="flex items-start justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+                        <div class="flex items-start gap-2">
+                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+                            </svg>
+                            <p class="font-medium leading-relaxed" x-text="formErrors[0]"></p>
+                        </div>
+                        <button type="button" @click="formErrors = []" class="shrink-0 text-rose-400 hover:text-rose-700" aria-label="Tutup notifikasi">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
                     </div>
                     {{-- Baris 1: Nama Lengkap & Nomor Telepon --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-500">Nama Lengkap <span class="text-rose-500">*</span></label>
-                            <input type="text" 
-                                   x-model="addrForm.penerima" 
-                                   @input="addrForm.penerima = addrForm.penerima.replace(/[^a-zA-Z\s\'.()\-]/g, '')"
-                                   placeholder="Nama Lengkap" 
+                            <input type="text"
+                                   x-ref="penerimaInput"
+                                   x-model="addrForm.penerima"
+                                   @input="addrForm.penerima = addrForm.penerima.replace(/[^a-zA-Z\s\'.()\-]/g, ''); formErrors = []"
+                                   placeholder="Nama Lengkap"
                                    class="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm focus:border-stone-400 focus:outline-none">
                         </div>
                         <div>
                             <label class="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-500">Nomor Telepon <span class="text-rose-500">*</span></label>
-                            <input type="tel" 
+                            <input type="tel"
+                                   x-ref="phoneInput"
                                    inputmode="numeric"
                                    maxlength="15"
-                                   x-model="addrForm.phone" 
-                                   @input="addrForm.phone = addrForm.phone.replace(/\D/g, '')"
-                                   placeholder="Nomor Telepon (08xxxxxxxxxx)" 
+                                   x-model="addrForm.phone"
+                                   @input="addrForm.phone = addrForm.phone.replace(/\D/g, ''); formErrors = []"
+                                   placeholder="Nomor Telepon (08xxxxxxxxxx)"
                                    class="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm focus:border-stone-400 focus:outline-none">
                         </div>
                     </div>
@@ -357,10 +367,11 @@
                                 <span x-text="isSearchingLocation ? 'Mencari...' : 'Cari di Peta'"></span>
                             </button>
                         </div>
-                        <textarea x-model="addrForm.lengkap" 
-                                  @input="onAddressInput()" 
-                                  rows="3" 
-                                  placeholder="Nama Jalan, Nomor Gedung/Rumah, RT/RW, Patokan" 
+                        <textarea x-ref="lengkapInput"
+                                  x-model="addrForm.lengkap"
+                                  @input="formErrors = []; onAddressInput()"
+                                  rows="3"
+                                  placeholder="Nama Jalan, Nomor Gedung/Rumah, RT/RW, Patokan"
                                   class="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm focus:border-stone-400 focus:outline-none"></textarea>
                         
                         {{-- Notifikasi Otomatis ala Shopee --}}
@@ -395,8 +406,17 @@
                             </button>
                         </div>
 
+                        {{-- Pesan Status Geolocation Non-blocking (di atas peta agar langsung terlihat) --}}
+                        <div x-show="geoErrorMsg" x-transition class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-start justify-between gap-2">
+                            <div class="flex items-start gap-1.5">
+                                <span class="text-amber-600 font-bold shrink-0">ℹ️</span>
+                                <span class="whitespace-pre-line leading-relaxed" x-text="geoErrorMsg"></span>
+                            </div>
+                            <button type="button" @click="geoErrorMsg = ''" class="text-amber-500 hover:text-amber-800 font-bold shrink-0">✕</button>
+                        </div>
+
                         {{-- Leaflet Map Container --}}
-                        <div class="relative z-0 isolate overflow-hidden rounded-2xl border border-stone-200 bg-stone-100" style="isolation: isolate;">
+                        <div x-ref="mapBox" class="relative z-0 isolate overflow-hidden rounded-2xl border border-stone-200 bg-stone-100" style="isolation: isolate;">
                             <div id="leaflet-map-picker" style="height: 240px; width: 100%; min-height: 220px;" class="w-full z-0"></div>
                             <div x-show="resolvingAddress" class="absolute top-2 right-2 bg-white/90 backdrop-blur-xs px-2 py-1 rounded text-[10px] font-semibold text-stone-600 shadow-xs border border-stone-200 z-10 flex items-center gap-1">
                                 <span class="animate-pulse">●</span> Mencari nama jalan...
@@ -420,15 +440,6 @@
                                     class="text-xs font-medium text-rose-600 hover:underline">
                                 Hapus Pin
                             </button>
-                        </div>
-
-                        {{-- Pesan Status Geolocation Non-blocking --}}
-                        <div x-show="geoErrorMsg" class="mt-1.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-start justify-between gap-2">
-                            <div class="flex items-start gap-1.5">
-                                <span class="text-amber-600 font-bold shrink-0">ℹ️</span>
-                                <span class="whitespace-pre-line leading-relaxed" x-text="geoErrorMsg"></span>
-                            </div>
-                            <button type="button" @click="geoErrorMsg = ''" class="text-amber-500 hover:text-amber-800 font-bold shrink-0">✕</button>
                         </div>
                     </div>
 
@@ -521,6 +532,7 @@
                     );
                 },
                 selectProvince(p) {
+                    this.formErrors = [];
                     this.addrForm.province_id = String(p.province_id);
                     this.addrForm.provinsi = p.province;
                     this.addrForm.city_id = '';
@@ -534,6 +546,7 @@
                     this.loadCities(p.province_id);
                 },
                 selectCity(c) {
+                    this.formErrors = [];
                     this.addrForm.city_id = String(c.city_id);
                     this.addrForm.kota = (c.type ? c.type + ' ' : '') + c.city_name;
                     this.addrForm.district_id = '';
@@ -811,13 +824,17 @@
                             if (data.matched_region) {
                                 const mr = data.matched_region;
                                 if (mr.province_id && mr.province) {
-                                    this.addrForm.province_id = mr.province_id;
+                                    this.addrForm.province_id = String(mr.province_id);
                                     this.addrForm.provinsi = mr.province;
                                     await this.loadCities(mr.province_id);
                                 }
                                 if (mr.city_id && mr.city) {
-                                    this.addrForm.city_id = mr.city_id;
+                                    this.addrForm.city_id = String(mr.city_id);
                                     this.addrForm.kota = mr.city;
+                                    await this.loadDistricts(mr.city_id);
+                                }
+                                if (mr.district_id) {
+                                    this.addrForm.district_id = String(mr.district_id);
                                 }
                                 if (mr.district) {
                                     this.addrForm.kecamatan = mr.district;
@@ -825,6 +842,7 @@
                                 if (mr.postal_code) {
                                     this.addrForm.kodepos = mr.postal_code;
                                 }
+                                this.formErrors = [];
                             } else if (!this.addrForm.kodepos && data.postcode) {
                                 this.addrForm.kodepos = data.postcode;
                             }
@@ -835,46 +853,84 @@
                         this.resolvingAddress = false;
                     }
                 },
+                applyMapCoordinates(lat, lng, zoom = 16) {
+                    if (!this.leafletMap) {
+                        this.initOrRefreshMap();
+                    }
+                    this.setCoordinates(lat, lng);
+                    if (this.leafletMap) {
+                        this.leafletMap.setView([lat, lng], zoom);
+                        if (this.leafletMarker) {
+                            this.leafletMarker.setLatLng([lat, lng]);
+                            this.leafletMarker.setOpacity(1);
+                        }
+                        setTimeout(() => {
+                            if (this.leafletMap) this.leafletMap.invalidateSize();
+                        }, 100);
+                    }
+                    this.$nextTick(() => {
+                        if (this.$refs.mapBox) {
+                            this.$refs.mapBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    });
+                },
+                async fallbackIpLocation(onDoneError, isPermissionError = false) {
+                    try {
+                        const res = await fetch('{{ route('alamat.ip-location') }}');
+                        const data = await res.json();
+                        if (data && data.success && data.latitude && data.longitude) {
+                            this.geoLocating = false;
+                            this.applyMapCoordinates(Number(data.latitude), Number(data.longitude), 15);
+                            const area = data.city ? ' (' + data.city + ')' : '';
+                            this.geoErrorMsg = isPermissionError
+                                ? 'Lokasi presisi browser/Windows tidak tersedia. Peta otomatis diarahkan ke perkiraan area Anda' + area + ' — geser pin merah untuk titik rumah yang tepat.'
+                                : 'Lokasi presisi GPS tidak tersedia. Peta diarahkan ke perkiraan area Anda' + area + ' — geser pin merah untuk titik rumah yang tepat.';
+                            return true;
+                        }
+                    } catch (e) {
+                        // Ignore and show manual guidance
+                    }
+                    onDoneError();
+                    return false;
+                },
                 getCurrentLocation() {
+                    this.geoErrorMsg = '';
                     if (!navigator.geolocation) {
-                        alert('Browser Anda tidak mendukung deteksi lokasi otomatis.');
+                        this.geoLocating = true;
+                        this.fallbackIpLocation(() => {
+                            this.geoLocating = false;
+                            this.geoErrorMsg = 'Browser Anda tidak mendukung deteksi lokasi otomatis. Silakan klik atau geser pin merah pada peta.';
+                        });
                         return;
                     }
                     this.geoLocating = true;
 
                     const onSuccess = (pos) => {
                         this.geoLocating = false;
-                        const lat = pos.coords.latitude;
-                        const lng = pos.coords.longitude;
-                        this.setCoordinates(lat, lng);
-                        if (this.leafletMap) {
-                            this.leafletMap.setView([lat, lng], 17);
-                            if (this.leafletMarker) {
-                                this.leafletMarker.setLatLng([lat, lng]);
-                                this.leafletMarker.setOpacity(1);
-                            }
-                            setTimeout(() => {
-                                if (this.leafletMap) this.leafletMap.invalidateSize();
-                            }, 100);
-                        }
+                        this.geoErrorMsg = '';
+                        this.applyMapCoordinates(pos.coords.latitude, pos.coords.longitude, 16);
                     };
 
-                    const onFinalError = (err) => {
+                    const onFinalError = async (err) => {
+                        if (err && (err.code === 1 || err.code === 2 || err.code === 3)) {
+                            await this.fallbackIpLocation(() => {
+                                this.geoLocating = false;
+                                if (err.code === 1) {
+                                    this.geoErrorMsg = 'Izin akses lokasi ditolak oleh browser/Windows dan lokasi jaringan gagal dimuat. Silakan klik atau geser pin merah langsung pada peta.';
+                                } else if (err.code === 2) {
+                                    this.geoErrorMsg = 'Layanan lokasi tidak tersedia di perangkat Anda. Silakan klik atau geser pin merah pada peta.';
+                                } else {
+                                    this.geoErrorMsg = 'Waktu pencarian lokasi habis. Silakan klik atau geser pin merah langsung pada peta.';
+                                }
+                            }, err.code === 1);
+                            return;
+                        }
+
                         this.geoLocating = false;
-                        let msg = 'Tidak dapat mendeteksi lokasi otomatis.';
-                        if (err && err.code === 1) {
-                            msg = 'Izin akses lokasi ditolak oleh browser.\n\nCara mengizinkan:\n1. Klik ikon pengaturan / gembok di sebelah kiri address bar (localhost:8000).\n2. Ubah izin "Location" (Lokasi) menjadi "Allow" (Izinkan).\n3. Muat ulang halaman.';
-                        } else if (err && err.code === 2) {
-                            msg = 'Layanan lokasi tidak tersedia di perangkat Anda (fitur Location Windows tidak aktif atau PC tidak memiliki modul WiFi/GPS).\n\nTips: Anda tetap bisa menentukan titik dengan langsung mengklik atau menggeser pin merah pada peta.';
-                        } else if (err && err.code === 3) {
-                            msg = 'Waktu pencarian lokasi habis.\n\nTips: Anda dapat langsung mengklik atau menggeser pin merah pada peta di lokasi rumah Anda.';
-                        } else {
-                            msg = 'Gagal mendeteksi lokasi otomatis. Anda dapat langsung mengklik atau menggeser pin pada peta.';
-                        }
-                        this.geoErrorMsg = msg;
+                        this.geoErrorMsg = 'Gagal mendeteksi lokasi otomatis. Silakan klik atau geser pin merah pada peta.';
                     };
 
-                    // Coba high accuracy dulu, jika unavailable/timeout fallback ke normal accuracy
+                    // Coba high accuracy dulu, jika unavailable/timeout fallback ke akurasi jaringan, lalu IP geolocation
                     navigator.geolocation.getCurrentPosition(
                         onSuccess,
                         (err) => {
@@ -882,13 +938,13 @@
                                 navigator.geolocation.getCurrentPosition(
                                     onSuccess,
                                     onFinalError,
-                                    { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+                                    { enableHighAccuracy: false, timeout: 4500, maximumAge: 300000 }
                                 );
                             } else {
                                 onFinalError(err);
                             }
                         },
-                        { enableHighAccuracy: true, timeout: 6000, maximumAge: 0 }
+                        { enableHighAccuracy: true, timeout: 4500, maximumAge: 60000 }
                     );
                 },
                 clearPin() {
@@ -982,6 +1038,17 @@
                         this.isSearchingLocation = false;
                     }
                 },
+                showFormError(message, focusRef = null) {
+                    this.formErrors = [message];
+                    this.$nextTick(() => {
+                        if (this.$refs.modalBody) {
+                            this.$refs.modalBody.scrollTo({ top: 0, behavior: 'smooth' });
+                        }
+                        if (focusRef && this.$refs[focusRef]) {
+                            this.$refs[focusRef].focus({ preventScroll: true });
+                        }
+                    });
+                },
                 submitModalForm() {
                     this.formErrors = [];
                     const p = (this.addrForm.penerima || '').trim();
@@ -990,17 +1057,30 @@
                     const provId = this.addrForm.province_id;
                     const cityId = this.addrForm.city_id;
 
-                    if (!p) this.formErrors.push('Nama penerima wajib diisi.');
-                    if (!ph) {
-                        this.formErrors.push('Nomor telepon wajib diisi.');
-                    } else if (!/^[0-9]{10,15}$/.test(ph)) {
-                        this.formErrors.push('Nomor telepon hanya boleh berisi angka (10 - 15 digit).');
+                    if (!p) {
+                        this.showFormError('Nama penerima wajib diisi.', 'penerimaInput');
+                        return;
                     }
-                    if (!provId) this.formErrors.push('Provinsi wajib dipilih.');
-                    if (!cityId) this.formErrors.push('Kabupaten/Kota wajib dipilih.');
-                    if (!l) this.formErrors.push('Alamat lengkap wajib diisi.');
-
-                    if (this.formErrors.length > 0) return;
+                    if (!ph) {
+                        this.showFormError('Nomor telepon wajib diisi.', 'phoneInput');
+                        return;
+                    }
+                    if (!/^[0-9]{10,15}$/.test(ph)) {
+                        this.showFormError('Nomor telepon hanya boleh berisi angka (10 - 15 digit).', 'phoneInput');
+                        return;
+                    }
+                    if (!provId) {
+                        this.showFormError('Provinsi wajib dipilih.');
+                        return;
+                    }
+                    if (!cityId) {
+                        this.showFormError('Kabupaten/Kota wajib dipilih.');
+                        return;
+                    }
+                    if (!l) {
+                        this.showFormError('Alamat lengkap wajib diisi.', 'lengkapInput');
+                        return;
+                    }
 
                     this.saving = true;
                     const isEdit = this.modalMode === 'edit' && this.editingId;
@@ -1037,14 +1117,15 @@
                         if (res.ok && data.success) {
                             window.location.reload();
                         } else if (data.errors) {
-                            this.formErrors = Object.values(data.errors).flat();
+                            const firstErr = Object.values(data.errors).flat()[0];
+                            this.showFormError(firstErr || 'Periksa kembali data alamat Anda.');
                         } else {
-                            this.formErrors = [data.message || 'Gagal menyimpan alamat.'];
+                            this.showFormError(data.message || 'Gagal menyimpan alamat.');
                         }
                     })
                     .catch(() => {
                         this.saving = false;
-                        this.formErrors = ['Gagal menghubungi server.'];
+                        this.showFormError('Gagal menghubungi server.');
                     });
                 }
             };

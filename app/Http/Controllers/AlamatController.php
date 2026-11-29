@@ -390,6 +390,70 @@ class AlamatController extends Controller
     }
 
     /**
+     * Approximate IP-based geolocation fallback when browser GPS/WiFi location is unavailable on desktop.
+     */
+    public function ipLocation(Request $request): JsonResponse
+    {
+        $clientIp = (string) $request->ip();
+        $isPrivateOrLocal = ! filter_var(
+            $clientIp,
+            FILTER_VALIDATE_IP,
+            FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE
+        );
+
+        $ipWhoIsUrl = $isPrivateOrLocal
+            ? 'https://ipwho.is/'
+            : 'https://ipwho.is/'.urlencode($clientIp);
+
+        try {
+            $res = Http::timeout(4)->get($ipWhoIsUrl);
+            if ($res->successful()) {
+                $data = $res->json();
+                if (! empty($data['success']) && isset($data['latitude'], $data['longitude'])) {
+                    return response()->json([
+                        'success' => true,
+                        'approximate' => true,
+                        'latitude' => (float) $data['latitude'],
+                        'longitude' => (float) $data['longitude'],
+                        'city' => $data['city'] ?? null,
+                        'region' => $data['region'] ?? null,
+                    ]);
+                }
+            }
+        } catch (\Throwable $e) {
+            // Fall through to secondary provider
+        }
+
+        $ipApiUrl = $isPrivateOrLocal
+            ? 'http://ip-api.com/json/?fields=status,regionName,city,lat,lon'
+            : 'http://ip-api.com/json/'.urlencode($clientIp).'?fields=status,regionName,city,lat,lon';
+
+        try {
+            $res = Http::timeout(4)->get($ipApiUrl);
+            if ($res->successful()) {
+                $data = $res->json();
+                if (($data['status'] ?? '') === 'success' && isset($data['lat'], $data['lon'])) {
+                    return response()->json([
+                        'success' => true,
+                        'approximate' => true,
+                        'latitude' => (float) $data['lat'],
+                        'longitude' => (float) $data['lon'],
+                        'city' => $data['city'] ?? null,
+                        'region' => $data['regionName'] ?? null,
+                    ]);
+                }
+            }
+        } catch (\Throwable $e) {
+            // Non-blocking
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Tidak dapat mendeteksi lokasi jaringan saat ini.',
+        ]);
+    }
+
+    /**
      * Map Nominatim reverse-geocode address parts to RajaOngkir province, city, district, and postal code.
      */
     protected function matchRegionFromNominatim(array $address, ?string $postcode = null): ?array
@@ -400,7 +464,7 @@ class AlamatController extends Controller
 
         $rawState = trim((string) ($address['state'] ?? $address['province'] ?? $address['region'] ?? ''));
         $rawCity = trim((string) ($address['city'] ?? $address['county'] ?? $address['town'] ?? $address['city_district'] ?? $address['municipality'] ?? ''));
-        $rawDistrict = trim((string) ($address['suburb'] ?? $address['district'] ?? $address['city_district'] ?? $address['municipality'] ?? $address['village'] ?? $address['neighbourhood'] ?? ''));
+        $rawDistrict = trim((string) ($address['suburb'] ?? $address['district'] ?? $address['city_district'] ?? $address['town'] ?? $address['municipality'] ?? $address['village'] ?? $address['neighbourhood'] ?? ''));
         $rawPostcode = trim((string) ($postcode ?? $address['postcode'] ?? ''));
 
         // Standardize common Indonesian province aliases
@@ -519,6 +583,7 @@ class AlamatController extends Controller
             $candidateNames = array_filter([
                 $cleanDistrictSearch,
                 (string) ($address['suburb'] ?? ''),
+                (string) ($address['town'] ?? ''),
                 (string) ($address['village'] ?? ''),
                 (string) ($address['neighbourhood'] ?? ''),
                 (string) ($address['quarter'] ?? ''),
