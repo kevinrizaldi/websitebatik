@@ -196,7 +196,7 @@
                                 <span class="text-[10px] text-[#8C827A]">Mendukung format JPG, PNG, atau WEBP (Rekomendasi rasio 4:5 atau 1:1)</span>
                                 <div x-show="otherPreviews.length > 0" class="pt-1">
                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FAF4ED] text-[#8C6D58] text-[10px] font-semibold border border-[#E5DDD0]">
-                                        <span x-text="otherPreviews.length + ' Foto Tambahan Terpilih (Maks. 9)'</span>
+                                        <span x-text="otherPreviews.length + ' Foto Tambahan Terpilih (Maks. 9)'"></span>
                                     </span>
                                 </div>
                             </div>
