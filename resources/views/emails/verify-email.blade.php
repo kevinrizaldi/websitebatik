@@ -49,7 +49,7 @@
         .header-icon {
             width: 44px;
             height: 44px;
-            background-color: #FFDBCE;
+            background-color: #FFF8F5;
             border-radius: 12px;
             display: inline-flex;
             align-items: center;
@@ -166,9 +166,7 @@
                     <tr>
                         <td style="vertical-align: middle; padding-right: 12px;">
                             <div class="header-icon">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B1E16" stroke-width="1.8">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-                                </svg>
+                                <img src="{{ asset('images/logo-mark.png') }}" alt="Hamzah Style" width="30" height="21" style="display:block; width:30px; height:auto;">
                             </div>
                         </td>
                         <td style="vertical-align: middle; text-align: left;">
@@ -192,14 +190,14 @@
                 <h1 class="greeting">Verifikasi Email Anda</h1>
 
                 <p class="subtext">
-                    Halo, <strong>{{ $user->name }}</strong>! 👋<br><br>
+                    Halo, <strong>{{ $user->name }}</strong>!<br><br>
                     Terima kasih telah mendaftar di <strong>Hamzah Style</strong>.
                     Untuk mengaktifkan akun Anda dan mulai berbelanja, silakan verifikasi alamat email Anda dengan menekan tombol di bawah ini.
                 </p>
 
                 <div class="btn-wrap">
                     <a href="{{ $url }}" class="btn">
-                        ✉&nbsp;&nbsp;Verifikasi Email Sekarang
+                        Verifikasi Email Sekarang
                     </a>
                 </div>
 

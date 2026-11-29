@@ -37,7 +37,7 @@ class AlamatController extends Controller
         }
 
         $pesananAktif = $user->orders()->whereIn('status', [
-            'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi',
+            'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi', 'Menunggu Diproses',
             'Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi', 'Dikirim',
         ])->count();
         $ulasanCount = $user->ulasans()->count();
@@ -68,6 +68,7 @@ class AlamatController extends Controller
             'penerima' => ['required', 'string', 'max:255', 'regex:/^[\pL\s\'.()\-]+$/u'],
             'no_telepon' => ['required', 'string', 'regex:/^[0-9]{10,15}$/'],
             'alamat_lengkap' => ['required', 'string', 'max:1000', 'regex:/^[\pL0-9\s.,\/\-()\[\]#&\'":;]+$/u'],
+            'detail_lainnya' => ['nullable', 'string', 'max:255'],
             'kota' => ['required', 'string', 'max:100', 'regex:/^[\pL\s.,\-()]+$/u'],
             'kecamatan' => ['nullable', 'string', 'max:100', 'regex:/^[\pL0-9\s.,\-()]+$/u'],
             'provinsi' => ['nullable', 'string', 'max:100', 'regex:/^[\pL\s.,\-()]+$/u'],
@@ -108,6 +109,7 @@ class AlamatController extends Controller
             'penerima' => $validated['penerima'],
             'no_telepon' => $validated['no_telepon'],
             'alamat_lengkap' => $validated['alamat_lengkap'],
+            'detail_lainnya' => $validated['detail_lainnya'] ?? null,
             'kota' => $validated['kota'],
             'kecamatan' => $validated['kecamatan'] ?? null,
             'district' => $validated['kecamatan'] ?? null,
@@ -160,6 +162,7 @@ class AlamatController extends Controller
             'penerima' => ['required', 'string', 'max:255', 'regex:/^[\pL\s\'.()\-]+$/u'],
             'no_telepon' => ['required', 'string', 'regex:/^[0-9]{10,15}$/'],
             'alamat_lengkap' => ['required', 'string', 'max:1000', 'regex:/^[\pL0-9\s.,\/\-()\[\]#&\'":;]+$/u'],
+            'detail_lainnya' => ['nullable', 'string', 'max:255'],
             'kota' => ['required', 'string', 'max:100', 'regex:/^[\pL\s.,\-()]+$/u'],
             'kecamatan' => ['nullable', 'string', 'max:100', 'regex:/^[\pL0-9\s.,\-()]+$/u'],
             'provinsi' => ['nullable', 'string', 'max:100', 'regex:/^[\pL\s.,\-()]+$/u'],
@@ -266,7 +269,7 @@ class AlamatController extends Controller
         $provinsi = trim((string) $request->query('provinsi', ''));
         $query = trim((string) $request->query('q', ''));
 
-        $cleanedKota = trim((string) preg_replace('~\b(kota|kabupaten|kab\.)\b~i', '', $kota));
+        $cleanedKota = trim((string) preg_replace('~\b(kota|kabupaten|kab)\b[\s.]*~i', '', $kota));
 
         // Build cascading fallback queries from specific to broad
         $queries = [];
@@ -298,10 +301,19 @@ class AlamatController extends Controller
         }
 
         if ($kecamatan !== '' && $cleanedKota !== '') {
+            if ($provinsi !== '') {
+                $queries[] = "{$kecamatan}, {$cleanedKota}, {$provinsi}, Indonesia";
+            }
             $queries[] = "{$kecamatan}, {$cleanedKota}, Indonesia";
         }
         if ($cleanedKota !== '') {
+            if ($provinsi !== '') {
+                $queries[] = "{$cleanedKota}, {$provinsi}, Indonesia";
+            }
             $queries[] = "{$cleanedKota}, Indonesia";
+        }
+        if ($provinsi !== '') {
+            $queries[] = "{$provinsi}, Indonesia";
         }
 
         $queries = array_values(array_unique(array_filter($queries)));
@@ -515,7 +527,7 @@ class AlamatController extends Controller
         $cities = $this->rajaOngkirService->getCities($provId);
         $matchedCity = null;
 
-        $cleanCitySearch = trim(preg_replace('/\b(kota|kabupaten|kab\.)\b/i', '', $rawCity));
+        $cleanCitySearch = trim((string) preg_replace('/\b(kota|kabupaten|kab)\b[\s.]*/i', '', $rawCity));
 
         foreach ($cities as $c) {
             $cName = (string) ($c['city_name'] ?? '');

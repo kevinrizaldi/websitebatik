@@ -328,7 +328,7 @@ class RajaOngkirService
      */
     public function getDistricts(?int $cityId = null, ?string $cityName = null, ?string $provinceName = null): array
     {
-        if (! $cityId) {
+        if (! $cityId && empty($cityName)) {
             return [];
         }
 
@@ -399,6 +399,12 @@ class RajaOngkirService
             }
         }
 
+        // Check local comprehensive offline dataset first
+        $localDistricts = $this->getFallbackDistricts($cityId, $cityName);
+        if (! empty($localDistricts)) {
+            return $localDistricts;
+        }
+
         // Resolve districts dynamically from open Indonesian Kemendagri region dataset when RajaOngkir API is rate-limited/offline
         if (! app()->runningUnitTests()) {
             $wilayahDistricts = $this->fetchDistrictsFromWilayahApi($cityId, $cityName, $provinceName);
@@ -407,7 +413,7 @@ class RajaOngkirService
             }
         }
 
-        return $this->getFallbackDistricts($cityId);
+        return $this->getFallbackDistricts($cityId, $cityName);
     }
 
     /**
@@ -1152,12 +1158,54 @@ class RajaOngkirService
     }
 
     /**
-     * Fallback provinces matching RajaOngkir IDs.
+     * Get the authoritative local Indonesia regions dataset (all 34 provinces, 514 cities, 7285 districts with postal codes).
+     *
+     * @return array{provinces: array, cities: array}
+     */
+    public function getWilayahDataset(): array
+    {
+        static $dataset = null;
+        if ($dataset !== null) {
+            return $dataset;
+        }
+
+        $path = storage_path('app/wilayah/indonesia_regions.json');
+        if (file_exists($path)) {
+            $json = json_decode(file_get_contents($path), true);
+            if (is_array($json) && ! empty($json['cities'])) {
+                $dataset = $json;
+                return $dataset;
+            }
+        }
+
+        return ['provinces' => [], 'cities' => []];
+    }
+
+    /**
+     * Fallback provinces matching RajaOngkir / Komerce IDs.
      *
      * @return array<int, array{province_id: string, province: string}>
      */
     public function getFallbackProvinces(): array
     {
+        $dataset = $this->getWilayahDataset();
+        if (! empty($dataset['provinces'])) {
+            $provinces = [];
+            foreach ($dataset['provinces'] as $p) {
+                $pId = $this->isKomerce ? $p['komerce_id'] : $p['starter_id'];
+                $provinces[] = [
+                    'province_id' => (string) $pId,
+                    'province' => $p['name'],
+                ];
+            }
+
+            usort($provinces, function ($a, $b) {
+                return strcasecmp($a['province'], $b['province']);
+            });
+
+            return $provinces;
+        }
+
         return [
             ['province_id' => '1', 'province' => 'Bali'],
             ['province_id' => '2', 'province' => 'Bangka Belitung'],
@@ -1194,21 +1242,51 @@ class RajaOngkirService
             ['province_id' => '33', 'province' => 'Sumatera Selatan'],
             ['province_id' => '34', 'province' => 'Sumatera Utara'],
         ];
-
-        usort($all, function ($a, $b) {
-            return strcasecmp($a['province'], $b['province']);
-        });
-
-        return $all;
     }
 
     /**
-     * Fallback cities matching RajaOngkir starter IDs and Komerce IDs for popular destinations and surrounding areas.
+     * Fallback cities covering all 34 Indonesian provinces and all 514 cities/kabupaten.
      *
      * @return array<int, array{city_id: string, province_id: string, province: string, type: string, city_name: string, postal_code: string}>
      */
     public function getFallbackCities(?int $provinceId = null): array
     {
+        $dataset = $this->getWilayahDataset();
+        if (! empty($dataset['cities'])) {
+            $cities = [];
+            foreach ($dataset['cities'] as $c) {
+                $matches = true;
+                if ($provinceId !== null) {
+                    $targetPid = (int) $provinceId;
+                    $matches = $this->isKomerce
+                        ? ($c['komerce_province_id'] === $targetPid)
+                        : ($c['starter_province_id'] === $targetPid);
+                }
+
+                if ($matches) {
+                    $effectivePid = $provinceId !== null ? $provinceId : ($this->isKomerce ? $c['komerce_province_id'] : $c['starter_province_id']);
+                    $cities[] = [
+                        'city_id' => (string) $c['city_id'],
+                        'province_id' => (string) $effectivePid,
+                        'province' => $c['province_name'],
+                        'type' => $c['type'],
+                        'city_name' => $c['city_name'],
+                        'postal_code' => (string) ($c['postal_code'] ?? ''),
+                    ];
+                }
+            }
+
+            usort($cities, function ($a, $b) {
+                $cmp = strcasecmp($a['city_name'], $b['city_name']);
+                if ($cmp !== 0) {
+                    return $cmp;
+                }
+
+                return strcasecmp($a['type'], $b['type']);
+            });
+
+            return $cities;
+        }
         // When configured with Komerce V2 API, province IDs differ from RajaOngkir Starter V1:
         // In Komerce: DKI Jakarta is 10, Jabar is 5, Banten is 11, Jateng is 12, DIY is 19, Jatim is 18.
         if ($this->isKomerce) {
@@ -1396,12 +1474,41 @@ class RajaOngkirService
     }
 
     /**
-     * Fallback districts for common cities when API is offline.
+     * Fallback districts for all Indonesian cities using the comprehensive local dataset.
      *
      * @return array<int, array{district_id: string|int, city_id: string|int, district_name: string}>
      */
-    protected function getFallbackDistricts(?int $cityId = null): array
+    protected function getFallbackDistricts(?int $cityId = null, ?string $cityName = null): array
     {
+        $dataset = $this->getWilayahDataset();
+        if (! empty($dataset['cities'])) {
+            $cleanCity = $cityName ? trim(preg_replace('/^(kota|kabupaten|kab\.)\s+/i', '', $cityName)) : null;
+
+            foreach ($dataset['cities'] as $c) {
+                $match = false;
+                if ($cityId && (int) $c['city_id'] === (int) $cityId) {
+                    $match = true;
+                } elseif ($cleanCity && strcasecmp($c['city_name'], $cleanCity) === 0) {
+                    $match = true;
+                }
+
+                if ($match && ! empty($c['districts'])) {
+                    $results = [];
+                    foreach ($c['districts'] as $d) {
+                        $results[] = [
+                            'district_id' => (string) $d['district_id'],
+                            'city_id' => (string) ($cityId ?: $c['city_id']),
+                            'district_name' => $d['district_name'],
+                        ];
+                    }
+
+                    usort($results, fn ($a, $b) => strcasecmp($a['district_name'], $b['district_name']));
+
+                    return $results;
+                }
+            }
+        }
+
         $map = [
             // Surakarta / Solo
             444 => ['Banjarsari', 'Jebres', 'Laweyan', 'Pasar Kliwon', 'Serengan'],

@@ -41,6 +41,13 @@
                 <p class="mt-1 text-xl sm:text-2xl font-extrabold text-[#1E1B18]">
                     {{ $totalProducts }} Produk
                 </p>
+                <div class="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-[#A86544]">
+                    @if(($newProductsThisMonth ?? 0) > 0)
+                        <span>+{{ $newProductsThisMonth }} produk baru bulan ini</span>
+                    @else
+                        <span>Katalog aktif terdata</span>
+                    @endif
+                </div>
             </a>
 
             {{-- 2. PESANAN --}}

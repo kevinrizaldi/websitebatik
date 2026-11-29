@@ -120,6 +120,28 @@ class CartController extends Controller
         }
         unset($validated['qty']);
 
+        if (isset($validated['quantity'])) {
+            $cartItem->loadMissing('product');
+            $product = $cartItem->product;
+            if ($product) {
+                $maxStock = (int) $product->getStokForUkuran($cartItem->size);
+                if ($maxStock <= 0) {
+                    $cartItem->delete();
+                    return response()->json([
+                        'message' => 'Stok produk sudah habis dan dihapus dari keranjang.',
+                    ], 422);
+                }
+                if ($validated['quantity'] > $maxStock) {
+                    $cartItem->quantity = $maxStock;
+                    $cartItem->save();
+                    return response()->json([
+                        'message' => "Jumlah melebihi stok yang tersedia (tersedia: {$maxStock} pcs).",
+                        'data' => $this->formatItem($cartItem),
+                    ], 422);
+                }
+            }
+        }
+
         $cartItem->fill($validated);
         $cartItem->save();
         $cartItem->load('product');
@@ -149,6 +171,7 @@ class CartController extends Controller
         $product = $item->product;
         $unitPrice = (float) ($product?->price ?? $product?->harga ?? 0);
         $quantity = (int) $item->quantity;
+        $availableStock = $product ? (int) $product->getStokForUkuran($item->size) : 99;
 
         $base = [
             'id' => $item->id,
@@ -160,6 +183,8 @@ class CartController extends Controller
             'selected' => (bool) $item->selected,
             'unit_price' => $unitPrice,
             'image_url' => MediaUrl::fromProduct($product),
+            'stock' => $availableStock,
+            'available_stock' => $availableStock,
         ];
 
         // Plan-canonical keys (dual-shape: coexist with the Flutter keys above).

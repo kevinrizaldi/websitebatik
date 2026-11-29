@@ -40,7 +40,7 @@
                                 </div>
                                 <p class="mt-2 text-sm font-semibold text-stone-800">{{ $alamat->penerima }}</p>
                                 <p class="text-xs text-stone-500 mt-0.5">{{ $alamat->no_telepon }}</p>
-                                <p class="mt-2 text-xs sm:text-sm leading-relaxed text-stone-600">{{ $alamat->alamat_lengkap }}{{ ($alamat->kecamatan ?? $alamat->district) ? ', Kec. '.($alamat->kecamatan ?? $alamat->district) : '' }}{{ $alamat->kota ? ', '.$alamat->kota : '' }}{{ $alamat->provinsi ? ', '.$alamat->provinsi : '' }}{{ $alamat->kode_pos ? ' '.$alamat->kode_pos : '' }}</p>
+                                <p class="mt-2 text-xs sm:text-sm leading-relaxed text-stone-600">{{ $alamat->alamat_lengkap }}{{ $alamat->detail_lainnya ? ' ('.$alamat->detail_lainnya.')' : '' }}{{ ($alamat->kecamatan ?? $alamat->district) ? ', Kec. '.($alamat->kecamatan ?? $alamat->district) : '' }}{{ $alamat->kota ? ', '.$alamat->kota : '' }}{{ $alamat->provinsi ? ', '.$alamat->provinsi : '' }}{{ $alamat->kode_pos ? ' '.$alamat->kode_pos : '' }}</p>
 
                                 @if ($alamat->latitude && $alamat->longitude)
                                     <div class="mt-2 flex items-center gap-1.5 text-xs text-[#8C6226]">
@@ -228,7 +228,7 @@
                                             :class="String(addrForm.province_id) === String(p.province_id) ? 'bg-[#FAF3EA] text-[#8C6226] font-bold' : 'text-stone-700 hover:bg-stone-100/70 bg-white'"
                                             class="w-full text-left px-3 py-2 text-xs rounded-lg transition flex items-center justify-between border border-transparent hover:border-stone-200">
                                         <span x-text="p.province"></span>
-                                        <span x-show="String(addrForm.province_id) === String(p.province_id)" class="text-[#8C6226]">✓</span>
+                                        <span x-show="String(addrForm.province_id) === String(p.province_id)" class="text-[#8C6226] font-bold">[Pilih]</span>
                                     </button>
                                 </template>
                                 <div x-show="!loadingProvinces && filteredProvinces.length === 0" class="py-4 text-center text-xs text-stone-400">
@@ -266,7 +266,7 @@
                                             :class="String(addrForm.district_id) === String(d.district_id) ? 'bg-[#FAF3EA] text-[#8C6226] font-bold' : 'text-stone-700 hover:bg-stone-100/70 bg-white'"
                                             class="w-full text-left px-3 py-2 text-xs rounded-lg transition flex items-center justify-between border border-transparent hover:border-stone-200">
                                         <span x-text="d.district_name"></span>
-                                        <span x-show="String(addrForm.district_id) === String(d.district_id)" class="text-[#8C6226]">✓</span>
+                                        <span x-show="String(addrForm.district_id) === String(d.district_id)" class="text-[#8C6226] font-bold">[Pilih]</span>
                                     </button>
                                 </template>
                                 <div x-show="!loadingDistricts && filteredDistricts.length === 0" class="py-3 text-center space-y-2">
@@ -277,7 +277,7 @@
                                                placeholder="Ketik nama kecamatan..."
                                                class="w-full rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs focus:border-stone-400 focus:outline-none">
                                         <button type="button"
-                                                @click="activeRegionTab = 'kodepos'; searchAddressLocation(false);"
+                                                @click="activeRegionTab = 'kodepos'; searchAddressLocation(false); loadPostalCodes(addrForm.kecamatan, addrForm.kota, addrForm.city_id);"
                                                 class="rounded-xl bg-[#201A17] text-white px-3 py-1.5 text-xs font-semibold hover:bg-stone-800 transition whitespace-nowrap">
                                             Pilih
                                         </button>
@@ -300,9 +300,8 @@
                                                 class="w-full text-left px-3 py-2 text-xs rounded-lg transition flex items-center justify-between border border-transparent hover:border-stone-200">
                                             <div class="flex items-center gap-2">
                                                 <span class="font-mono font-bold" x-text="item.postal_code"></span>
-                                                <span class="text-[11px] font-normal" :class="addrForm.kodepos === item.postal_code ? 'text-[#8C6226]' : 'text-stone-500'" x-show="item.subdistrict" x-text="'(' + item.subdistrict + ')'"></span>
                                             </div>
-                                            <span x-show="addrForm.kodepos === item.postal_code" class="text-[#8C6226]">✓</span>
+                                            <span x-show="addrForm.kodepos === item.postal_code" class="text-[#8C6226] font-bold">[Pilih]</span>
                                         </button>
                                     </template>
                                 </div>
@@ -346,7 +345,7 @@
                                 <button type="button"
                                         @click="regionPickerOpen = false"
                                         class="font-semibold text-stone-600 hover:text-stone-900 transition">
-                                    Tutup Pilihan ✕
+                                    Tutup Pilihan
                                 </button>
                             </div>
                         </div>
@@ -385,7 +384,18 @@
                         </div>
                     </div>
 
-                    {{-- Baris 4: Titik Pin Peta (OpenStreetMap via Leaflet) --}}
+                    {{-- Baris 4: Detail Lainnya (Cth: Blok / Unit No., Patokan) --}}
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">
+                            Detail Lainnya (Cth: Blok / Unit No., Patokan)
+                        </label>
+                        <input type="text"
+                               x-model="addrForm.detail_lainnya"
+                               placeholder="Cth: Blok B3 No. 12, Sebelah Masjid, Cat Pagar Hitam"
+                               class="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm focus:border-stone-400 focus:outline-none">
+                    </div>
+
+                    {{-- Baris 5: Titik Pin Peta (OpenStreetMap via Leaflet) --}}
                     <div class="space-y-2 pt-2 border-t border-stone-200/80">
                         <div class="flex items-center justify-between">
                             <div>
@@ -396,23 +406,15 @@
                                     Klik peta atau geser pin merah ke lokasi rumah yang tepat.
                                 </p>
                             </div>
-                            <button type="button" 
-                                    @click="getCurrentLocation()" 
-                                    :disabled="geoLocating" 
-                                    class="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF3EA] border border-[#DECDB8] px-2.5 py-1 text-[11px] font-semibold text-[#8C6226] hover:bg-[#F2E5D3] transition">
-                                <svg class="w-3.5 h-3.5 animate-spin" x-show="geoLocating" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                                <svg class="w-3.5 h-3.5 text-[#B58742]" x-show="!geoLocating" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
-                                <span x-text="geoLocating ? 'Mencari...' : 'Gunakan Lokasi Saya'"></span>
-                            </button>
                         </div>
 
                         {{-- Pesan Status Geolocation Non-blocking (di atas peta agar langsung terlihat) --}}
                         <div x-show="geoErrorMsg" x-transition class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-start justify-between gap-2">
                             <div class="flex items-start gap-1.5">
-                                <span class="text-amber-600 font-bold shrink-0">ℹ️</span>
+                                <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 <span class="whitespace-pre-line leading-relaxed" x-text="geoErrorMsg"></span>
                             </div>
-                            <button type="button" @click="geoErrorMsg = ''" class="text-amber-500 hover:text-amber-800 font-bold shrink-0">✕</button>
+                            <button type="button" @click="geoErrorMsg = ''" class="text-amber-500 hover:text-amber-800 font-bold shrink-0" aria-label="Tutup"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
                         </div>
 
                         {{-- Leaflet Map Container --}}
@@ -427,7 +429,7 @@
                             <div class="space-y-0.5">
                                 <template x-if="addrForm.latitude && addrForm.longitude">
                                     <p class="text-stone-700">
-                                        📍 Koordinat: <span class="font-mono font-semibold text-stone-900" x-text="Number(addrForm.latitude).toFixed(6) + ', ' + Number(addrForm.longitude).toFixed(6)"></span>
+                                        Koordinat: <span class="font-mono font-semibold text-stone-900" x-text="Number(addrForm.latitude).toFixed(6) + ', ' + Number(addrForm.longitude).toFixed(6)"></span>
                                     </p>
                                 </template>
                                 <template x-if="pinAddressHint">
@@ -511,17 +513,34 @@
                 get filteredProvinces() {
                     if (!this.searchRegion) return this.provinces;
                     const s = this.searchRegion.toLowerCase();
-                    return this.provinces.filter(p => (p.province || '').toLowerCase().includes(s));
+                    const cleanS = s.replace(/[\s\-_.]+/g, '');
+                    return this.provinces.filter(p => {
+                        const name = (p.province || '').toLowerCase();
+                        const cleanName = name.replace(/[\s\-_.]+/g, '');
+                        return name.includes(s) || (cleanS && cleanName.includes(cleanS));
+                    });
                 },
                 get filteredCities() {
                     if (!this.searchRegion) return this.cities;
                     const s = this.searchRegion.toLowerCase();
-                    return this.cities.filter(c => ((c.type || '') + ' ' + (c.city_name || '')).toLowerCase().includes(s));
+                    const cleanS = s.replace(/[\s\-_.]+/g, '');
+                    return this.cities.filter(c => {
+                        const full = (((c.type ? c.type + ' ' : '') + c.city_name) || '').toLowerCase();
+                        const name = (c.city_name || '').toLowerCase();
+                        const cleanFull = full.replace(/[\s\-_.]+/g, '');
+                        const cleanName = name.replace(/[\s\-_.]+/g, '');
+                        return full.includes(s) || name.includes(s) || (cleanS && (cleanFull.includes(cleanS) || cleanName.includes(cleanS)));
+                    });
                 },
                 get filteredDistricts() {
                     if (!this.searchRegion) return this.districts;
                     const s = this.searchRegion.toLowerCase();
-                    return this.districts.filter(d => (d.district_name || '').toLowerCase().includes(s));
+                    const cleanS = s.replace(/[\s\-_.]+/g, '');
+                    return this.districts.filter(d => {
+                        const name = (d.district_name || '').toLowerCase();
+                        const cleanName = name.replace(/[\s\-_.]+/g, '');
+                        return name.includes(s) || (cleanS && cleanName.includes(cleanS));
+                    });
                 },
                 get filteredPostalCodes() {
                     if (!this.searchRegion) return this.postalCodesList;
@@ -592,6 +611,7 @@
                 selectPostalCode(code) {
                     this.addrForm.kodepos = code;
                     this.regionPickerOpen = false;
+                    this.searchAddressLocation(false);
                 },
                 geoLocating: false,
                 resolvingAddress: false,
@@ -602,7 +622,7 @@
                 pinAddressHint: '',
                 leafletMap: null,
                 leafletMarker: null,
-                addrForm: { label: '', penerima: '', phone: '', provinsi: '', kota: '', kecamatan: '', province_id: '', city_id: '', district_id: '', kodepos: '', lengkap: '', utama: false, latitude: null, longitude: null },
+                addrForm: { label: '', penerima: '', phone: '', provinsi: '', kota: '', kecamatan: '', province_id: '', city_id: '', district_id: '', kodepos: '', lengkap: '', detail_lainnya: '', utama: false, latitude: null, longitude: null },
                 addressList: [
                     @foreach($alamats as $alamat)
                     {
@@ -618,6 +638,7 @@
                         district_id: '{{ $alamat->district_id ?? '' }}',
                         kodepos: {!! json_encode($alamat->kode_pos ?? '') !!},
                         lengkap: {!! json_encode($alamat->alamat_lengkap) !!},
+                        detail_lainnya: {!! json_encode($alamat->detail_lainnya ?? '') !!},
                         utama: {{ $alamat->is_utama ? 'true' : 'false' }},
                         latitude: {{ $alamat->latitude !== null ? (float)$alamat->latitude : 'null' }},
                         longitude: {{ $alamat->longitude !== null ? (float)$alamat->longitude : 'null' }}
@@ -712,6 +733,7 @@
                         district_id: '',
                         kodepos: '',
                         lengkap: '',
+                        detail_lainnya: '',
                         utama: this.addressList.length === 0,
                         latitude: null,
                         longitude: null
@@ -747,6 +769,7 @@
                         district_id: a.district_id ? String(a.district_id) : '',
                         kodepos: a.kodepos,
                         lengkap: a.lengkap,
+                        detail_lainnya: a.detail_lainnya || '',
                         utama: a.utama,
                         latitude: a.latitude !== null && a.latitude !== undefined ? parseFloat(a.latitude) : null,
                         longitude: a.longitude !== null && a.longitude !== undefined ? parseFloat(a.longitude) : null
@@ -1109,6 +1132,7 @@
                             city_id: this.addrForm.city_id ? parseInt(this.addrForm.city_id) : null,
                             kode_pos: this.addrForm.kodepos,
                             alamat_lengkap: this.addrForm.lengkap,
+                            detail_lainnya: this.addrForm.detail_lainnya || null,
                             latitude: this.addrForm.latitude ? parseFloat(this.addrForm.latitude) : null,
                             longitude: this.addrForm.longitude ? parseFloat(this.addrForm.longitude) : null,
                             is_utama: !!this.addrForm.utama

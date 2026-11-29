@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\UlasanController;
 use App\Http\Controllers\AlamatController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderPayController;
 use App\Http\Controllers\PaymentChangeMethodController;
 use App\Http\Controllers\PaymentController;
@@ -223,7 +224,7 @@ Route::get('/pesanan', function () {
 
                 $pesananAktif = Order::where('user_id', Auth::id())
                     ->whereIn('status', [
-                        'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi',
+                        'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi', 'Menunggu Diproses',
                         'Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi', 'Dikirim', 'sedang dikirim', 'sedang diproses',
                     ])->count();
 
@@ -255,6 +256,37 @@ Route::get('/pesanan', function () {
 
     return view('pesanan', compact('orders', 'reviewedIds', 'reviewedPairs', 'reviewMap', 'pesananAktif'));
 })->name('pesanan.index');
+
+Route::get('/pesanan/{order}', function ($orderParam) {
+    if (! Auth::check()) {
+        return redirect()->route('login');
+    }
+
+    $cleanParam = trim(ltrim((string) $orderParam, '#'));
+
+    $order = Order::with(['items.produk', 'shipment', 'payments', 'user'])
+        ->where('user_id', Auth::id())
+        ->where(function ($q) use ($cleanParam, $orderParam) {
+            $q->where('code', $orderParam)
+                ->orWhere('code', $cleanParam)
+                ->orWhere('id', is_numeric($cleanParam) ? (int) $cleanParam : 0);
+        })
+        ->firstOrFail();
+
+    if ($order->isPaymentExpired()) {
+        $order->markAsExpired();
+    }
+
+    $pesananAktif = Order::where('user_id', Auth::id())
+        ->whereIn('status', [
+            'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi',
+            'Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi', 'Dikirim', 'sedang dikirim', 'sedang diproses',
+        ])->count();
+
+    return view('pesanan-detail', compact('order', 'pesananAktif'));
+})->name('pesanan.show');
+
+Route::get('/pesanan-detail/{order}', fn ($order) => redirect()->route('pesanan.show', $order));
 
 Route::get('/pembayaran/{id}', [PaymentController::class, 'show'])->name('pembayaran');
 Route::get('/pembayaran/{id}/snap-token', [PaymentController::class, 'getSnapToken'])->name('pembayaran.snap-token');
@@ -318,6 +350,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Konfirmasi / batalkan pesanan oleh pelanggan
     Route::patch('/pesanan/{order}/terima', [PaymentController::class, 'confirmReceived'])->name('pesanan.terima');
     Route::patch('/pesanan/{order}/batal', [PaymentController::class, 'cancelOrder'])->name('pesanan.batal');
+
+    // Notifikasi Pelanggan
+    Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifikasi.index');
+    Route::post('/notifikasi/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifikasi.read-all');
+    Route::post('/notifikasi/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifikasi.read');
 });
 
 // Route Khusus Admin: Kelola Produk, Kelola Pesanan, & Kelola Ulasan

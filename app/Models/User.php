@@ -31,6 +31,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'phone',
         'jenis_kelamin',
         'tanggal_lahir',
+        'fcm_token',
         'password',
     ];
 

@@ -3,14 +3,14 @@
         {{-- Flash Alerts --}}
         @if (session('success'))
             <div class="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800 shadow-2xs">
-                <span class="flex items-center gap-2"><span>✓</span> {{ session('success') }}</span>
+                <span class="flex items-center gap-2"> {{ session('success') }}</span>
                 <button onclick="this.parentElement.remove()" class="text-base leading-none text-emerald-600 hover:text-emerald-800">&times;</button>
             </div>
         @endif
 
         @if ($errors->any())
             <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800 shadow-2xs">
-                <p class="font-bold mb-1">⚠️ Perhatian Perubahan Status Pesanan:</p>
+                <p class="font-bold mb-1">Perhatian Perubahan Status Pesanan:</p>
                 <ul class="list-disc list-inside space-y-0.5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -91,7 +91,7 @@
                     <span class="text-xs text-[#5A544E] font-medium">Paket</span>
                 </div>
                 <div class="mt-4 flex items-center gap-1.5 text-[11px] text-stone-500 font-medium">
-                    <span>📦</span>
+                    
                     <span>Siap dikirim</span>
                 </div>
             </div>
@@ -113,7 +113,7 @@
                     <span class="text-xs text-[#5A544E] font-medium">Kargo</span>
                 </div>
                 <div class="mt-4 flex items-center gap-1.5 text-[11px] text-stone-500 font-medium">
-                    <span>🚚</span>
+                    
                     <span>Sedang diantar kurir</span>
                 </div>
             </div>
@@ -134,7 +134,7 @@
                     </p>
                 </div>
                 <div class="mt-4 flex items-center gap-1 text-[11px] font-semibold text-[#A86544]">
-                    <span>✓</span>
+                    
                     <span>Total pesanan berhasil</span>
                 </div>
             </div>
@@ -146,6 +146,7 @@
             $tabs = [
                 '' => ['label' => 'Semua', 'count' => $counts['all']],
                 'Menunggu Pembayaran' => ['label' => 'Menunggu Pembayaran', 'count' => $counts['menunggu_pembayaran']],
+                'Menunggu Diproses' => ['label' => 'Menunggu Diproses', 'count' => $counts['menunggu_diproses'] ?? 0],
                 'Diproses' => ['label' => 'Diproses', 'count' => $counts['diproses']],
                 'Dikirim' => ['label' => 'Dikirim', 'count' => $counts['dikirim']],
                 'Selesai' => ['label' => 'Selesai', 'count' => $counts['selesai']],
@@ -189,7 +190,7 @@
             {{-- Controls --}}
             <div class="flex items-center gap-2">
                 <div class="inline-flex items-center gap-2 rounded-xl border border-[#E8E4DC] bg-white px-3 py-2 text-xs font-semibold text-stone-700 shadow-2xs">
-                    <span>📅</span>
+                    
                     <span>{{ now()->translatedFormat('F Y') }}</span>
                 </div>
 
@@ -279,11 +280,11 @@
                                 <td class="py-4 px-6">
                                     <p class="font-bold text-xs text-[#1E1B18]">{{ $order->customer_name }}</p>
                                     <a href="https://wa.me/{{ $cleanPhone }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-mono text-[#A86544] hover:underline mt-0.5">
-                                        <span>💬</span>
+                                        
                                         <span>{{ $order->phone }}</span>
                                     </a>
                                     <p class="text-[10px] text-stone-400 mt-0.5 truncate max-w-xs">
-                                        📍 {{ $order->address }}
+                                        {{ $order->address }}
                                     </p>
                                 </td>
 

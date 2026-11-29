@@ -158,7 +158,7 @@
 function copyText(text, btn) {
     navigator.clipboard.writeText(text).then(() => {
         const orig = btn.textContent;
-        btn.textContent = '✓ Tersalin';
+        btn.textContent = 'Tersalin';
         setTimeout(() => { btn.textContent = orig; }, 2000);
     });
 }

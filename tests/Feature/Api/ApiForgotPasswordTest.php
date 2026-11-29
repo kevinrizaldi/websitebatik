@@ -3,7 +3,7 @@
 namespace Tests\Feature\Api;
 
 use App\Models\User;
-use App\Notifications\ResetPasswordNotification;
+use App\Notifications\ResetPasswordOtpNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -26,10 +26,10 @@ class ApiForgotPasswordTest extends TestCase
 
         $response->assertOk()
             ->assertJson([
-                'message' => 'Tautan pemulihan kata sandi telah dikirim ke email Anda.',
+                'message' => 'Jika email terdaftar, kode OTP telah dikirim ke email Anda.',
             ]);
 
-        Notification::assertSentTo($user, ResetPasswordNotification::class);
+        Notification::assertSentTo($user, ResetPasswordOtpNotification::class);
     }
 
     public function test_forgot_password_fails_for_non_existent_email(): void
@@ -40,8 +40,10 @@ class ApiForgotPasswordTest extends TestCase
             'email' => 'notfound@example.com',
         ]);
 
-        $response->assertStatus(422)
-            ->assertJsonStructure(['message', 'errors' => ['email']]);
+        $response->assertOk()
+            ->assertJson([
+                'message' => 'Jika email terdaftar, kode OTP telah dikirim ke email Anda.',
+            ]);
 
         Notification::assertNothingSent();
     }

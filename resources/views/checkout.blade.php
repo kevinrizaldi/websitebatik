@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Selesaikan Pembayaran - Hamzah Style</title>
     <meta name="description" content="Selesaikan pembayaran pesanan busana batik autentik ramah lingkungan di Hamzah Style dengan metode pembayaran aman dan terenkripsi.">
+    <x-favicon />
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1284,7 +1285,7 @@
                                             type="button"
                                             :class="selectedAddressId === addr.id ? 'bg-[#201A17] text-white' : 'bg-white hover:bg-stone-100 text-stone-800 border border-stone-200'"
                                             class="px-3.5 py-1 rounded-xl text-xs font-bold transition">
-                                        <span x-text="selectedAddressId === addr.id ? '✓ Dipilih' : 'Gunakan Alamat'"></span>
+                                        <span x-text="selectedAddressId === addr.id ? 'Dipilih' : 'Gunakan Alamat'"></span>
                                     </button>
                                 </div>
                             </div>
@@ -1413,7 +1414,7 @@
                                             :class="String(tempAddress.provinceId) === String(p.province_id) ? 'bg-[#FAF3EA] text-[#8C6226] font-bold' : 'text-stone-700 hover:bg-stone-100/70 bg-white'"
                                             class="w-full text-left px-3 py-2 text-xs rounded-lg transition flex items-center justify-between border border-transparent hover:border-stone-200">
                                         <span x-text="p.province"></span>
-                                        <span x-show="String(tempAddress.provinceId) === String(p.province_id)" class="text-[#8C6226]">✓</span>
+                                        <span x-show="String(tempAddress.provinceId) === String(p.province_id)" class="text-[#8C6226] font-bold">[Pilih]</span>
                                     </button>
                                 </template>
                                 <div x-show="!loadingProvinces && filteredCheckoutProvinces.length === 0" class="py-4 text-center text-xs text-stone-400">
@@ -1451,7 +1452,7 @@
                                             :class="String(tempAddress.districtId) === String(d.district_id) ? 'bg-[#FAF3EA] text-[#8C6226] font-bold' : 'text-stone-700 hover:bg-stone-100/70 bg-white'"
                                             class="w-full text-left px-3 py-2 text-xs rounded-lg transition flex items-center justify-between border border-transparent hover:border-stone-200">
                                         <span x-text="d.district_name"></span>
-                                        <span x-show="String(tempAddress.districtId) === String(d.district_id)" class="text-[#8C6226]">✓</span>
+                                        <span x-show="String(tempAddress.districtId) === String(d.district_id)" class="text-[#8C6226] font-bold">[Pilih]</span>
                                     </button>
                                 </template>
                                 <div x-show="!loadingDistricts && filteredCheckoutDistricts.length === 0" class="py-3 text-center space-y-2">
@@ -1487,7 +1488,7 @@
                                                 <span class="font-mono font-bold" x-text="item.postal_code"></span>
                                                 <span class="text-[11px] font-normal" :class="tempAddress.postalCode === item.postal_code ? 'text-[#8C6226]' : 'text-stone-500'" x-show="item.subdistrict" x-text="'(' + item.subdistrict + ')'"></span>
                                             </div>
-                                            <span x-show="tempAddress.postalCode === item.postal_code" class="text-[#8C6226]">✓</span>
+                                            <span x-show="tempAddress.postalCode === item.postal_code" class="text-[#8C6226] font-bold">[Pilih]</span>
                                         </button>
                                     </template>
                                 </div>
@@ -1531,7 +1532,7 @@
                                 <button type="button"
                                         @click="regionPickerOpen = false"
                                         class="font-semibold text-stone-600 hover:text-stone-900 transition">
-                                    Tutup Pilihan ✕
+                                    Tutup Pilihan
                                 </button>
                             </div>
                         </div>
@@ -1592,10 +1593,10 @@
                         <!-- Pesan Status Geolocation Non-blocking -->
                         <div x-show="geoErrorMsg" x-transition class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-start justify-between gap-2">
                             <div class="flex items-start gap-1.5">
-                                <span class="text-amber-600 font-bold shrink-0">ℹ️</span>
+                                <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 <span class="whitespace-pre-line leading-relaxed" x-text="geoErrorMsg"></span>
                             </div>
-                            <button type="button" @click="geoErrorMsg = ''" class="text-amber-500 hover:text-amber-800 font-bold shrink-0">✕</button>
+                            <button type="button" @click="geoErrorMsg = ''" class="text-amber-500 hover:text-amber-800 font-bold shrink-0" aria-label="Tutup"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
                         </div>
 
                         <!-- Leaflet Map Container -->
@@ -1610,7 +1611,7 @@
                             <div class="space-y-0.5">
                                 <template x-if="tempAddress.latitude && tempAddress.longitude">
                                     <p class="text-stone-700">
-                                        📍 Koordinat: <span class="font-mono font-semibold text-stone-900" x-text="Number(tempAddress.latitude).toFixed(6) + ', ' + Number(tempAddress.longitude).toFixed(6)"></span>
+                                        Koordinat: <span class="font-mono font-semibold text-stone-900" x-text="Number(tempAddress.latitude).toFixed(6) + ', ' + Number(tempAddress.longitude).toFixed(6)"></span>
                                     </p>
                                 </template>
                                 <template x-if="pinAddressHint">
@@ -1708,7 +1709,7 @@
                 <div class="flex items-center gap-2 sm:gap-3 text-xs font-semibold">
                     <!-- Step 1: Keranjang (Completed) -->
                     <a href="{{ route('keranjang.index') }}" class="flex items-center gap-1.5 text-stone-500 hover:text-stone-800 transition">
-                        <span class="w-5 h-5 rounded-full bg-stone-200 text-stone-700 flex items-center justify-center text-[10px] font-bold">✓</span>
+                        <span class="w-5 h-5 rounded-full bg-stone-200 text-stone-700 flex items-center justify-center text-[10px] font-bold"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></span>
                         <span>Keranjang</span>
                     </a>
 

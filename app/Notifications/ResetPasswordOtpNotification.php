@@ -21,7 +21,7 @@ class ResetPasswordOtpNotification extends Notification
     {
         return (new MailMessage)
             ->subject('Kode OTP Reset Kata Sandi – Hamzah Style')
-            ->greeting('Halo, ' . ($notifiable->name ?? 'Pelanggan') . '! 👋')
+            ->greeting('Halo, ' . ($notifiable->name ?? 'Pelanggan') . '!')
             ->line('Kami menerima permintaan untuk mengatur ulang kata sandi akun Hamzah Style Anda.')
             ->line('Gunakan kode OTP 6 digit berikut untuk melanjutkan verifikasi:')
             ->line('# ' . $this->otp)

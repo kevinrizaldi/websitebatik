@@ -210,7 +210,7 @@
                                         <div>
                                             <p class="font-bold text-xs text-[#1E1B18]">{{ $p->name }}</p>
                                             <p class="text-[11px] text-stone-400 flex items-center gap-1">
-                                                <span>📍</span>
+                                                
                                                 <span>{{ $p->city }}</span>
                                             </p>
                                         </div>
@@ -221,7 +221,7 @@
                                 <td class="py-4 px-6 font-mono text-[11px]">
                                     <p class="text-stone-500">{{ $p->email }}</p>
                                     <a href="https://wa.me/{{ $p->clean_phone }}" target="_blank" class="inline-flex items-center gap-1 text-[#A86544] hover:underline font-bold mt-0.5">
-                                        <span>💬</span>
+                                        
                                         <span>{{ $p->phone }}</span>
                                     </a>
                                 </td>

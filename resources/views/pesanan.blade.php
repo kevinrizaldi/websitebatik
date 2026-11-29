@@ -8,6 +8,7 @@
             $statusRaw = $isExpired ? 'dibatalkan' : strtolower(trim($ord->status));
             $statusKey = match($statusRaw) {
                 'belum dibayar', 'menunggu pembayaran' => 'menunggu_pembayaran',
+                'menunggu diproses' => 'menunggu_diproses',
                 'menunggu verifikasi', 'sudah dibayar' => 'diproses',
                 'diproses', 'sedang diproses' => 'diproses',
                 'dikirim', 'sedang dikirim' => 'dikirim',
@@ -16,9 +17,11 @@
                 default => 'menunggu_pembayaran',
             };
             $statusLabel = match($statusRaw) {
+                'menunggu diproses' => 'Menunggu Diproses',
                 'menunggu verifikasi' => 'Menunggu Verifikasi',
                 default => match($statusKey) {
                     'menunggu_pembayaran' => 'Menunggu Pembayaran',
+                    'menunggu_diproses' => 'Menunggu Diproses',
                     'diproses' => 'Diproses',
                     'dikirim' => 'Dikirim',
                     'selesai' => 'Selesai',
@@ -26,12 +29,22 @@
                     default => $ord->status,
                 },
             };
-            $trackingNo = $ord->tracking_number ?: ($ord->shipment?->tracking_number ?: ($ord->shipment?->no_resi ?: 'JNE-88291039912'));
+            $badgeClass = match($statusRaw) {
+                'menunggu verifikasi' => 'bg-amber-50 text-amber-800 border-amber-300',
+                default => match($statusKey) {
+                    'menunggu_pembayaran' => 'bg-amber-100 text-amber-900 border-amber-300',
+                    'diproses' => 'bg-blue-100 text-blue-900 border-blue-300',
+                    'dikirim' => 'bg-indigo-100 text-indigo-900 border-indigo-300',
+                    'selesai' => 'bg-emerald-100 text-emerald-900 border-emerald-300',
+                    'dibatalkan' => 'bg-rose-100 text-rose-900 border-rose-300',
+                    default => 'bg-stone-100 text-stone-900 border-stone-300',
+                },
+            };
+            $hasShipped = in_array($statusKey, ['dikirim', 'selesai'], true);
+            $trackingNo = $hasShipped ? ($ord->tracking_number ?: ($ord->shipment?->tracking_number ?: $ord->shipment?->no_resi)) : null;
             $ordCourier = $ord->shipment?->ekspedisi ?: ($ord->shipment?->courier ?: 'JNE Reguler');
             $firstItem = $ord->items->first();
             $otherItemsCount = max(0, $ord->items->count() - 1);
-            $categoryTag = $firstItem?->produk?->kategori?->nama_kategori ?? 'BATIK KATUN PRIMISSIMA';
-            $categoryTag = strtoupper($categoryTag);
             $diff = now()->diff($deadline);
             $isPast = $deadline->isPast() || $isExpired;
             if ($isPast) {
@@ -41,13 +54,33 @@
                 $initialBatasBayar = sprintf('%02d jam %02d menit', $totalHours, $diff->i);
             }
 
+            // Hitung subtotal produk, ongkos kirim, dan diskon untuk rincian pembayaran
+            $ordSubtotal = (float) $ord->items->sum(fn($it) => $it->price * $it->quantity);
+            $ordOngkir = (float) ($ord->shipping_cost ?? max(0, $ord->total_price - $ordSubtotal));
+            $ordDiskon = (float) max(0, ($ordSubtotal + $ordOngkir) - $ord->total_price);
+
+            // Bersihkan alamat pengiriman dari tag kurir internal [Kurir: ...]
+            $cleanAddress = trim(preg_replace('/\[Kurir:.*?\]/i', '', (string) ($ord->address ?? '')));
+            $cleanAddress = rtrim($cleanAddress, " ,•-");
+
             $orderItems = [];
             foreach ($ord->items as $it) {
                 $itReviewed = isset($reviewMap[$ord->id][$it->produk_id]);
                 $itReview = $reviewMap[$ord->id][$it->produk_id] ?? null;
+                $rawItemName = (string) ($it->produk_name ?? '');
+                $extractedUkuran = $it->ukuran;
+                if (empty($extractedUkuran) && preg_match('/\(([^)]+)\)\s*$/', $rawItemName, $m)) {
+                    $extractedUkuran = trim($m[1]);
+                }
+                $cleanItemName = trim(preg_replace('/\s*\([^)]*\)\s*$/', '', $rawItemName)) ?: $rawItemName;
+                $varianLabel = ($extractedUkuran && strcasecmp($extractedUkuran, 'All Size') !== 0)
+                    ? 'Ukuran: ' . $extractedUkuran
+                    : ($extractedUkuran ?: 'Jumlah: ' . (int) $it->quantity . 'x');
                 $orderItems[] = [
                     'produk_id' => (int) $it->produk_id,
-                    'nama' => (string) ($it->produk_name ?? ''),
+                    'nama' => $rawItemName,
+                    'cleanNama' => $cleanItemName,
+                    'varian' => $varianLabel,
                     'harga' => (float) $it->price,
                     'qty' => (int) $it->quantity,
                     'gambar' => (string) ($it->produk ? $it->produk->gambar_url : asset('images/beranda/folded-shirts.jpg')),
@@ -62,20 +95,25 @@
                 'tanggal' => $ord->created_at->format('d M Y, H:i') . ' WIB',
                 'status' => $statusKey,
                 'statusLabel' => $statusLabel,
-                'categoryTag' => $categoryTag,
-                'nama' => (string) ($firstItem?->produk_name ?? 'Kemeja Batik Premium'),
-                'varian' => 'Ukuran: ' . ($firstItem?->ukuran ?? 'L'),
+                'statusBadgeClass' => $badgeClass,
+                'nama' => (string) ($orderItems[0]['cleanNama'] ?? ($firstItem?->produk_name ?? 'Produk Batik')),
+                'varian' => (string) ($orderItems[0]['varian'] ?? ''),
                 'extraItemsCount' => $otherItemsCount,
                 'extraItemsText' => $otherItemsCount > 0 ? "+ {$otherItemsCount} produk lainnya" : '',
+                'subtotal' => $ordSubtotal > 0 ? $ordSubtotal : (float) $ord->total_price,
+                'ongkir' => $ordOngkir,
+                'diskon' => $ordDiskon,
                 'total' => (float) $ord->total_price,
                 'batasBayarText' => $initialBatasBayar,
                 'deadlineTimestamp' => $deadline->getTimestamp() * 1000,
                 'kurir' => (string) $ordCourier,
-                'noResi' => (string) $trackingNo,
+                'noResi' => $trackingNo ? (string) $trackingNo : null,
                 'estimasi' => 'Estimasi tiba besok di Jakarta Selatan',
                 'penerima' => (string) ($ord->customer_name ?? ''),
+                'telepon' => (string) ($ord->phone ?? ''),
                 'metodePembayaran' => (string) ($ord->payment_method ?? 'Transfer Bank'),
-                'alamat' => (string) ($ord->address ?? ''),
+                'alamat' => $cleanAddress ?: (string) ($ord->address ?? ''),
+                'rawAlamat' => (string) ($ord->address ?? ''),
                 'gambar' => (string) ($firstItem?->produk ? $firstItem->produk->gambar_url : asset('images/beranda/folded-shirts.jpg')),
                 'items' => $orderItems,
             ];
@@ -118,6 +156,12 @@
                                 class="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition whitespace-nowrap">
                             <span>Menunggu Pembayaran</span>
                             <span class="text-xs" x-text="counts.menunggu_pembayaran">{{ $ordersCol->where('status', 'menunggu_pembayaran')->count() }}</span>
+                        </button>
+                        <button @click="activeTab = 'menunggu_diproses'"
+                                :class="activeTab === 'menunggu_diproses' ? 'bg-[#201A17] text-white font-semibold' : 'bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium'"
+                                class="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition whitespace-nowrap">
+                            <span>Menunggu Diproses</span>
+                            <span class="text-xs" x-text="counts.menunggu_diproses">{{ $ordersCol->where('status', 'menunggu_diproses')->count() }}</span>
                         </button>
                         <button @click="activeTab = 'diproses'"
                                 :class="activeTab === 'diproses' ? 'bg-[#201A17] text-white font-semibold' : 'bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium'"
@@ -187,6 +231,12 @@
                                                 <span>Menunggu Pembayaran</span>
                                             </span>
                                         </template>
+                                        <template x-if="order.status === 'menunggu_diproses'">
+                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200/80 px-3 py-1 text-xs font-semibold text-blue-800">
+                                                <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>
+                                                <span>Menunggu Diproses</span>
+                                            </span>
+                                        </template>
                                         <template x-if="order.status === 'diproses'">
                                             <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200/80 px-3 py-1 text-xs font-semibold text-amber-900">
                                                 <span class="h-1.5 w-1.5 rounded-full bg-amber-700"></span>
@@ -221,22 +271,8 @@
                                              :alt="order.nama"
                                              class="h-20 w-20 rounded-2xl object-cover border border-[#ECE4D8] shrink-0 bg-stone-100 shadow-2xs">
                                         <div>
-                                            {{-- Tag Kategori dengan Ikon --}}
-                                            <div class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                                                <template x-if="order.categoryTag.includes('CRAFT') || order.categoryTag.includes('UPCYCLE')">
-                                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
-                                                </template>
-                                                <template x-if="order.categoryTag.includes('TULIS') || order.categoryTag.includes('CANTING')">
-                                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
-                                                </template>
-                                                <template x-if="!order.categoryTag.includes('CRAFT') && !order.categoryTag.includes('UPCYCLE') && !order.categoryTag.includes('TULIS')">
-                                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
-                                                </template>
-                                                <span x-text="order.categoryTag"></span>
-                                            </div>
-
                                             {{-- Judul Produk --}}
-                                            <h3 class="mt-0.5 text-sm font-bold text-stone-900 sm:text-base leading-snug" x-text="order.nama"></h3>
+                                            <h3 class="text-sm font-bold text-stone-900 sm:text-base leading-snug" x-text="order.nama"></h3>
 
                                             {{-- Varian & Extra items --}}
                                             <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-stone-500">
@@ -299,6 +335,13 @@
                                             </div>
                                         </template>
 
+                                        <template x-if="order.status === 'menunggu_diproses'">
+                                            <div class="flex items-center gap-2 text-stone-600">
+                                                <svg class="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                <span>Pembayaran berhasil diverifikasi. Pesanan sedang menunggu diproses oleh penjual.</span>
+                                            </div>
+                                        </template>
+
                                         <template x-if="order.status === 'diproses'">
                                             <p class="text-stone-500">Pesanan sedang dipersiapkan dan dikemas.</p>
                                         </template>
@@ -313,16 +356,15 @@
 
                                     {{-- Sisi Kanan: Tombol Aksi --}}
                                     <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-                                        {{-- Tombol Lihat Detail (Selalu Ada) --}}
-                                        <button @click="openDetail(order)"
-                                                type="button"
-                                                class="inline-flex items-center gap-1.5 rounded-xl bg-[#F5EDE1] px-4 py-2 text-xs font-semibold text-stone-800 transition hover:bg-[#EFE4D5]">
+                                        {{-- Tombol Lihat Detail (Navigasi ke Halaman Penuh Detail Pesanan) --}}
+                                        <a :href="'{{ url('/pesanan') }}/' + (order.id || order.dbId)"
+                                           class="inline-flex items-center gap-1.5 rounded-xl bg-[#F5EDE1] px-4 py-2 text-xs font-semibold text-stone-800 transition hover:bg-[#EFE4D5]">
                                             <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                             </svg>
                                             <span>Lihat Detail</span>
-                                        </button>
+                                        </a>
 
                                         {{-- Tombol Status Menunggu Pembayaran -> Batalkan & Bayar Sekarang --}}
                                         <template x-if="order.status === 'menunggu_pembayaran'">
@@ -434,86 +476,157 @@
 
         {{-- ================= MODAL: DETAIL PESANAN ================= --}}
         <div x-cloak x-show="detailModalOpen"
-             class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
-             x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="opacity-0"
-             x-transition:enter-end="opacity-100"
-             x-transition:leave="transition ease-in duration-200"
-             x-transition:leave-start="opacity-100"
-             x-transition:leave-end="opacity-0">
-            <div class="fixed inset-0 bg-black/50 backdrop-blur-xs" @click="detailModalOpen = false"></div>
+             class="fixed inset-0 z-50 overflow-y-auto"
+             aria-labelledby="modal-title" role="dialog" aria-modal="true">
+            <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
 
-            <div class="relative w-full max-w-xl rounded-3xl border border-[#ECE4D8] bg-white p-6 shadow-2xl sm:p-8 max-h-[90vh] overflow-y-auto"
-                 @click.stop>
-                <div class="flex items-center justify-between border-b border-stone-100 pb-4">
-                    <div>
-                        <h3 class="text-lg font-bold text-stone-900">Detail Pesanan</h3>
-                        <p class="text-xs text-stone-500 font-mono mt-0.5" x-text="selectedOrder ? '#' + selectedOrder.id : ''"></p>
-                    </div>
-                    <button @click="detailModalOpen = false" class="rounded-full p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700">
-                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-                </div>
+                <div x-show="detailModalOpen"
+                     x-transition:enter="ease-out duration-300"
+                     x-transition:enter-start="opacity-0"
+                     x-transition:enter-end="opacity-100"
+                     x-transition:leave="ease-in duration-200"
+                     x-transition:leave-start="opacity-100"
+                     x-transition:leave-end="opacity-0"
+                     @click="detailModalOpen = false"
+                     class="fixed inset-0 bg-stone-900/60 backdrop-blur-xs transition-opacity"
+                     aria-hidden="true"></div>
 
-                <template x-if="selectedOrder">
-                    <div class="mt-5 space-y-5 text-sm">
-                        {{-- Ringkasan Status & Waktu --}}
-                        <div class="rounded-2xl bg-[#FAF7F2] p-4 flex items-center justify-between">
-                            <div>
-                                <span class="text-xs text-stone-500 block">Status Transaksi</span>
-                                <span class="font-bold text-stone-900 text-sm" x-text="selectedOrder.statusLabel"></span>
-                            </div>
-                            <div class="text-right">
-                                <span class="text-xs text-stone-500 block">Tanggal Pemesanan</span>
-                                <span class="text-xs font-semibold text-stone-800" x-text="selectedOrder.tanggal"></span>
-                            </div>
-                        </div>
+                <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
 
-                        {{-- Daftar Produk --}}
+                <div x-show="detailModalOpen"
+                     x-transition:enter="ease-out duration-300"
+                     x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                     x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                     x-transition:leave="ease-in duration-200"
+                     x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+                     x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                     class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full border border-stone-200"
+                     @click.stop>
+
+                    <div class="px-6 py-5 bg-[#FAF7F2] border-b border-[#ECE4D8] flex items-center justify-between">
                         <div>
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-3">Item Pesanan</h4>
-                            <div class="space-y-3">
-                                <template x-for="(item, idx) in selectedOrder.items" :key="idx">
-                                    <div class="flex items-center justify-between gap-3 rounded-xl border border-stone-100 p-3">
-                                        <div class="flex items-center gap-3">
-                                            <img :src="item.gambar" :alt="item.nama" class="h-12 w-12 rounded-lg object-cover bg-stone-100">
-                                            <div>
-                                                <p class="font-bold text-stone-900 text-xs sm:text-sm" x-text="item.nama"></p>
-                                                <p class="text-xs text-stone-500" x-text="item.qty + ' barang'"></p>
-                                            </div>
-                                        </div>
-                                        <div class="text-right">
-                                            <p class="font-bold text-stone-900 text-xs sm:text-sm" x-text="formatRupiah(item.harga * item.qty)"></p>
-                                        </div>
-                                    </div>
-                                </template>
+                            <h3 class="text-base font-bold text-stone-900">
+                                Detail Pesanan
+                            </h3>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span class="text-xs text-stone-500 font-mono" x-text="selectedOrder ? '#' + selectedOrder.id : ''"></span>
+                                <button @click="copyText(selectedOrder.id)" type="button" class="text-stone-400 hover:text-stone-700 transition" title="Salin Kode Pesanan">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                </button>
                             </div>
                         </div>
-
-                        {{-- Info Pengiriman & Pembayaran --}}
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-stone-100 pt-4 text-xs">
-                            <div>
-                                <span class="font-bold text-stone-400 uppercase tracking-wider block mb-1">Alamat Penerima</span>
-                                <p class="font-semibold text-stone-900" x-text="selectedOrder.penerima"></p>
-                                <p class="text-stone-600 mt-0.5 leading-relaxed" x-text="selectedOrder.alamat"></p>
-                            </div>
-                            <div>
-                                <span class="font-bold text-stone-400 uppercase tracking-wider block mb-1">Pengiriman & Pembayaran</span>
-                                <p class="text-stone-700">Kurir: <strong x-text="selectedOrder.kurir"></strong></p>
-                                <template x-if="selectedOrder.noResi">
-                                    <p class="text-stone-700">No. Resi: <strong class="font-mono" x-text="selectedOrder.noResi"></strong></p>
-                                </template>
-                                <p class="text-stone-700 mt-1">Metode: <strong x-text="selectedOrder.metodePembayaran"></strong></p>
-                            </div>
-                        </div>
-
-                        {{-- Total Pembayaran --}}
-                        <div class="border-t border-stone-100 pt-4 flex items-center justify-between">
-                            <span class="font-bold text-stone-900 text-sm">Total Pembayaran</span>
-                            <span class="text-lg font-extrabold text-stone-900" x-text="formatRupiah(selectedOrder.total)"></span>
-                        </div>
+                        <button @click="detailModalOpen = false" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-200/50">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
                     </div>
-                </template>
+
+                    <div class="p-6 max-h-[70vh] overflow-y-auto space-y-6">
+                        <template x-if="selectedOrder">
+                            <div>
+                                <!-- Status & Tanggal Pemesanan -->
+                                <div class="flex items-center justify-between p-4 rounded-xl bg-stone-50 border border-stone-200">
+                                    <div>
+                                        <span class="text-xs text-stone-500 block">Status Transaksi</span>
+                                        <span :class="selectedOrder.statusBadgeClass" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border mt-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                            <span x-text="selectedOrder.statusLabel"></span>
+                                        </span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-xs text-stone-500 block">Tanggal Pemesanan</span>
+                                        <span class="text-xs font-semibold text-stone-800" x-text="selectedOrder.tanggal"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Item Pesanan -->
+                                <div class="mt-6">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-3">Item Pesanan</h4>
+                                    <div class="space-y-3">
+                                        <template x-for="(item, idx) in selectedOrder.items" :key="idx">
+                                            <div class="flex items-center gap-3 p-3 rounded-xl border border-stone-100 bg-white">
+                                                <img :src="item.gambar" :alt="item.nama" class="w-14 h-14 rounded-lg object-cover border border-stone-200 shrink-0 bg-stone-50">
+                                                <div class="flex-1 min-w-0">
+                                                    <h5 class="text-xs sm:text-sm font-bold text-stone-900 truncate" x-text="item.cleanNama || item.nama"></h5>
+                                                    <p class="text-[11px] text-stone-500" x-text="item.varian"></p>
+                                                    <p class="text-xs text-stone-700 mt-0.5"><span x-text="item.qty"></span> x <span x-text="formatRupiah(item.harga)"></span></p>
+                                                </div>
+                                                <div class="text-right shrink-0">
+                                                    <span class="font-bold text-xs sm:text-sm text-stone-900" x-text="formatRupiah(item.harga * item.qty)"></span>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <!-- Alamat Pengiriman & Kurir/Pembayaran -->
+                                <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-stone-100 pt-4 text-xs">
+                                    <div>
+                                        <span class="font-bold text-stone-400 uppercase tracking-wider block mb-1">Alamat Penerima</span>
+                                        <p class="font-bold text-stone-900" x-text="selectedOrder.penerima + (selectedOrder.telepon ? ' (' + selectedOrder.telepon + ')' : '')"></p>
+                                        <p class="text-stone-600 mt-1 leading-relaxed" x-text="selectedOrder.alamat"></p>
+                                    </div>
+                                    <div>
+                                        <span class="font-bold text-stone-400 uppercase tracking-wider block mb-1">Pengiriman & Pembayaran</span>
+                                        <p class="text-stone-700">Kurir: <strong class="text-stone-900" x-text="selectedOrder.kurir"></strong></p>
+                                        <template x-if="selectedOrder.noResi">
+                                            <p class="text-stone-700 mt-0.5">No. Resi: <strong class="font-mono text-stone-900" x-text="selectedOrder.noResi"></strong></p>
+                                        </template>
+                                        <p class="text-stone-700 mt-1">Metode: <strong class="text-stone-900" x-text="selectedOrder.metodePembayaran"></strong></p>
+                                    </div>
+                                </div>
+
+                                <!-- Rincian Pembayaran (Payment Breakdown) -->
+                                <div class="mt-6 border-t border-stone-200 pt-4 space-y-2 text-xs">
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">Rincian Pembayaran</h4>
+                                    <div class="flex justify-between text-stone-600">
+                                        <span>Subtotal Produk</span>
+                                        <span class="font-medium text-stone-900" x-text="formatRupiah(selectedOrder.subtotal)"></span>
+                                    </div>
+                                    <div class="flex justify-between text-stone-600">
+                                        <span>Ongkos Kirim</span>
+                                        <span class="font-medium text-stone-900" x-text="formatRupiah(selectedOrder.ongkir)"></span>
+                                    </div>
+                                    <template x-if="selectedOrder.diskon > 0">
+                                        <div class="flex justify-between text-emerald-700">
+                                            <span>Diskon Voucher</span>
+                                            <span class="font-medium" x-text="'- ' + formatRupiah(selectedOrder.diskon)"></span>
+                                        </div>
+                                    </template>
+                                    <div class="flex justify-between text-sm font-bold text-stone-900 pt-2 border-t border-stone-200">
+                                        <span>Total Pembayaran</span>
+                                        <span class="text-base text-stone-900" x-text="formatRupiah(selectedOrder.total)"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div class="px-6 py-4 bg-stone-50 border-t border-stone-200 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <button @click="showToast('Mengunduh faktur invoice PDF...')"
+                                    type="button"
+                                    class="text-xs font-semibold text-stone-700 hover:text-stone-900 flex items-center gap-1.5 transition">
+                                <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                <span>Cetak / Unduh Invoice</span>
+                            </button>
+                            <template x-if="selectedOrder && selectedOrder.status === 'menunggu_pembayaran'">
+                                <a :href="'{{ url('/pembayaran') }}/' + selectedOrder.id"
+                                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-[#B58742] hover:bg-[#966E33] rounded-xl transition shadow-xs">
+                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/>
+                                    </svg>
+                                    <span>Bayar Sekarang</span>
+                                </a>
+                            </template>
+                        </div>
+                        <button @click="detailModalOpen = false"
+                                type="button"
+                                class="px-5 py-2 text-xs font-semibold text-white bg-[#201A17] hover:bg-stone-800 rounded-xl transition shadow-xs">
+                            Tutup
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -650,7 +763,7 @@
                                 <template x-if="item.reviewed">
                                     <div class="mt-3 rounded-xl bg-stone-50 p-3 text-xs text-stone-600">
                                         <div class="text-amber-500 text-sm mb-1">
-                                            <template x-for="s in [1,2,3,4,5]" :key="s"><span x-text="s <= (item.review?.rating || 0) ? '★' : '☆'"></span></template>
+                                            <template x-for="s in [1,2,3,4,5]" :key="s"><svg :class="s <= (item.review?.rating || 0) ? 'text-amber-500 fill-current' : 'text-stone-300 fill-current'" class="w-3.5 h-3.5 inline-block" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg></template>
                                         </div>
                                         <p x-text="item.review?.comment || ''"></p>
                                         <template x-if="item.review?.tags && item.review.tags.length > 0">
@@ -833,6 +946,7 @@
                     return {
                         semua: this.orders.length,
                         menunggu_pembayaran: this.orders.filter(o => o.status === 'menunggu_pembayaran').length,
+                        menunggu_diproses: this.orders.filter(o => o.status === 'menunggu_diproses').length,
                         diproses: this.orders.filter(o => o.status === 'diproses').length,
                         dikirim: this.orders.filter(o => o.status === 'dikirim').length,
                         selesai: this.orders.filter(o => o.status === 'selesai').length,
@@ -848,6 +962,11 @@
                     if (!txt) return;
                     navigator.clipboard.writeText(txt);
                     window.dispatchEvent(new CustomEvent('show-toast', { detail: 'Berhasil disalin: ' + txt }));
+                },
+
+                showToast(msg) {
+                    if (!msg) return;
+                    window.dispatchEvent(new CustomEvent('show-toast', { detail: msg }));
                 },
 
                 openTracking(order) {

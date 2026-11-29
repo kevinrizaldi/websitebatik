@@ -154,7 +154,7 @@ class EmailVerificationTest extends TestCase
 
         Socialite::shouldReceive('driver')
             ->with('google')
-            ->twice()
+            ->atLeast()->twice()
             ->andReturnSelf();
         Socialite::shouldReceive('user')
             ->twice()

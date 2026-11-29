@@ -21,7 +21,7 @@ class MobileResetPasswordNotification extends Notification
     {
         return (new MailMessage)
             ->subject('Kode OTP Reset Kata Sandi – Hamzah Style App')
-            ->greeting('Halo, ' . $notifiable->name . '! 👋')
+            ->greeting('Halo, ' . $notifiable->name . '!')
             ->line('Kami menerima permintaan reset kata sandi dari **aplikasi Hamzah Style**.')
             ->line('Gunakan kode OTP berikut untuk melanjutkan:')
             ->line('# ' . $this->otp)

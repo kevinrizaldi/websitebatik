@@ -39,7 +39,7 @@ class ProfileController extends Controller
 
         $activeOrdersCount = $user->orders()->whereIn('status', [
             'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi',
-            'Diproses', 'Sudah Dibayar', 'Dikirim', 'sedang dikirim', 'sedang diproses',
+            'Menunggu Diproses', 'Diproses', 'Sudah Dibayar', 'Dikirim', 'sedang dikirim', 'sedang diproses',
         ])->count();
 
         $formatted = [
@@ -92,6 +92,7 @@ class ProfileController extends Controller
             // Plan canonical uses street; Flutter sends full_address.
             'full_address' => ['required_without:street', 'nullable', 'string', 'max:1000'],
             'street' => ['nullable', 'string', 'max:1000'],
+            'detail_lainnya' => ['nullable', 'string', 'max:255'],
             'city' => ['nullable', 'string', 'max:100'],
             'district' => ['nullable', 'string', 'max:100'],
             'kecamatan' => ['nullable', 'string', 'max:100'],
@@ -120,6 +121,7 @@ class ProfileController extends Controller
             'recipient_name' => $validated['recipient_name'],
             'phone' => $validated['phone'],
             'full_address' => $validated['full_address'],
+            'detail_lainnya' => $validated['detail_lainnya'] ?? null,
             'city' => $validated['city'] ?: 'Indonesia',
             'district' => $validated['district'] ?? $validated['kecamatan'] ?? null,
             'kecamatan' => $validated['kecamatan'] ?? $validated['district'] ?? null,
@@ -153,6 +155,7 @@ class ProfileController extends Controller
             'phone' => ['sometimes', 'string', 'max:20'],
             'full_address' => ['sometimes', 'string', 'max:1000'],
             'street' => ['sometimes', 'string', 'max:1000'],
+            'detail_lainnya' => ['sometimes', 'nullable', 'string', 'max:255'],
             'city' => ['sometimes', 'nullable', 'string', 'max:100'],
             'district' => ['sometimes', 'nullable', 'string', 'max:100'],
             'kecamatan' => ['sometimes', 'nullable', 'string', 'max:100'],
@@ -222,10 +225,14 @@ class ProfileController extends Controller
             'recipient_name' => $addr->recipient_name ?: $addr->penerima,
             'phone' => $addr->phone ?: $addr->no_telepon,
             'full_address' => $addr->full_address ?: $addr->alamat_lengkap,
+            'detail_lainnya' => $addr->detail_lainnya ?? '',
             'city' => $addr->city ?: $addr->kota,
+            'city_id' => $addr->city_id,
             'district' => $addr->district ?: $addr->kecamatan,
+            'district_id' => $addr->district_id,
             'kecamatan' => $addr->kecamatan ?: $addr->district,
             'province' => $addr->province ?: $addr->provinsi,
+            'province_id' => $addr->province_id,
             'postal_code' => $addr->postal_code ?: $addr->kode_pos,
             'latitude' => $addr->latitude !== null ? (float) $addr->latitude : null,
             'longitude' => $addr->longitude !== null ? (float) $addr->longitude : null,

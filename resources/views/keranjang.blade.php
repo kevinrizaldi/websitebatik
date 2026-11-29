@@ -66,8 +66,58 @@
                      item.qty--;
                      this.syncQtyToServer(item);
                  } else {
-                     this.removeItem(item.id);
+                     this.confirmRemoveItem(item);
                  }
+             },
+
+             deleteConfirmModal: {
+                 open: false,
+                 mode: 'single',
+                 itemId: null,
+                 itemName: '',
+                 count: 0,
+             },
+
+             confirmRemoveItem(item) {
+                 this.deleteConfirmModal = {
+                     open: true,
+                     mode: 'single',
+                     itemId: item.id,
+                     itemName: item.nama || 'produk ini',
+                     count: 1,
+                 };
+             },
+
+             confirmRemoveSelected() {
+                 const toRemove = this.items.filter(i => i.selected);
+                 if (toRemove.length === 0) {
+                     this.showToast('Pilih produk yang ingin dihapus terlebih dahulu');
+                     return;
+                 }
+                 if (toRemove.length === 1) {
+                     this.confirmRemoveItem(toRemove[0]);
+                     return;
+                 }
+                 this.deleteConfirmModal = {
+                     open: true,
+                     mode: 'selected',
+                     itemId: null,
+                     itemName: '',
+                     count: toRemove.length,
+                 };
+             },
+
+             closeDeleteConfirm() {
+                 this.deleteConfirmModal.open = false;
+             },
+
+             executeConfirmedDelete() {
+                 if (this.deleteConfirmModal.mode === 'single' && this.deleteConfirmModal.itemId !== null) {
+                     this.removeItem(this.deleteConfirmModal.itemId);
+                 } else if (this.deleteConfirmModal.mode === 'selected') {
+                     this.removeSelected();
+                 }
+                 this.closeDeleteConfirm();
              },
 
              syncQtyToServer(item) {
@@ -233,6 +283,62 @@
             <span x-text="toastMessage" class="text-sm font-medium"></span>
         </div>
 
+        <!-- Delete Confirmation Modal -->
+        <div x-cloak
+             x-show="deleteConfirmModal.open"
+             @keydown.escape.window="if (deleteConfirmModal.open) closeDeleteConfirm()"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="delete-confirm-title"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0">
+            <div class="fixed inset-0 bg-stone-900/60 backdrop-blur-xs" @click="closeDeleteConfirm()"></div>
+
+            <div class="relative w-full max-w-md rounded-2xl border border-[#ECE4D8] bg-white p-6 sm:p-7 shadow-2xl"
+                 @click.stop
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                 x-transition:leave-end="opacity-0 scale-95 translate-y-2">
+                <div>
+                    <h3 id="delete-confirm-title" class="text-lg font-bold text-rose-600">
+                        <span x-show="deleteConfirmModal.mode === 'single'">Anda yakin menghapus produk ini?</span>
+                        <span x-show="deleteConfirmModal.mode === 'selected'">Anda yakin menghapus produk terpilih?</span>
+                    </h3>
+
+                    <p class="mt-3 text-sm text-stone-700 leading-relaxed">
+                        <template x-if="deleteConfirmModal.mode === 'single'">
+                            <span x-text="deleteConfirmModal.itemName"></span>
+                        </template>
+                        <template x-if="deleteConfirmModal.mode === 'selected'">
+                            <span x-text="deleteConfirmModal.count + ' produk terpilih akan dihapus dari keranjang.'"></span>
+                        </template>
+                    </p>
+                </div>
+
+                <div class="mt-7 grid grid-cols-2 gap-3">
+                    <button type="button"
+                            @click="executeConfirmedDelete()"
+                            style="background-color: #E11D48; color: #FFFFFF;"
+                            class="w-full py-2.5 px-4 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 hover:opacity-90 transition shadow-xs cursor-pointer">
+                        Iya
+                    </button>
+                    <button type="button"
+                            @click="closeDeleteConfirm()"
+                            class="w-full py-2.5 px-4 rounded-xl border border-[#ECE4D8] bg-white text-stone-700 text-sm font-semibold hover:bg-stone-50 transition cursor-pointer">
+                        Tidak
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             <!-- Breadcrumbs / Steps Navigation -->
@@ -290,7 +396,7 @@
                             </span>
                         </label>
 
-                        <button @click="removeSelected()"
+                        <button @click="confirmRemoveSelected()"
                                 class="inline-flex items-center gap-1.5 text-stone-400 hover:text-rose-600 transition text-xs font-medium cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
@@ -340,7 +446,7 @@
                                         </div>
 
                                         <!-- Trash Button in Top-Right -->
-                                        <button @click="removeItem(item.id)"
+                                        <button @click="confirmRemoveItem(item)"
                                                 class="text-stone-300 hover:text-rose-600 p-1 rounded-lg transition cursor-pointer"
                                                 title="Hapus Barang">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">

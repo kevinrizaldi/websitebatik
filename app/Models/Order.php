@@ -37,6 +37,10 @@ class Order extends Model
 
     const STATUS_WAITING = 'Menunggu Konfirmasi';
 
+    const STATUS_WAITING_PROCESS = 'Menunggu Diproses';
+
+    const STATUS_PROCESSING = 'Diproses';
+
     const STATUS_PAID = 'Sudah Dibayar';
 
     const STATUS_CANCELLED = 'Batal';
@@ -199,6 +203,18 @@ class Order extends Model
                     $extractedUkuran = strtoupper($m[1]);
                 }
                 $item->produk->incrementStokForUkuran($extractedUkuran, $item->quantity);
+            }
+        }
+
+        // Send cancellation notification to user
+        if ($this->user) {
+            try {
+                $this->user->notify(new \App\Notifications\OrderStatusNotification(
+                    $this,
+                    'Kadaluarsa'
+                ));
+            } catch (\Throwable $e) {
+                // Silently ignore if notification sending fails
             }
         }
     }

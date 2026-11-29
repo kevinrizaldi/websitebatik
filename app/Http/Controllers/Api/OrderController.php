@@ -446,7 +446,9 @@ class OrderController extends Controller
             'shipping_cost' => (float) ($order->shipping_cost ?? 0),
             'total_price' => (float) ($order->total_price ?? 0),
             'courier' => $order->shipment?->courier ?? $order->shipment?->ekspedisi ?? 'JNE Reguler',
-            'tracking_number' => $order->tracking_number ?: $order->shipment?->tracking_number,
+            'tracking_number' => in_array($order->status, ['Dikirim', 'Selesai'], true)
+                ? ($order->tracking_number ?: ($order->shipment?->tracking_number ?: $order->shipment?->no_resi))
+                : null,
             'has_review' => $order->reviews->isNotEmpty(),
             'cancel_requested' => $order->cancel_requested_at !== null,
             'created_at' => $order->created_at?->toIso8601String(),
@@ -463,12 +465,15 @@ class OrderController extends Controller
     {
         $lower = strtolower($status);
         if (str_contains($lower, 'selesai') || str_contains($lower, 'diterima')) {
-            return 4;
+            return 5;
         }
         if (str_contains($lower, 'kirim')) {
+            return 4;
+        }
+        if (str_contains($lower, 'diproses') && ! str_contains($lower, 'menunggu')) {
             return 3;
         }
-        if (str_contains($lower, 'proses') || str_contains($lower, 'sudah dibayar') || str_contains($lower, 'konfirmasi')) {
+        if (str_contains($lower, 'menunggu diproses') || str_contains($lower, 'sudah dibayar')) {
             return 2;
         }
 

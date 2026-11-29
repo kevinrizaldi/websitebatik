@@ -5,14 +5,14 @@
             {{-- Alert --}}
             @if (session('success'))
                 <div class="mb-4 p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl flex justify-between items-center text-sm shadow-sm">
-                    <span class="flex items-center gap-2"><span>✓</span> {{ session('success') }}</span>
+                    <span class="flex items-center gap-2"> {{ session('success') }}</span>
                     <button onclick="this.parentElement.remove()" class="font-bold text-lg leading-none">&times;</button>
                 </div>
             @endif
 
             @if (session('error'))
                 <div class="mb-4 p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl flex justify-between items-center text-sm shadow-sm">
-                    <span class="flex items-center gap-2"><span>⚠</span> {{ session('error') }}</span>
+                    <span class="flex items-center gap-2"> {{ session('error') }}</span>
                     <button onclick="this.parentElement.remove()" class="font-bold text-lg leading-none">&times;</button>
                 </div>
             @endif
@@ -45,7 +45,7 @@
                         </span>
                     </div>
                     <div class="text-gray-400 text-[11px] mt-1">
-                        📅 Pesanan dibuat: {{ $order->created_at->format('d F Y, H:i') }} WIB
+                        Pesanan dibuat: {{ $order->created_at->format('d F Y, H:i') }} WIB
                     </div>
                 </div>
                 <a href="{{ route('pesanan.index') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-stone-700 hover:bg-gray-50 shadow-sm transition">
@@ -65,14 +65,14 @@
                         {{-- LUNAS --}}
                         <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
                             <div class="flex items-center gap-3 mb-3">
-                                <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">✓</div>
+                                <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></div>
                                 <div>
                                     <h3 class="font-extrabold text-stone-900 text-sm">Pembayaran Berhasil</h3>
                                     <p class="text-gray-400 text-[11px]">Pesanan ini sudah lunas dan sedang diproses.</p>
                                 </div>
                             </div>
                             <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-4 text-emerald-900 text-xs font-semibold flex items-center gap-2">
-                                🎉 Terima kasih! Pesanan kamu sedang dikemas oleh toko.
+                                Terima kasih! Pesanan kamu sedang dikemas oleh toko.
                             </div>
                             @if ($order->paid_at)
                                 <div class="mt-3 text-[11px] text-gray-400">
@@ -85,14 +85,14 @@
                         {{-- BATAL / KEDALUWARSA --}}
                         <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
                             <div class="flex items-center gap-3 mb-3">
-                                <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-lg">✕</div>
+                                <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></div>
                                 <div>
                                     <h3 class="font-extrabold text-stone-900 text-sm">Pesanan Dibatalkan / Kedaluwarsa</h3>
                                     <p class="text-gray-400 text-[11px]">Batas waktu pembayaran telah lewat.</p>
                                 </div>
                             </div>
                             <div class="bg-rose-50 border border-rose-100 rounded-xl p-4 text-rose-900 text-xs font-semibold flex items-center gap-2">
-                                ❌ Pesanan ini tidak dapat dibayar lagi. Silakan buat pesanan baru.
+                                Pesanan ini tidak dapat dibayar lagi. Silakan buat pesanan baru.
                             </div>
                         </div>
 
@@ -100,7 +100,7 @@
                         {{-- ADA PERCOBAAN AKTIF (PENDING + BELUM EXPIRED) --}}
                         <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center text-lg">💳</div>
+                                <div class="w-10 h-10 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg></div>
                                 <div>
                                     <h3 class="font-extrabold text-stone-900 text-sm">Menunggu Pembayaran</h3>
                                     <p class="text-gray-400 text-[11px]">Selesaikan pembayaran sebelum batas waktu habis.</p>
@@ -129,13 +129,13 @@
                                     id="btn-pay"
                                     onclick="openSnapPopup()"
                                     class="flex-1 bg-stone-900 hover:bg-black text-white font-bold py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
-                                    💳 Lanjutkan Pembayaran
+                                    Lanjutkan Pembayaran
                                 </button>
                                 <button
                                     id="btn-change"
                                     onclick="changeMethod()"
                                     class="px-4 py-3 bg-white border border-gray-200 hover:bg-gray-50 text-stone-700 font-semibold rounded-xl shadow-sm transition text-sm">
-                                    🔄 Ganti Metode
+                                    Ganti Metode
                                 </button>
                             </div>
 
@@ -154,7 +154,7 @@
                         {{-- TIDAK ADA PERCOBAAN AKTIF — DEADLINE PESANAN BELUM LEWAT --}}
                         <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-lg">🕐</div>
+                                <div class="w-10 h-10 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
                                 <div>
                                     <h3 class="font-extrabold text-stone-900 text-sm">Pembayaran Belum Dimulai</h3>
                                     <p class="text-gray-400 text-[11px]">Percobaan pembayaran sebelumnya sudah kedaluwarsa.</p>
@@ -169,7 +169,7 @@
                                 id="btn-pay"
                                 onclick="openSnapPopup()"
                                 class="w-full bg-stone-900 hover:bg-black text-white font-bold py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
-                                ✨ Buat Pembayaran Baru
+                                Buat Pembayaran Baru
                             </button>
                         </div>
                     @endif
@@ -288,7 +288,7 @@
                                     href="{{ route('payment.qr', $order) }}"
                                     class="w-full flex items-center justify-center gap-2 bg-stone-900 hover:bg-black text-white font-bold py-2.5 rounded-xl transition text-sm"
                                     download>
-                                    📲 Unduh QR Code
+                                    Unduh QR Code
                                 </a>
                             </div>
                         @endif
@@ -340,12 +340,12 @@
                         onPending: () => { location.reload(); },
                         onError:   () => { location.reload(); },
                         onClose:   () => {
-                            if (btn) { btn.disabled = false; btn.textContent = '💳 Lanjutkan Pembayaran'; }
+                            if (btn) { btn.disabled = false; btn.textContent = 'Lanjutkan Pembayaran'; }
                         },
                     });
                 } catch (e) {
                     alert('Gagal memuat halaman pembayaran. Silakan coba lagi.');
-                    if (btn) { btn.disabled = false; btn.textContent = '💳 Lanjutkan Pembayaran'; }
+                    if (btn) { btn.disabled = false; btn.textContent = 'Lanjutkan Pembayaran'; }
                 }
             }
 
@@ -381,7 +381,7 @@
                     }
                     if (!res.ok) {
                         alert(data.message ?? 'Gagal mengganti metode. Coba lagi nanti.');
-                        if (btn) { btn.disabled = false; btn.textContent = '🔄 Ganti Metode'; }
+                        if (btn) { btn.disabled = false; btn.textContent = 'Ganti Metode'; }
                         return;
                     }
 
@@ -395,7 +395,7 @@
                     });
                 } catch (e) {
                     alert('Terjadi kesalahan. Silakan coba lagi.');
-                    if (btn) { btn.disabled = false; btn.textContent = '🔄 Ganti Metode'; }
+                    if (btn) { btn.disabled = false; btn.textContent = 'Ganti Metode'; }
                 }
             }
 
