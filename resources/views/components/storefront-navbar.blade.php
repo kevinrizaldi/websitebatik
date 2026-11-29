@@ -2,6 +2,14 @@
 
 @php
     $currentCartCount = $cartCount ?? \App\Models\CartItem::forCurrentVisitor()->count();
+    $unreadNotifCount = 0;
+    $latestNotifs = collect();
+    if (\Illuminate\Support\Facades\Auth::check()) {
+        try {
+            $unreadNotifCount = \Illuminate\Support\Facades\Auth::user()->unreadNotifications()->count();
+            $latestNotifs = \Illuminate\Support\Facades\Auth::user()->notifications()->latest()->take(5)->get();
+        } catch (\Throwable $e) {}
+    }
 @endphp
 
 <!-- ================= NAVBAR ================= -->
@@ -118,6 +126,86 @@
                         {{ $currentCartCount }}
                     </span>
                 </a>
+
+                <!-- Notification Bell with Dropdown Popover -->
+                <div class="relative" x-data="{ notifOpen: false }">
+                    <button @click="notifOpen = !notifOpen"
+                            @click.outside="notifOpen = false"
+                            class="relative inline-flex items-center justify-center p-2 text-stone-800 hover:text-stone-950 transition rounded-full hover:bg-stone-100/60"
+                            title="Notifikasi"
+                            type="button">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                        </svg>
+                        @if($unreadNotifCount > 0)
+                            <span class="absolute top-0 right-0 min-w-4 h-4 px-1 bg-rose-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center shadow-xs leading-none pointer-events-none">
+                                {{ $unreadNotifCount > 9 ? '9+' : $unreadNotifCount }}
+                            </span>
+                        @endif
+                    </button>
+
+                    <!-- Dropdown Popover -->
+                    <div x-cloak x-show="notifOpen"
+                         x-transition:enter="transition ease-out duration-150"
+                         x-transition:enter-start="opacity-0 scale-95"
+                         x-transition:enter-end="opacity-100 scale-100"
+                         x-transition:leave="transition ease-in duration-100"
+                         x-transition:leave-start="opacity-100 scale-100"
+                         x-transition:leave-end="opacity-0 scale-95"
+                         class="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white shadow-xl border border-[#ECE4D8] py-2 z-50 text-xs">
+                        <div class="px-4 py-2.5 border-b border-stone-100 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-stone-900 text-sm">Notifikasi</span>
+                                @if($unreadNotifCount > 0)
+                                    <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-bold">{{ $unreadNotifCount }} baru</span>
+                                @endif
+                            </div>
+                            @auth
+                                @if($unreadNotifCount > 0)
+                                    <form action="{{ route('notifikasi.read-all') }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="text-[11px] font-semibold text-[#B58742] hover:underline">
+                                            Tandai dibaca
+                                        </button>
+                                    </form>
+                                @endif
+                            @endauth
+                        </div>
+
+                        <div class="max-h-72 overflow-y-auto divide-y divide-stone-50">
+                            @auth
+                                @forelse($latestNotifs as $notif)
+                                    @php
+                                        $d = $notif->data ?? [];
+                                        $isUnread = $notif->read_at === null;
+                                    @endphp
+                                    <a href="{{ route('pesanan.index') }}" class="block px-4 py-3 transition {{ $isUnread ? 'bg-[#FAF7F2]/80 hover:bg-[#FAF7F2]' : 'hover:bg-stone-50' }}">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <p class="font-bold text-stone-900 text-xs truncate">{{ $d['title'] ?? 'Pembaruan Pesanan' }}</p>
+                                            <span class="text-[9px] text-stone-400 shrink-0">{{ $notif->created_at?->diffForHumans() }}</span>
+                                        </div>
+                                        <p class="text-[11px] text-stone-600 mt-0.5 line-clamp-2 leading-relaxed">{{ $d['message'] ?? '' }}</p>
+                                    </a>
+                                @empty
+                                    <div class="px-4 py-6 text-center text-stone-400 text-xs">
+                                        <p>Belum ada notifikasi.</p>
+                                    </div>
+                                @endforelse
+                            @else
+                                <div class="px-4 py-6 text-center text-stone-500 text-xs">
+                                    <p class="mb-2">Silakan masuk untuk melihat notifikasi Anda.</p>
+                                    <a href="{{ route('login') }}" class="px-3.5 py-1.5 bg-[#201A17] text-white rounded-lg font-bold text-[11px] inline-block">Masuk</a>
+                                </div>
+                            @endauth
+                        </div>
+
+                        <div class="px-4 py-2 border-t border-stone-100 text-center bg-stone-50/50">
+                            <a href="{{ route('notifikasi.index') }}" class="text-[11px] font-bold text-stone-800 hover:text-[#B58742] transition">
+                                Lihat Semua Notifikasi &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Vertical separator -->
                 <div class="h-4 w-px bg-stone-300 hidden sm:block"></div>

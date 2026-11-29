@@ -16,7 +16,7 @@ class VerifyEmailNotification extends VerifyEmail
 
         return (new MailMessage)
             ->subject('Verifikasi Email Akun Anda – Hamzah Style')
-            ->greeting('Halo, '.$notifiable->name.'! 👋')
+            ->greeting('Halo, '.$notifiable->name.'!')
             ->line('Terima kasih telah mendaftar di **Hamzah Style**.')
             ->line('Klik tombol di bawah untuk memverifikasi alamat email Anda.')
             ->action('Verifikasi Email Sekarang', $verificationUrl)

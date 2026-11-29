@@ -32,6 +32,14 @@ class OrderLifecycleService
         $order->update(['status' => 'Selesai']);
         $order->getOrInitPengiriman()->update(['status_pengiriman' => 'Diterima']);
 
+        if ($order->user) {
+            try {
+                $order->user->notify(new \App\Notifications\OrderStatusNotification($order, 'Selesai'));
+            } catch (\Throwable $e) {
+                // Silently ignore
+            }
+        }
+
         return true;
     }
 
@@ -60,7 +68,7 @@ class OrderLifecycleService
      */
     public function requestCancellation(Order $order): bool
     {
-        if (! in_array($order->status, ['Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi'], true)) {
+        if (! in_array($order->status, ['Menunggu Diproses', 'Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi'], true)) {
             return false;
         }
 

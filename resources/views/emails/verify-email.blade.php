@@ -192,14 +192,14 @@
                 <h1 class="greeting">Verifikasi Email Anda</h1>
 
                 <p class="subtext">
-                    Halo, <strong>{{ $user->name }}</strong>! 👋<br><br>
+                    Halo, <strong>{{ $user->name }}</strong>!<br><br>
                     Terima kasih telah mendaftar di <strong>Hamzah Style</strong>.
                     Untuk mengaktifkan akun Anda dan mulai berbelanja, silakan verifikasi alamat email Anda dengan menekan tombol di bawah ini.
                 </p>
 
                 <div class="btn-wrap">
                     <a href="{{ $url }}" class="btn">
-                        ✉&nbsp;&nbsp;Verifikasi Email Sekarang
+                        Verifikasi Email Sekarang
                     </a>
                 </div>
 

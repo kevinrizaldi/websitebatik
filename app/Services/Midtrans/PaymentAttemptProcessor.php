@@ -141,10 +141,18 @@ class PaymentAttemptProcessor
                         $order->status === Order::STATUS_UNPAID
                         || $order->status === Order::STATUS_WAITING
                     ) {
-                        $order->status = Order::STATUS_PAID;
+                        $order->status = 'Menunggu Diproses';
                     }
 
                     $order->save();
+
+                    if ($order->user && $order->status === 'Menunggu Diproses') {
+                        try {
+                            $order->user->notify(new \App\Notifications\OrderStatusNotification($order, 'Menunggu Diproses'));
+                        } catch (\Throwable $e) {
+                            // Silently ignore
+                        }
+                    }
 
                     // Cancel other pending attempts of this order locally
                     $otherPendingPayments = Payment::where('order_id', $order->id)

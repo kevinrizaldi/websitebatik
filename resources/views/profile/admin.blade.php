@@ -100,7 +100,7 @@
                             <input id="admin-profile-avatar" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" aria-label="Ubah foto profil" required
                                    class="sr-only" onchange="this.form.submit()">
                         </form>
-                        <span class="absolute top-1 right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center text-white text-[10px]">✓</span>
+                        <span class="absolute top-1 right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center text-white text-[10px]"><svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></span>
                     </div>
                     @error('avatar')
                         <p role="alert" class="mt-2 text-xs text-rose-600">{{ $message }}</p>

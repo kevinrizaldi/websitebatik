@@ -90,7 +90,7 @@ class PembayaranController extends Controller
                 }
             }
 
-            return redirect()->back()->with('success', '✓ Sinkronisasi gateway Midtrans selesai diperiksa.');
+            return redirect()->back()->with('success', 'Sinkronisasi gateway Midtrans selesai diperiksa.');
         } catch (\Exception $e) {
             return redirect()->back()->withErrors([
                 'sync' => 'Gagal menyinkronkan gateway Midtrans: '.$e->getMessage(),
