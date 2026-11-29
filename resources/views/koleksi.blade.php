@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Katalog Produk — Hamzah Style</title>
     <meta name="description" content="Temukan beragam pilihan batik asli dan kerajinan tangan berkualitas di Hamzah Style.">
+    <x-favicon />
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

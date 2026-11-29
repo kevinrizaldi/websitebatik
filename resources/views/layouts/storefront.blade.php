@@ -7,6 +7,7 @@
 
     <title>{{ $title ? $title . ' — Hamzah Style' : 'Hamzah Style — Warisan Batik Nusantara Modern' }}</title>
     <meta name="description" content="{{ $description ?? 'Koleksi busana batik modern dan autentik Indonesia karya pengrajin lokal pilihan. Elegan dalam setiap motif untuk momen berharga Anda.' }}">
+    <x-favicon />
 
     <!-- Google Fonts: Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
