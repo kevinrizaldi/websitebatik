@@ -22,25 +22,45 @@ class ShippingController extends Controller
     {
         $validated = $request->validate([
             'address_id' => ['nullable', 'integer'],
+            'city_id' => ['nullable', 'integer'],
+            'city' => ['nullable', 'string'],
             'weight' => ['nullable', 'integer', 'min:1'],
             'couriers' => ['nullable', 'string'],
         ]);
 
-        $user = $request->user();
+        $user = $request->user('sanctum') ?? $request->user();
 
         $destinationCityId = null;
-        if (! empty($validated['address_id'])) {
+        $cityName = null;
+        $provinceName = null;
+        $provinceId = null;
+
+        if (! empty($validated['address_id']) && $user) {
             $address = Address::query()
                 ->where('user_id', $user->id)
                 ->find($validated['address_id']);
 
             if ($address) {
                 $destinationCityId = $address->city_id;
-                if (! $destinationCityId) {
-                    $cityName = (string) ($address->city ?? $address->kota ?? '');
+                $cityName = (string) ($address->city ?? $address->kota ?? '');
+                $provinceName = (string) ($address->province ?? $address->provinsi ?? '');
+                $provinceId = $address->province_id;
+                if (! $destinationCityId && $cityName !== '') {
                     $destinationCityId = $this->resolveCityId($cityName);
                 }
+                if (! $destinationCityId && ! empty($address->full_address)) {
+                    $destinationCityId = $this->resolveCityId((string) $address->full_address);
+                }
             }
+        }
+
+        if (! $destinationCityId && ! empty($validated['city_id'])) {
+            $destinationCityId = (int) $validated['city_id'];
+        }
+
+        if (! $destinationCityId && ! empty($validated['city'])) {
+            $cityName = (string) $validated['city'];
+            $destinationCityId = $this->resolveCityId($cityName);
         }
 
         $weight = max(1000, (int) ($validated['weight'] ?? 1000));
@@ -53,6 +73,9 @@ class ShippingController extends Controller
             destinationCityId: $destinationCityId,
             weight: $weight,
             couriers: $couriers,
+            cityName: $cityName,
+            provinceName: $provinceName,
+            provinceId: $provinceId,
         );
 
         return response()->json([
@@ -72,17 +95,17 @@ class ShippingController extends Controller
     private function resolveCityId(string $cityName): ?int
     {
         $cityName = trim($cityName);
-        if ($cityName === '') {
+        if ($cityName === '' || mb_strtolower($cityName) === 'indonesia') {
             return null;
         }
 
         $needle = mb_strtolower($cityName);
         foreach ($this->rajaOngkirService->getCities() as $city) {
             $name = mb_strtolower((string) ($city['city_name'] ?? ''));
-            if ($name === '' ) {
+            if ($name === '') {
                 continue;
             }
-            if ($name === $needle || str_contains($name, $needle)) {
+            if ($name === $needle || str_contains($needle, $name) || str_contains($name, $needle)) {
                 return (int) ($city['city_id'] ?? 0) ?: null;
             }
         }

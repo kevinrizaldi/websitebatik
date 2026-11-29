@@ -30,12 +30,13 @@ class ProfileController extends Controller
         $orderQuery = $user->orders();
         $stats = [
             'selesai' => (clone $orderQuery)->where('status', 'Selesai')->count(),
+            'menunggu_diproses' => (clone $orderQuery)->where('status', 'Menunggu Diproses')->count(),
             'diproses' => (clone $orderQuery)->whereIn('status', ['Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi'])->count(),
             'menunggu' => (clone $orderQuery)->whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi'])->count(),
             'dikirim' => (clone $orderQuery)->where('status', 'Dikirim')->count(),
         ];
         $ulasanCount = $user->ulasans()->count();
-        $pesananAktif = $stats['menunggu'] + $stats['diproses'] + $stats['dikirim'];
+        $pesananAktif = $stats['menunggu'] + $stats['menunggu_diproses'] + $stats['diproses'] + $stats['dikirim'];
 
         return view('profile.edit', [
             'user' => $user,

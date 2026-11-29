@@ -3,7 +3,7 @@
         {{-- Flash Alerts --}}
         @if (session('success'))
             <div class="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800 shadow-2xs">
-                <span class="flex items-center gap-2"><span>✓</span> {{ session('success') }}</span>
+                <span class="flex items-center gap-2"> {{ session('success') }}</span>
                 <button onclick="this.parentElement.remove()" class="text-base leading-none text-emerald-600 hover:text-emerald-800">&times;</button>
             </div>
         @endif
@@ -26,7 +26,7 @@
                     </p>
                 </div>
                 <div class="mt-4 flex items-center gap-1.5 text-[11px] font-semibold text-[#8C5E28]">
-                    <span>✓</span>
+                    
                     <span>{{ $totalKategori ?? 4 }} Kategori Produk</span>
                 </div>
             </div>
@@ -74,7 +74,7 @@
                     @endif
                 </div>
                 <div class="mt-4 flex items-center justify-between text-[11px] font-semibold text-rose-600">
-                    <span>⚠️ Stok &le; 10 unit</span>
+                    <span>Stok &le; 10 unit</span>
                     <span class="text-xs text-stone-400">Filter →</span>
                 </div>
             </a>
@@ -160,17 +160,17 @@
                 <a href="{{ route('produk.index', array_merge(request()->only(['search', 'kategori', 'sort']), ['stok_menipis' => 1])) }}"
                    style="{{ $isMenipis ? 'background-color: #A86544 !important; color: #ffffff !important;' : '' }}"
                    class="px-3.5 py-1.5 rounded-full font-bold transition shadow-2xs {{ $isMenipis ? 'bg-[#A86544] text-white border border-[#A86544]' : 'bg-white text-[#A86544] border border-[#E9DFD0] hover:bg-[#FAF0E4]' }}">
-                    ⚠️ Stok Menipis ({{ $lowStockCount }})
+                    Stok Menipis ({{ $lowStockCount }})
                 </a>
                 <a href="{{ route('produk.index', array_merge(request()->only(['search', 'kategori', 'sort']), ['stok_habis' => 1])) }}"
                    style="{{ $isHabis ? 'background-color: #991B1B !important; color: #ffffff !important;' : '' }}"
                    class="px-3.5 py-1.5 rounded-full font-bold transition shadow-2xs {{ $isHabis ? 'bg-[#991B1B] text-white border border-[#991B1B]' : 'bg-white text-rose-700 border border-rose-200 hover:bg-rose-50' }}">
-                    🚫 Stok Habis ({{ $outOfStockCount }})
+                    Stok Habis ({{ $outOfStockCount }})
                 </a>
                 <a href="{{ route('produk.index', array_merge(request()->only(['search', 'kategori', 'sort']), ['status_stok' => 'arsip'])) }}"
                    style="{{ $isArsip ? 'background-color: #78716C !important; color: #ffffff !important;' : '' }}"
                    class="px-3.5 py-1.5 rounded-full font-bold transition shadow-2xs {{ $isArsip ? 'bg-stone-500 text-white border border-stone-500' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
-                    📦 Diarsipkan ({{ $archivedCount ?? 0 }})
+                    Diarsipkan ({{ $archivedCount ?? 0 }})
                 </a>
             </div>
         </div>
@@ -234,7 +234,7 @@
 
                     @if ($search !== '' || $lowStockOnly || $outOfStockOnly || request('kategori') || request('status_stok') || request('sort'))
                         <a href="{{ route('produk.index') }}" class="inline-flex items-center gap-1 rounded-xl border border-[#E8E4DC] bg-white px-3 py-2 text-xs font-semibold text-stone-700 shadow-2xs hover:bg-[#FAF7F2] transition" title="Reset filter">
-                            <span>✕</span>
+                            
                             <span>Reset</span>
                         </a>
                     @endif

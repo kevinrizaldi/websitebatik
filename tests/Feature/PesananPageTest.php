@@ -246,7 +246,7 @@ class PesananPageTest extends TestCase
         $response = $this->actingAs($user)->get(route('pesanan.show', $order->code));
         $response->assertOk();
         $response->assertSee('Detail Pesanan');
-        $response->assertSee('Lacak Pengiriman');
+        $response->assertSee('Status Pesanan');
         $response->assertSee('Informasi Pengiriman');
         $response->assertSee('Rincian Pembayaran');
         $response->assertSee('Produk yang Dibeli');

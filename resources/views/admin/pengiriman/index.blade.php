@@ -17,7 +17,7 @@
                     </svg>
                     <span>{{ session('success') }}</span>
                 </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-[#16a34a] hover:opacity-75">✕</button>
+                <button type="button" onclick="this.parentElement.remove()" class="text-[#16a34a] hover:opacity-75" aria-label="Tutup"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
             </div>
         @endif
 
@@ -500,7 +500,7 @@
 
                     <div class="mt-4 pt-3 border-t border-[#EBE4D8] flex items-center justify-between text-xs text-[#736B63]">
                         <div class="flex items-center gap-1.5">
-                            <span>🚚</span>
+                            
                             <span>Armada logistik ekspedisi menjemput paket secara berkala</span>
                         </div>
                         <a href="javascript:void(0)" onclick="alert('Membuka telemetri armada real-time...')" class="font-bold text-[#A86544] hover:underline">
@@ -594,7 +594,7 @@
                             </svg>
                             <span class="font-medium">Dispatcher Logistik: Pak Danang</span>
                         </div>
-                        <span class="text-[#A86544] font-bold">📞</span>
+                        
                     </a>
                 </div>
             </div>

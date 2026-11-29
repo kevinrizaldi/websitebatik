@@ -39,7 +39,7 @@ class ProfileController extends Controller
 
         $activeOrdersCount = $user->orders()->whereIn('status', [
             'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi',
-            'Diproses', 'Sudah Dibayar', 'Dikirim', 'sedang dikirim', 'sedang diproses',
+            'Menunggu Diproses', 'Diproses', 'Sudah Dibayar', 'Dikirim', 'sedang dikirim', 'sedang diproses',
         ])->count();
 
         $formatted = [
@@ -227,9 +227,12 @@ class ProfileController extends Controller
             'full_address' => $addr->full_address ?: $addr->alamat_lengkap,
             'detail_lainnya' => $addr->detail_lainnya ?? '',
             'city' => $addr->city ?: $addr->kota,
+            'city_id' => $addr->city_id,
             'district' => $addr->district ?: $addr->kecamatan,
+            'district_id' => $addr->district_id,
             'kecamatan' => $addr->kecamatan ?: $addr->district,
             'province' => $addr->province ?: $addr->provinsi,
+            'province_id' => $addr->province_id,
             'postal_code' => $addr->postal_code ?: $addr->kode_pos,
             'latitude' => $addr->latitude !== null ? (float) $addr->latitude : null,
             'longitude' => $addr->longitude !== null ? (float) $addr->longitude : null,

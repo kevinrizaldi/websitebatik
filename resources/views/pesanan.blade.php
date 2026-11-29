@@ -8,6 +8,7 @@
             $statusRaw = $isExpired ? 'dibatalkan' : strtolower(trim($ord->status));
             $statusKey = match($statusRaw) {
                 'belum dibayar', 'menunggu pembayaran' => 'menunggu_pembayaran',
+                'menunggu diproses' => 'menunggu_diproses',
                 'menunggu verifikasi', 'sudah dibayar' => 'diproses',
                 'diproses', 'sedang diproses' => 'diproses',
                 'dikirim', 'sedang dikirim' => 'dikirim',
@@ -16,9 +17,11 @@
                 default => 'menunggu_pembayaran',
             };
             $statusLabel = match($statusRaw) {
+                'menunggu diproses' => 'Menunggu Diproses',
                 'menunggu verifikasi' => 'Menunggu Verifikasi',
                 default => match($statusKey) {
                     'menunggu_pembayaran' => 'Menunggu Pembayaran',
+                    'menunggu_diproses' => 'Menunggu Diproses',
                     'diproses' => 'Diproses',
                     'dikirim' => 'Dikirim',
                     'selesai' => 'Selesai',
@@ -37,12 +40,11 @@
                     default => 'bg-stone-100 text-stone-900 border-stone-300',
                 },
             };
-            $trackingNo = $ord->tracking_number ?: ($ord->shipment?->tracking_number ?: ($ord->shipment?->no_resi ?: 'JNE-88291039912'));
+            $hasShipped = in_array($statusKey, ['dikirim', 'selesai'], true);
+            $trackingNo = $hasShipped ? ($ord->tracking_number ?: ($ord->shipment?->tracking_number ?: $ord->shipment?->no_resi)) : null;
             $ordCourier = $ord->shipment?->ekspedisi ?: ($ord->shipment?->courier ?: 'JNE Reguler');
             $firstItem = $ord->items->first();
             $otherItemsCount = max(0, $ord->items->count() - 1);
-            $categoryTag = $firstItem?->produk?->kategori?->nama_kategori ?? 'BATIK KATUN PRIMISSIMA';
-            $categoryTag = strtoupper($categoryTag);
             $diff = now()->diff($deadline);
             $isPast = $deadline->isPast() || $isExpired;
             if ($isPast) {
@@ -65,12 +67,20 @@
             foreach ($ord->items as $it) {
                 $itReviewed = isset($reviewMap[$ord->id][$it->produk_id]);
                 $itReview = $reviewMap[$ord->id][$it->produk_id] ?? null;
-                $cleanItemName = trim(preg_replace('/\s*\([^)]*\)\s*$/', '', (string) ($it->produk_name ?? '')));
+                $rawItemName = (string) ($it->produk_name ?? '');
+                $extractedUkuran = $it->ukuran;
+                if (empty($extractedUkuran) && preg_match('/\(([^)]+)\)\s*$/', $rawItemName, $m)) {
+                    $extractedUkuran = trim($m[1]);
+                }
+                $cleanItemName = trim(preg_replace('/\s*\([^)]*\)\s*$/', '', $rawItemName)) ?: $rawItemName;
+                $varianLabel = ($extractedUkuran && strcasecmp($extractedUkuran, 'All Size') !== 0)
+                    ? 'Ukuran: ' . $extractedUkuran
+                    : ($extractedUkuran ?: 'Jumlah: ' . (int) $it->quantity . 'x');
                 $orderItems[] = [
                     'produk_id' => (int) $it->produk_id,
-                    'nama' => (string) ($it->produk_name ?? ''),
-                    'cleanNama' => $cleanItemName ?: (string) ($it->produk_name ?? ''),
-                    'varian' => 'Ukuran: ' . ($it->ukuran ?: 'All Size'),
+                    'nama' => $rawItemName,
+                    'cleanNama' => $cleanItemName,
+                    'varian' => $varianLabel,
                     'harga' => (float) $it->price,
                     'qty' => (int) $it->quantity,
                     'gambar' => (string) ($it->produk ? $it->produk->gambar_url : asset('images/beranda/folded-shirts.jpg')),
@@ -86,9 +96,8 @@
                 'status' => $statusKey,
                 'statusLabel' => $statusLabel,
                 'statusBadgeClass' => $badgeClass,
-                'categoryTag' => $categoryTag,
-                'nama' => (string) ($firstItem?->produk_name ?? 'Kemeja Batik Premium'),
-                'varian' => 'Ukuran: ' . ($firstItem?->ukuran ?? 'L'),
+                'nama' => (string) ($orderItems[0]['cleanNama'] ?? ($firstItem?->produk_name ?? 'Produk Batik')),
+                'varian' => (string) ($orderItems[0]['varian'] ?? ''),
                 'extraItemsCount' => $otherItemsCount,
                 'extraItemsText' => $otherItemsCount > 0 ? "+ {$otherItemsCount} produk lainnya" : '',
                 'subtotal' => $ordSubtotal > 0 ? $ordSubtotal : (float) $ord->total_price,
@@ -98,7 +107,7 @@
                 'batasBayarText' => $initialBatasBayar,
                 'deadlineTimestamp' => $deadline->getTimestamp() * 1000,
                 'kurir' => (string) $ordCourier,
-                'noResi' => (string) $trackingNo,
+                'noResi' => $trackingNo ? (string) $trackingNo : null,
                 'estimasi' => 'Estimasi tiba besok di Jakarta Selatan',
                 'penerima' => (string) ($ord->customer_name ?? ''),
                 'telepon' => (string) ($ord->phone ?? ''),
@@ -147,6 +156,12 @@
                                 class="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition whitespace-nowrap">
                             <span>Menunggu Pembayaran</span>
                             <span class="text-xs" x-text="counts.menunggu_pembayaran">{{ $ordersCol->where('status', 'menunggu_pembayaran')->count() }}</span>
+                        </button>
+                        <button @click="activeTab = 'menunggu_diproses'"
+                                :class="activeTab === 'menunggu_diproses' ? 'bg-[#201A17] text-white font-semibold' : 'bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium'"
+                                class="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition whitespace-nowrap">
+                            <span>Menunggu Diproses</span>
+                            <span class="text-xs" x-text="counts.menunggu_diproses">{{ $ordersCol->where('status', 'menunggu_diproses')->count() }}</span>
                         </button>
                         <button @click="activeTab = 'diproses'"
                                 :class="activeTab === 'diproses' ? 'bg-[#201A17] text-white font-semibold' : 'bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium'"
@@ -216,6 +231,12 @@
                                                 <span>Menunggu Pembayaran</span>
                                             </span>
                                         </template>
+                                        <template x-if="order.status === 'menunggu_diproses'">
+                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200/80 px-3 py-1 text-xs font-semibold text-blue-800">
+                                                <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>
+                                                <span>Menunggu Diproses</span>
+                                            </span>
+                                        </template>
                                         <template x-if="order.status === 'diproses'">
                                             <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200/80 px-3 py-1 text-xs font-semibold text-amber-900">
                                                 <span class="h-1.5 w-1.5 rounded-full bg-amber-700"></span>
@@ -250,22 +271,8 @@
                                              :alt="order.nama"
                                              class="h-20 w-20 rounded-2xl object-cover border border-[#ECE4D8] shrink-0 bg-stone-100 shadow-2xs">
                                         <div>
-                                            {{-- Tag Kategori dengan Ikon --}}
-                                            <div class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                                                <template x-if="order.categoryTag.includes('CRAFT') || order.categoryTag.includes('UPCYCLE')">
-                                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
-                                                </template>
-                                                <template x-if="order.categoryTag.includes('TULIS') || order.categoryTag.includes('CANTING')">
-                                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
-                                                </template>
-                                                <template x-if="!order.categoryTag.includes('CRAFT') && !order.categoryTag.includes('UPCYCLE') && !order.categoryTag.includes('TULIS')">
-                                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
-                                                </template>
-                                                <span x-text="order.categoryTag"></span>
-                                            </div>
-
                                             {{-- Judul Produk --}}
-                                            <h3 class="mt-0.5 text-sm font-bold text-stone-900 sm:text-base leading-snug" x-text="order.nama"></h3>
+                                            <h3 class="text-sm font-bold text-stone-900 sm:text-base leading-snug" x-text="order.nama"></h3>
 
                                             {{-- Varian & Extra items --}}
                                             <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-stone-500">
@@ -325,6 +332,13 @@
                                             <div class="flex items-center gap-2 text-stone-600">
                                                 <svg class="h-4 w-4 text-stone-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
                                                 <span>Garansi 100% batik asli dan jahitan rapi</span>
+                                            </div>
+                                        </template>
+
+                                        <template x-if="order.status === 'menunggu_diproses'">
+                                            <div class="flex items-center gap-2 text-stone-600">
+                                                <svg class="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                <span>Pembayaran berhasil diverifikasi. Pesanan sedang menunggu diproses oleh penjual.</span>
                                             </div>
                                         </template>
 
@@ -749,7 +763,7 @@
                                 <template x-if="item.reviewed">
                                     <div class="mt-3 rounded-xl bg-stone-50 p-3 text-xs text-stone-600">
                                         <div class="text-amber-500 text-sm mb-1">
-                                            <template x-for="s in [1,2,3,4,5]" :key="s"><span x-text="s <= (item.review?.rating || 0) ? '★' : '☆'"></span></template>
+                                            <template x-for="s in [1,2,3,4,5]" :key="s"><svg :class="s <= (item.review?.rating || 0) ? 'text-amber-500 fill-current' : 'text-stone-300 fill-current'" class="w-3.5 h-3.5 inline-block" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg></template>
                                         </div>
                                         <p x-text="item.review?.comment || ''"></p>
                                         <template x-if="item.review?.tags && item.review.tags.length > 0">
@@ -932,6 +946,7 @@
                     return {
                         semua: this.orders.length,
                         menunggu_pembayaran: this.orders.filter(o => o.status === 'menunggu_pembayaran').length,
+                        menunggu_diproses: this.orders.filter(o => o.status === 'menunggu_diproses').length,
                         diproses: this.orders.filter(o => o.status === 'diproses').length,
                         dikirim: this.orders.filter(o => o.status === 'dikirim').length,
                         selesai: this.orders.filter(o => o.status === 'selesai').length,

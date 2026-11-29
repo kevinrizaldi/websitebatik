@@ -189,7 +189,7 @@ class PaymentController extends Controller
         // Mode simulasi Sandbox untuk testing: tandai lunas lalu ke pesanan.
         // `?mock=1` hanya berlaku di luar production — production mengikuti status normal.
         if ($request->query('mock') && ! config('midtrans.is_production') && in_array($order->payment_status, [null, Order::PAYMENT_PENDING], true)) {
-            $order->update(['status' => 'Diproses']);
+            $order->update(['status' => 'Menunggu Diproses']);
             Payment::updateOrCreate(
                 ['order_id' => $order->id],
                 [
@@ -201,13 +201,17 @@ class PaymentController extends Controller
             );
             $order->getOrInitPengiriman();
 
+            if ($order->user) {
+                $order->user->notify(new \App\Notifications\OrderStatusNotification($order, 'Menunggu Diproses'));
+            }
+
             return redirect()->route('pesanan.index')
-                ->with('success', "Pembayaran simulasi untuk pesanan #{$order->code} berhasil. Pesanan sedang diproses.");
+                ->with('success', "Pembayaran simulasi untuk pesanan #{$order->code} berhasil. Pesanan sedang menunggu diproses oleh penjual.");
         }
 
-        if ($order->payment_status === Order::PAYMENT_PAID || in_array($order->status, ['Diproses', 'Dikirim', 'Selesai'], true)) {
+        if ($order->payment_status === Order::PAYMENT_PAID || in_array($order->status, ['Menunggu Diproses', 'Diproses', 'Dikirim', 'Selesai'], true)) {
             return redirect()->route('pesanan.index')
-                ->with('success', "Pembayaran untuk pesanan #{$order->code} berhasil dikonfirmasi. Pesanan Anda sedang diproses.");
+                ->with('success', "Pembayaran untuk pesanan #{$order->code} berhasil dikonfirmasi. Pesanan Anda sedang menunggu diproses oleh penjual.");
         }
 
         return redirect()->route('pesanan.index')

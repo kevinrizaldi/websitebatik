@@ -220,11 +220,11 @@ class MidtransService
                 $orderStatus = 'Menunggu Pembayaran';
                 $paymentStatus = 'Menunggu Pembayaran';
             } elseif ($fraudStatus === 'accept') {
-                $orderStatus = 'Diproses';
+                $orderStatus = 'Menunggu Diproses';
                 $paymentStatus = 'Berhasil';
             }
         } elseif ($transactionStatus === 'settlement') {
-            $orderStatus = 'Diproses';
+            $orderStatus = 'Menunggu Diproses';
             $paymentStatus = 'Berhasil';
         } elseif ($transactionStatus === 'pending') {
             $orderStatus = 'Menunggu Pembayaran';
@@ -239,6 +239,14 @@ class MidtransService
             'status' => $orderStatus,
             'payment_method' => 'Midtrans ('.strtoupper($paymentType).')',
         ]);
+
+        if ($order->user && in_array($orderStatus, ['Menunggu Diproses', 'Dibatalkan'], true)) {
+            try {
+                $order->user->notify(new \App\Notifications\OrderStatusNotification($order, $orderStatus));
+            } catch (\Throwable $e) {
+                // Silently ignore
+            }
+        }
 
         // Update or create Payment record
         Payment::updateOrCreate(

@@ -23,11 +23,12 @@ class OrderController extends Controller
      * refund diproses manual di luar sistem (Midtrans Dashboard/transfer).
      */
     protected array $allowedTransitions = [
-        'Menunggu Pembayaran' => ['Diproses', 'Sudah Dibayar', 'Dibatalkan'],
-        'Belum Dibayar' => ['Menunggu Pembayaran', 'Diproses', 'Dibatalkan'],
-        'Menunggu Konfirmasi' => ['Menunggu Pembayaran', 'Diproses', 'Dibatalkan'],
-        'Menunggu Verifikasi' => ['Diproses', 'Sudah Dibayar', 'Dibatalkan'],
-        'Sudah Dibayar' => ['Diproses', 'Dibatalkan'],
+        'Menunggu Pembayaran' => ['Menunggu Diproses', 'Diproses', 'Sudah Dibayar', 'Dibatalkan'],
+        'Belum Dibayar' => ['Menunggu Pembayaran', 'Menunggu Diproses', 'Diproses', 'Dibatalkan'],
+        'Menunggu Konfirmasi' => ['Menunggu Pembayaran', 'Menunggu Diproses', 'Diproses', 'Dibatalkan'],
+        'Menunggu Verifikasi' => ['Menunggu Diproses', 'Diproses', 'Sudah Dibayar', 'Dibatalkan'],
+        'Menunggu Diproses' => ['Diproses', 'Dibatalkan'],
+        'Sudah Dibayar' => ['Menunggu Diproses', 'Diproses', 'Dibatalkan'],
         'Diproses' => ['Dikirim', 'Dibatalkan'],
         'Dikirim' => ['Selesai'],
         'Selesai' => [],
@@ -50,6 +51,7 @@ class OrderController extends Controller
         $counts = [
             'all' => Order::count(),
             'menunggu_pembayaran' => Order::whereIn('status', ['Belum Dibayar', 'Menunggu Pembayaran', 'Menunggu Konfirmasi'])->count(),
+            'menunggu_diproses' => Order::where('status', 'Menunggu Diproses')->count(),
             'diproses' => Order::whereIn('status', ['Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi'])->count(),
             'dikirim' => Order::where('status', 'Dikirim')->count(),
             'selesai' => Order::where('status', 'Selesai')->count(),
@@ -59,8 +61,8 @@ class OrderController extends Controller
         // Metrik Keuangan & Pembayaran Midtrans Gateway
         $pendingCount = Order::whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi'])->count();
         $pendingAmount = (float) Order::whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi'])->sum('total_price');
-        $successCount = Order::whereIn('status', ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai'])->count();
-        $successAmount = (float) Order::whereIn('status', ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai'])->sum('total_price');
+        $successCount = Order::whereIn('status', ['Sudah Dibayar', 'Menunggu Diproses', 'Diproses', 'Dikirim', 'Selesai'])->count();
+        $successAmount = (float) Order::whereIn('status', ['Sudah Dibayar', 'Menunggu Diproses', 'Diproses', 'Dikirim', 'Selesai'])->sum('total_price');
         $gatewayAmount = (float) Payment::whereIn('status', [Payment::STATUS_PAID, 'settlement', 'capture'])->sum('gross_amount');
         if ($gatewayAmount <= 0) {
             $gatewayAmount = $successAmount;
@@ -78,6 +80,8 @@ class OrderController extends Controller
             $status = $request->status;
             if ($status === 'Menunggu Pembayaran') {
                 $query->whereIn('status', ['Belum Dibayar', 'Menunggu Pembayaran', 'Menunggu Konfirmasi']);
+            } elseif ($status === 'Menunggu Diproses') {
+                $query->where('status', 'Menunggu Diproses');
             } elseif ($status === 'Diproses') {
                 $query->whereIn('status', ['Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi']);
             } elseif ($status === 'Dibatalkan') {
@@ -192,7 +196,7 @@ class OrderController extends Controller
                         ['no_resi' => $cleanTracking]
                     );
 
-                    return redirect()->back()->with('success', "✓ Nomor resi untuk pesanan #{$order->code} berhasil diperbarui.");
+                    return redirect()->back()->with('success', "Nomor resi untuk pesanan #{$order->code} berhasil diperbarui.");
                 }
 
                 return redirect()->back()->withErrors([
@@ -247,9 +251,17 @@ class OrderController extends Controller
                 ]
             );
 
+            if ($order->user) {
+                try {
+                    $order->user->notify(new \App\Notifications\OrderStatusNotification($order, $newStatus));
+                } catch (\Throwable $e) {
+                    // Silently ignore
+                }
+            }
+
             return redirect()->back()->with(
                 'success',
-                "✓ Status pesanan #{$order->code} berhasil diubah: \"{$currentStatus}\" → \"{$newStatus}\"."
+                "Status pesanan #{$order->code} berhasil diubah: \"{$currentStatus}\" → \"{$newStatus}\"."
             );
         } catch (ValidationException $e) {
             return redirect()->back()->withErrors($e->errors())->withInput();
@@ -306,7 +318,15 @@ class OrderController extends Controller
             ]
         );
 
-        return redirect()->back()->with('success', "✓ Informasi pengiriman & nomor resi pesanan #{$order->code} berhasil diperbarui.");
+        if ($order->user && $order->status === 'Dikirim') {
+            try {
+                $order->user->notify(new \App\Notifications\OrderStatusNotification($order, 'Dikirim'));
+            } catch (\Throwable $e) {
+                // Silently ignore
+            }
+        }
+
+        return redirect()->back()->with('success', "Informasi pengiriman & nomor resi pesanan #{$order->code} berhasil diperbarui.");
     }
 
     public function cancel(Order $order)
@@ -355,7 +375,15 @@ class OrderController extends Controller
                 }
             });
 
-            return redirect()->back()->with('success', "✓ Pesanan #{$order->code} berhasil dibatalkan dan stok produk telah dikembalikan.");
+            if ($order->user) {
+                try {
+                    $order->user->notify(new \App\Notifications\OrderStatusNotification($order, 'Dibatalkan'));
+                } catch (\Throwable $e) {
+                    // Silently ignore
+                }
+            }
+
+            return redirect()->back()->with('success', "Pesanan #{$order->code} berhasil dibatalkan dan stok produk telah dikembalikan.");
         } catch (\Exception $e) {
             return redirect()->back()->withErrors([
                 'status' => "Gagal membatalkan pesanan #{$order->code}: ".$e->getMessage(),
@@ -377,7 +405,7 @@ class OrderController extends Controller
 
             return redirect()->back()->with(
                 'success',
-                "✓ Permintaan pembatalan pesanan #{$order->code} ditolak. Pesanan tetap diproses."
+                "Permintaan pembatalan pesanan #{$order->code} ditolak. Pesanan tetap diproses."
             );
         } catch (\Exception $e) {
             return redirect()->back()->withErrors([
@@ -397,10 +425,10 @@ class OrderController extends Controller
             $refreshed = $midtransService->refreshFromMidtrans($order);
 
             if ($refreshed) {
-                return redirect()->back()->with('success', "✓ Status pembayaran Midtrans untuk pesanan #{$order->code} berhasil diperbarui: {$order->fresh()->status}.");
+                return redirect()->back()->with('success', "Status pembayaran Midtrans untuk pesanan #{$order->code} berhasil diperbarui: {$order->fresh()->status}.");
             }
 
-            return redirect()->back()->with('success', "✓ Pemeriksaan status gateway Midtrans untuk pesanan #{$order->code} selesai.");
+            return redirect()->back()->with('success', "Pemeriksaan status gateway Midtrans untuk pesanan #{$order->code} selesai.");
         } catch (\Exception $e) {
             return redirect()->back()->withErrors([
                 'status' => 'Gagal menyinkronkan status Midtrans: '.$e->getMessage(),
@@ -428,7 +456,7 @@ class OrderController extends Controller
                 }
             }
 
-            return redirect()->back()->with('success', '✓ Sinkronisasi gateway Midtrans untuk seluruh pesanan aktif berhasil diperiksa.');
+            return redirect()->back()->with('success', 'Sinkronisasi gateway Midtrans untuk seluruh pesanan aktif berhasil diperiksa.');
         } catch (\Exception $e) {
             return redirect()->back()->withErrors([
                 'status' => 'Gagal menyinkronkan gateway Midtrans: '.$e->getMessage(),

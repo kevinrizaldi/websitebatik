@@ -3,7 +3,7 @@
         {{-- Flash Alerts --}}
         @if (session('success'))
             <div class="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800 shadow-2xs">
-                <span class="flex items-center gap-2"><span>✓</span> {{ session('success') }}</span>
+                <span class="flex items-center gap-2"> {{ session('success') }}</span>
                 <button onclick="this.parentElement.remove()" class="text-base leading-none text-emerald-600 hover:text-emerald-800">&times;</button>
             </div>
         @endif
@@ -76,7 +76,7 @@
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">GATEWAY MIDTRANS</span>
                     <span class="rounded bg-[#FAF7F2] px-2 py-0.5 text-[9px] font-bold text-stone-600">
-                        ✓ Otomatis (Settlement)
+                        Otomatis (Settlement)
                     </span>
                 </div>
                 <p class="text-xl sm:text-2xl font-extrabold text-[#1E1B18]">
@@ -88,7 +88,7 @@
                 </div>
                 <div class="mt-4 pt-3 border-t border-[#EFECE6] flex items-center justify-between text-[11px] text-stone-500">
                     <span>Webhook IPN Midtrans Realtime</span>
-                    <span>☁</span>
+                    
                 </div>
             </div>
 
@@ -109,7 +109,7 @@
                 </div>
                 <div class="mt-4 pt-3 border-t border-[#EFECE6] flex items-center justify-between text-[11px] text-stone-500">
                     <span>BCA, Mandiri, BNI, BRI VA</span>
-                    <span>🏦</span>
+                    
                 </div>
             </div>
 
@@ -118,7 +118,7 @@
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">EXPIRED &amp; BATAL</span>
                     <span class="rounded bg-[#FFEBEE] px-2 py-0.5 text-[9px] font-bold text-[#C62828]">
-                        ⚠ Expired / Batal
+                        Expired / Batal
                     </span>
                 </div>
                 <p class="text-xl sm:text-2xl font-extrabold text-[#1E1B18]">
@@ -164,7 +164,7 @@
                     </select>
 
                     <div class="inline-flex items-center gap-2 rounded-xl border border-[#E8E4DC] bg-white px-3 py-2 text-xs font-semibold text-stone-700 shadow-2xs">
-                        <span>📅</span>
+                        
                         <span>{{ now()->translatedFormat('F Y') }}</span>
                     </div>
 
@@ -283,7 +283,7 @@
                                 {{-- METODE / SALURAN MIDTRANS --}}
                                 <td class="py-4 px-6">
                                     <span class="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF0E4] px-2.5 py-1 text-[10px] font-bold text-[#8C5E28] border border-[#E9DFD0]">
-                                        <span>⚡</span>
+                                        
                                         <span>{{ $methodBadge }}</span>
                                     </span>
                                 </td>
@@ -294,7 +294,7 @@
                                         Rp {{ number_format($order->total_price, 0, ',', '.') }}
                                     </p>
                                     <p class="text-[10px] text-emerald-700 font-semibold mt-0.5 flex items-center gap-1">
-                                        <span>✓</span>
+                                        
                                         <span>Termasuk Ongkir RajaOngkir</span>
                                     </p>
                                 </td>
@@ -303,7 +303,7 @@
                                 <td class="py-4 px-6">
                                     @if ($isSuccess)
                                         <div class="flex items-center gap-1.5 text-[11px] text-stone-700 font-medium">
-                                            <span class="text-emerald-600 font-bold">✓</span>
+                                            
                                             <span>Midtrans Settlement</span>
                                         </div>
                                         <p class="text-[9px] text-stone-400">Terverifikasi Webhook Otomatis</p>
@@ -315,7 +315,7 @@
                                         <p class="text-[9px] text-stone-400">Snap Token Aktif (24 Jam)</p>
                                     @else
                                         <div class="flex items-center gap-1.5 text-[11px] text-rose-600 font-medium">
-                                            <span>✕</span>
+                                            
                                             <span>Kedaluwarsa / Dibatalkan</span>
                                         </div>
                                         <p class="text-[9px] text-stone-400">Midtrans Expire State</p>
