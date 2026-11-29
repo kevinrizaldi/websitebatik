@@ -63,12 +63,20 @@
             foreach ($ord->items as $it) {
                 $itReviewed = isset($reviewMap[$ord->id][$it->produk_id]);
                 $itReview = $reviewMap[$ord->id][$it->produk_id] ?? null;
-                $cleanItemName = trim(preg_replace('/\s*\([^)]*\)\s*$/', '', (string) ($it->produk_name ?? '')));
+                $rawItemName = (string) ($it->produk_name ?? '');
+                $extractedUkuran = $it->ukuran;
+                if (empty($extractedUkuran) && preg_match('/\(([^)]+)\)\s*$/', $rawItemName, $m)) {
+                    $extractedUkuran = trim($m[1]);
+                }
+                $cleanItemName = trim(preg_replace('/\s*\([^)]*\)\s*$/', '', $rawItemName)) ?: $rawItemName;
+                $varianLabel = ($extractedUkuran && strcasecmp($extractedUkuran, 'All Size') !== 0)
+                    ? 'Ukuran: ' . $extractedUkuran
+                    : ($extractedUkuran ?: 'Jumlah: ' . (int) $it->quantity . 'x');
                 $orderItems[] = [
                     'produk_id' => (int) $it->produk_id,
-                    'nama' => (string) ($it->produk_name ?? ''),
-                    'cleanNama' => $cleanItemName ?: (string) ($it->produk_name ?? ''),
-                    'varian' => 'Ukuran: ' . ($it->ukuran ?: 'All Size'),
+                    'nama' => $rawItemName,
+                    'cleanNama' => $cleanItemName,
+                    'varian' => $varianLabel,
                     'harga' => (float) $it->price,
                     'qty' => (int) $it->quantity,
                     'gambar' => (string) ($it->produk ? $it->produk->gambar_url : asset('images/beranda/folded-shirts.jpg')),
@@ -84,8 +92,8 @@
                 'status' => $statusKey,
                 'statusLabel' => $statusLabel,
                 'statusBadgeClass' => $badgeClass,
-                'nama' => (string) ($firstItem?->produk_name ?? 'Kemeja Batik Premium'),
-                'varian' => 'Ukuran: ' . ($firstItem?->ukuran ?? 'L'),
+                'nama' => (string) ($orderItems[0]['cleanNama'] ?? ($firstItem?->produk_name ?? 'Produk Batik')),
+                'varian' => (string) ($orderItems[0]['varian'] ?? ''),
                 'extraItemsCount' => $otherItemsCount,
                 'extraItemsText' => $otherItemsCount > 0 ? "+ {$otherItemsCount} produk lainnya" : '',
                 'subtotal' => $ordSubtotal > 0 ? $ordSubtotal : (float) $ord->total_price,
