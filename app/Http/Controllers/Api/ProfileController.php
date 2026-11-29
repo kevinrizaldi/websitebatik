@@ -27,11 +27,12 @@ class ProfileController extends Controller
                 'max:255',
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             'jenis_kelamin' => ['nullable', 'string', 'in:Laki-laki,Perempuan'],
             'tanggal_lahir' => ['nullable', 'string', 'max:50'],
         ], [
             'name.regex' => 'Nama tidak boleh menggunakan simbol.',
+            'phone.regex' => 'Nomor telepon harus diawali 08 atau +62 (10-15 digit).',
         ]);
 
         $user->fill($validated);
@@ -88,7 +89,7 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'label' => ['nullable', 'string', 'max:100'],
             'recipient_name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:20'],
+            'phone' => ['required', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             // Plan canonical uses street; Flutter sends full_address.
             'full_address' => ['required_without:street', 'nullable', 'string', 'max:1000'],
             'street' => ['nullable', 'string', 'max:1000'],
@@ -152,7 +153,7 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'label' => ['sometimes', 'string', 'max:100'],
             'recipient_name' => ['sometimes', 'string', 'max:255'],
-            'phone' => ['sometimes', 'string', 'max:20'],
+            'phone' => ['sometimes', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             'full_address' => ['sometimes', 'string', 'max:1000'],
             'street' => ['sometimes', 'string', 'max:1000'],
             'detail_lainnya' => ['sometimes', 'nullable', 'string', 'max:255'],

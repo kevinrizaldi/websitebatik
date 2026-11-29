@@ -734,8 +734,8 @@
                   this.showToast('Nomor telepon wajib diisi.');
                   return;
               }
-              if (!/^[0-9]{10,15}$/.test(phone)) {
-                  this.showToast('Nomor WhatsApp / HP hanya boleh berisi angka (10 - 15 digit).');
+              if (!/^(\+62|62|08)[0-9]{8,13}$/.test(phone)) {
+                  this.showToast('Nomor WhatsApp / HP harus diawali 08 atau +62 (10 - 15 digit).');
                   return;
               }
               if (!province && !this.tempAddress.provinceId && (this.formMode !== 'edit' || !city)) {
@@ -1319,11 +1319,11 @@
                                 Nomor Telepon <span class="text-rose-500">*</span>
                             </label>
                             <input type="tel" 
-                                   inputmode="numeric"
-                                   maxlength="15"
+                                   inputmode="tel"
+                                   maxlength="16"
                                    x-model="tempAddress.phone"
-                                   @input="tempAddress.phone = tempAddress.phone.replace(/\D/g, '')"
-                                   placeholder="Nomor Telepon (08xxxxxxxxxx)"
+                                   @input="tempAddress.phone = tempAddress.phone.replace(/[^\d+]/g, '')"
+                                   placeholder="Nomor Telepon (08xxxxxxxxxx atau +62...)"
                                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#B58742] bg-[#FAF7F2]/40">
                         </div>
                     </div>

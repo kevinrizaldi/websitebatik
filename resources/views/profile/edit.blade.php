@@ -139,7 +139,8 @@
 
                                 <div>
                                     <label for="phone" class="block text-xs font-bold uppercase tracking-wider text-stone-500">Nomor Telepon</label>
-                                    <input id="phone" type="text" name="phone" value="{{ old('phone', $user->phone) }}" placeholder="Contoh: 081234567890"
+                                    <input id="phone" type="tel" name="phone" value="{{ old('phone', $user->phone) }}" maxlength="16" placeholder="Contoh: 081234567890 atau +62..."
+                                           oninput="this.value = this.value.replace(/[^0-9+]/g, '')"
                                            class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm focus:border-stone-400 focus:outline-none">
                                     @error('phone')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                                 </div>

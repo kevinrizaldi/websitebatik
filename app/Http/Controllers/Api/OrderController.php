@@ -65,7 +65,7 @@ class OrderController extends Controller
             // Flutter sends customer_name; the plan canonical body uses recipient_name.
             'customer_name' => ['required_without:recipient_name', 'nullable', 'string', 'max:255'],
             'recipient_name' => ['nullable', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:20'],
+            'phone' => ['required', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             'address' => ['required', 'string', 'max:1000'],
             'city' => ['nullable', 'string', 'max:100'],
             'province' => ['nullable', 'string', 'max:100'],
@@ -85,6 +85,8 @@ class OrderController extends Controller
             'items.*.product_id' => ['required_with:items', 'integer', 'exists:products,id'],
             'items.*.size' => ['nullable', 'string', 'max:50'],
             'items.*.quantity' => ['required_with:items', 'integer', 'min:1', 'max:99'],
+        ], [
+            'phone.regex' => 'Nomor WhatsApp / HP harus diawali 08 atau +62 (10 sampai 15 digit).',
         ]);
 
         // Normalize plan aliases onto the web CheckoutService field names.
