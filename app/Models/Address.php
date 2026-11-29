@@ -22,6 +22,7 @@ class Address extends Model
         'no_telepon',
         'full_address',
         'alamat_lengkap',
+        'detail_lainnya',
         'city',
         'kota',
         'province',
