@@ -326,7 +326,8 @@
                 <div class="mt-7 grid grid-cols-2 gap-3">
                     <button type="button"
                             @click="executeConfirmedDelete()"
-                            class="w-full py-2.5 px-4 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition shadow-xs cursor-pointer">
+                            style="background-color: #E11D48; color: #FFFFFF;"
+                            class="w-full py-2.5 px-4 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 hover:opacity-90 transition shadow-xs cursor-pointer">
                         Iya
                     </button>
                     <button type="button"
