@@ -53,6 +53,7 @@ class ProductController extends Controller
 
         $query = Product::query()
             ->with('category:id,name')
+            ->withTerjual()
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
             ->where('status', '!=', 'Diarsipkan')
@@ -119,6 +120,7 @@ class ProductController extends Controller
         $catId = $product->category_id ?? $product->kategori_id ?? null;
         $relatedQuery = Product::where('id', '!=', $product->id)
             ->with(['category:id,name'])
+            ->withTerjual()
             ->latest();
 
         $related = (clone $relatedQuery)
@@ -213,6 +215,8 @@ class ProductController extends Controller
             'rating' => round((float) ($product->reviews_avg_rating ?? 0), 1),
             'reviews_count' => (int) ($product->reviews_count ?? 0),
             'review_count' => (int) ($product->reviews_count ?? 0),
+            'sold' => (int) ($product->terjual ?? 0),
+            'terjual' => (int) ($product->terjual ?? 0),
             'is_featured' => (bool) $product->is_featured,
         ];
 
