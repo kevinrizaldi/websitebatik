@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\RegisterRequest;
 use App\Models\User;
+use App\Notifications\RegisterOtpNotification;
 use App\Notifications\ResetPasswordOtpNotification;
 use App\Services\GoogleAuthService;
 use Illuminate\Http\JsonResponse;
@@ -18,10 +19,10 @@ use Illuminate\Support\Str;
 class AuthController extends Controller
 {
     /**
-     * Register a new customer and issue a Sanctum API token.
+     * Register a new customer and send email verification OTP (mobile flow).
      *
-     * Response carries the canonical `{data: {user, token}}` wrapper while
-     * keeping legacy top-level `token`/`user` keys for the current Flutter app.
+     * The account is created with `email_verified_at = null`. An authentication
+     * token is only issued after OTP verification via verifyRegisterOtp.
      */
     public function register(RegisterRequest $request): JsonResponse
     {
@@ -29,23 +30,156 @@ class AuthController extends Controller
 
         $user = User::create([
             'name' => $validated['name'],
-            'email' => $validated['email'],
+            'email' => strtolower($validated['email']),
             'phone' => $validated['phone'] ?? null,
             'password' => Hash::make($validated['password']),
         ]);
+
+        // Buat 6-digit OTP untuk verifikasi pendaftaran akun
+        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        DB::table('email_verification_otps')->insert([
+            'email'      => $user->email,
+            'otp'        => $otp,
+            'expires_at' => now()->addMinutes(10),
+            'used'       => false,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $user->notify(new RegisterOtpNotification($otp));
+
+        return response()->json([
+            'message' => 'Pendaftaran berhasil. Silakan masukkan kode OTP yang telah dikirim ke email Anda.',
+            'requires_otp' => true,
+            'email' => $user->email,
+        ], 201);
+    }
+
+    /**
+     * Validate a 6-digit OTP for registration email verification and issue Sanctum token.
+     */
+    public function verifyRegisterOtp(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => ['required', 'string', 'email'],
+            'otp'   => ['required', 'string', 'size:6'],
+        ]);
+
+        $record = DB::table('email_verification_otps')
+            ->where('email', strtolower($request->email))
+            ->where('otp', $request->otp)
+            ->where('used', false)
+            ->where('expires_at', '>', now())
+            ->first();
+
+        if (! $record) {
+            return response()->json([
+                'message' => 'Kode OTP tidak valid atau sudah kadaluarsa.',
+                'errors'  => [
+                    'otp' => ['Kode OTP tidak valid atau sudah kadaluarsa.'],
+                ],
+            ], 422);
+        }
+
+        // Tandai OTP sudah digunakan
+        DB::table('email_verification_otps')
+            ->where('email', strtolower($request->email))
+            ->update(['used' => true, 'updated_at' => now()]);
+
+        $user = User::where('email', strtolower($request->email))->first();
+
+        if (! $user) {
+            return response()->json([
+                'message' => 'Pengguna tidak ditemukan.',
+                'errors' => [
+                    'email' => ['Pengguna tidak ditemukan.'],
+                ],
+            ], 404);
+        }
+
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+        }
 
         $token = $user->createToken('mobile-app')->plainTextToken;
         $formatted = $this->formatUser($user);
 
         return response()->json([
-            'message' => 'Registrasi berhasil.',
+            'message' => 'Verifikasi email berhasil! Selamat datang di Hamzah Style.',
             'data' => [
                 'user' => $formatted,
                 'token' => $token,
             ],
             'token' => $token,
             'user' => $formatted,
-        ], 201);
+        ], 200);
+    }
+
+    /**
+     * Resend a 6-digit OTP for registration email verification.
+     */
+    public function resendRegisterOtp(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => ['required', 'string', 'email'],
+        ]);
+
+        $user = User::where('email', strtolower($request->email))->first();
+
+        if (! $user) {
+            return response()->json([
+                'message' => 'Pengguna dengan email ini tidak ditemukan.',
+                'errors' => [
+                    'email' => ['Pengguna tidak ditemukan.'],
+                ],
+            ], 404);
+        }
+
+        if ($user->hasVerifiedEmail()) {
+            return response()->json([
+                'message' => 'Email ini sudah terverifikasi. Silakan langsung masuk.',
+            ], 422);
+        }
+
+        // Rate limiting: jeda 60 detik sebelum kirim ulang
+        $existing = DB::table('email_verification_otps')
+            ->where('email', $user->email)
+            ->where('used', false)
+            ->where('created_at', '>=', now()->subSeconds(60))
+            ->first();
+
+        if ($existing) {
+            return response()->json([
+                'message' => 'Mohon tunggu 1 menit sebelum meminta kode OTP baru.',
+                'errors' => [
+                    'email' => ['Mohon tunggu 1 menit sebelum meminta kode OTP baru.'],
+                ],
+            ], 429);
+        }
+
+        // Hapus OTP lama yang belum terpakai untuk email ini
+        DB::table('email_verification_otps')
+            ->where('email', $user->email)
+            ->delete();
+
+        // Buat OTP 6 digit baru
+        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        DB::table('email_verification_otps')->insert([
+            'email'      => $user->email,
+            'otp'        => $otp,
+            'expires_at' => now()->addMinutes(10),
+            'used'       => false,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $user->notify(new RegisterOtpNotification($otp));
+
+        return response()->json([
+            'message' => 'Kode OTP baru telah dikirimkan ke email Anda.',
+        ]);
     }
 
     /**
@@ -72,6 +206,39 @@ class AuthController extends Controller
                     'email' => [$message],
                 ],
             ], 422);
+        }
+
+        if (! $user->hasVerifiedEmail()) {
+            // Auto kirimkan OTP jika belum ada OTP aktif dalam 60 detik terakhir
+            $existing = DB::table('email_verification_otps')
+                ->where('email', $user->email)
+                ->where('used', false)
+                ->where('expires_at', '>', now())
+                ->where('created_at', '>=', now()->subSeconds(60))
+                ->first();
+
+            if (! $existing) {
+                DB::table('email_verification_otps')->where('email', $user->email)->delete();
+                $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+                DB::table('email_verification_otps')->insert([
+                    'email'      => $user->email,
+                    'otp'        => $otp,
+                    'expires_at' => now()->addMinutes(10),
+                    'used'       => false,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                $user->notify(new RegisterOtpNotification($otp));
+            }
+
+            return response()->json([
+                'message' => 'Email Anda belum diverifikasi. Kode OTP telah dikirim ke email Anda untuk verifikasi.',
+                'requires_otp' => true,
+                'email' => $user->email,
+                'errors' => [
+                    'email' => ['Email Anda belum diverifikasi.'],
+                ],
+            ], 403);
         }
 
         $token = $user->createToken('mobile-app')->plainTextToken;
@@ -283,7 +450,7 @@ class AuthController extends Controller
     {
         $activeOrdersCount = $user->orders()->whereIn('status', [
             'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi',
-            'Diproses', 'Sudah Dibayar', 'Dikirim', 'sedang dikirim', 'sedang diproses',
+            'Menunggu Diproses', 'Diproses', 'Sudah Dibayar', 'Dikirim', 'sedang dikirim', 'sedang diproses',
         ])->count();
 
         return [

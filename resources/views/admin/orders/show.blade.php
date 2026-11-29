@@ -3,14 +3,14 @@
         {{-- Flash Alerts --}}
         @if (session('success'))
             <div class="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800 shadow-2xs">
-                <span class="flex items-center gap-2"><span>✓</span> {{ session('success') }}</span>
+                <span class="flex items-center gap-2"><svg class="w-4 h-4 inline-block text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> {{ session('success') }}</span>
                 <button onclick="this.parentElement.remove()" class="text-base leading-none text-emerald-600 hover:text-emerald-800">&times;</button>
             </div>
         @endif
 
         @if ($errors->any())
             <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800 shadow-2xs">
-                <p class="font-bold mb-1">⚠️ Perhatian Pengubahan Pesanan:</p>
+                <p class="font-bold mb-1">Perhatian Pengubahan Pesanan:</p>
                 <ul class="list-disc list-inside space-y-0.5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -52,7 +52,7 @@
                 </div>
 
                 <div class="mt-1 text-xs text-stone-400">
-                    📅 {{ $order->created_at->format('d F Y, H:i') }} WIB
+                    {{ $order->created_at->format('d F Y, H:i') }} WIB
                 </div>
             </div>
 
@@ -109,7 +109,7 @@
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
                             <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FAF0E4] text-[#A86544] text-xs">
-                                🛡
+                                
                             </span>
                             <div>
                                 <h3 class="text-sm font-bold text-[#1E1B18]">Status Pembayaran Gateway Midtrans</h3>
@@ -154,7 +154,7 @@
                     <div class="rounded-xl border border-[#EFECE6] bg-[#FAF7F2]/60 p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="h-12 w-12 shrink-0 rounded-xl border border-[#E8E4DC] bg-white shadow-2xs flex items-center justify-center text-center p-2 text-xl text-[#A86544]">
-                                ⚡
+                                
                             </div>
                             <div class="min-w-0 text-xs">
                                 <div class="flex items-center gap-2">
@@ -195,7 +195,7 @@
                                 @csrf
                                 @method('PATCH')
                                 <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#C62828] py-3 text-xs font-bold text-white shadow-xs hover:bg-[#B71C1C] transition">
-                                    <span>✓</span>
+                                    <svg class="w-4 h-4 inline-block text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                                     <span>Setujui Pembatalan</span>
                                 </button>
                             </form>
@@ -205,10 +205,37 @@
                                 @csrf
                                 @method('PATCH')
                                 <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 py-3 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition">
-                                    <span>✕</span>
+                                    <svg class="w-4 h-4 inline-block text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                     <span>Tolak Pembatalan</span>
                                 </button>
                             </form>
+                        </div>
+                    @elseif ($order->status === 'Menunggu Diproses')
+                        <div class="rounded-xl bg-blue-50 border border-blue-200 p-4 text-xs space-y-3">
+                            <div class="flex items-center gap-2 text-blue-900 font-bold">
+                                
+                                <span>Pembayaran Terverifikasi (Lunas). Pesanan sedang menunggu diproses oleh toko.</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                <form action="{{ route('admin.orders.update-status', $order) }}" method="POST">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="status" value="Diproses">
+                                    <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E1B18] py-3 text-xs font-bold text-white shadow-xs hover:bg-black transition">
+                                        
+                                        <span>Proses Pesanan (Mulai Siapkan Batik)</span>
+                                    </button>
+                                </form>
+
+                                <form action="{{ route('admin.orders.cancel', $order) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan ini? Stok akan dikembalikan.')">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#C62828] py-3 text-xs font-bold text-white shadow-xs hover:bg-[#B71C1C] transition">
+                                        <svg class="w-4 h-4 inline-block text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                        <span>Batalkan Pesanan</span>
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     @elseif (in_array($order->status, ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi']))
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
@@ -218,7 +245,7 @@
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="Diproses">
                                 <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E1B18] py-3 text-xs font-bold text-white shadow-xs hover:bg-black transition">
-                                    <span>✓</span>
+                                    <svg class="w-4 h-4 inline-block text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                                     <span>Verifikasi &amp; Tandai Lunas (Diproses)</span>
                                 </button>
                             </form>
@@ -228,14 +255,14 @@
                                 @csrf
                                 @method('PATCH')
                                 <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#C62828] py-3 text-xs font-bold text-white shadow-xs hover:bg-[#B71C1C] transition">
-                                    <span>✕</span>
+                                    <svg class="w-4 h-4 inline-block text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                     <span>Batalkan Pesanan (Expire)</span>
                                 </button>
                             </form>
                         </div>
                     @else
                         <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800 flex items-center gap-2 font-semibold">
-                            <span>✓</span>
+                            <svg class="w-4 h-4 inline-block text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                             <span>Pembayaran pesanan ini telah terverifikasi otomatis oleh gateway Midtrans dengan status pesanan: <strong>{{ $order->status }}</strong>.</span>
                         </div>
                     @endif
@@ -303,7 +330,7 @@
                     @if (!empty($order->catatan))
                         <div class="rounded-xl border border-[#E8D9C5] bg-[#FAF0E4]/60 p-3.5 text-xs">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-[#8C5E28] block mb-1">
-                                ❝ CATATAN KHUSUS PEMBELI:
+                                CATATAN KHUSUS PEMBELI:
                             </span>
                             <blockquote class="italic text-stone-700">
                                 "{{ $order->catatan }}"
@@ -325,7 +352,7 @@
                         </div>
                         <div class="flex justify-between text-stone-500">
                             <span class="flex items-center gap-1.5">
-                                <span>🚚</span>
+                                
                                 <span>Ongkos Kirim ({{ $order->pengiriman->ekspedisi ?? $order->shipment->courier ?? 'RajaOngkir' }})</span>
                             </span>
                             <span class="font-semibold text-stone-800">
@@ -423,22 +450,22 @@
                             <p class="font-bold text-sm text-[#1E1B18]">{{ $order->customer_name }}</p>
                             <p class="text-[11px] text-stone-400">ID: CST-{{ strtoupper(substr($order->user?->alamats?->first()?->kota ?? 'IDN', 0, 3)) }}-{{ str_pad((string) ($order->user_id ?? 1), 5, '0', STR_PAD_LEFT) }}</p>
                             <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 mt-0.5">
-                                <span>✓</span> Pelanggan Terverifikasi
+                                <svg class="w-4 h-4 inline-block text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Pelanggan Terverifikasi
                             </span>
                         </div>
                     </div>
 
                     <div class="space-y-2.5 pt-2 border-t border-[#EFECE6] text-xs text-stone-600">
                         <div class="flex items-center gap-2">
-                            <span class="text-stone-400">✉</span>
+                            
                             <span class="font-mono text-[11px]">{{ $order->user->email ?? '-' }}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="text-stone-400">📞</span>
+                            
                             <span class="font-mono text-[11px]">{{ $order->phone ?: '-' }}</span>
                         </div>
                         <div class="flex items-center gap-2 text-stone-500">
-                            <span class="text-stone-400">🕒</span>
+                            
                             @php
                                 $prevOrdersCount = $order->user ? $order->user->orders()->where('id', '!=', $order->id)->where('status', 'Selesai')->count() : 0;
                             @endphp
@@ -454,7 +481,7 @@
                     </div>
 
                     <div class="flex items-start gap-3 text-xs">
-                        <span class="text-base text-stone-400">📍</span>
+                        
                         <div class="space-y-1">
                             <p class="font-bold text-[#1E1B18]">{{ $order->customer_name }} (Rumah Utama)</p>
                             <p class="text-stone-600 leading-relaxed">{{ $order->address }}</p>
@@ -468,7 +495,7 @@
                             @if ($orderAddr && $orderAddr->latitude && $orderAddr->longitude)
                                 <div class="mt-2 pt-2 border-t border-[#EFECE6] flex flex-wrap items-center justify-between gap-2 text-xs">
                                     <span class="text-stone-600 flex items-center gap-1">
-                                        📍 Koordinat: <strong class="font-mono text-stone-900">{{ number_format($orderAddr->latitude, 5) }}, {{ number_format($orderAddr->longitude, 5) }}</strong>
+                                        Koordinat: <strong class="font-mono text-stone-900">{{ number_format($orderAddr->latitude, 5) }}, {{ number_format($orderAddr->longitude, 5) }}</strong>
                                     </span>
                                     <a href="https://www.google.com/maps?q={{ $orderAddr->latitude }},{{ $orderAddr->longitude }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-bold text-[#A86544] hover:underline">
                                         <span>Buka di Google Maps ↗</span>
@@ -508,7 +535,7 @@
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-3">
                                 <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#E8E4DC] text-stone-700 shadow-2xs">
-                                    🚚
+                                    
                                 </div>
                                 <div>
                                     <p class="text-xs font-bold text-[#1E1B18]">{{ $order->pengiriman->ekspedisi ?? 'JNE Reguler (REG)' }}</p>

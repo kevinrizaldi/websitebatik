@@ -346,7 +346,7 @@
                             <div class="flex items-center gap-1.5 font-bold text-stone-900">
                                 <div class="flex text-amber-500 text-sm">
                                     @for($s = 1; $s <= 5; $s++)
-                                        <span class="{{ $s <= round($ratingAvg) ? 'text-amber-500' : 'text-stone-300' }}">★</span>
+                                        <span class="{{ $s <= round($ratingAvg) ? 'text-amber-500' : 'text-stone-300' }}"><svg class="w-3.5 h-3.5 fill-current inline-block" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg></span>
                                     @endfor
                                 </div>
                                 <span class="ml-1 text-sm font-bold">{{ number_format($ratingAvg, 1) }}</span>
@@ -357,7 +357,7 @@
                             </a>
                         @else
                             <div class="flex items-center gap-1 text-stone-400 text-xs">
-                                <span class="text-amber-500">★</span>
+                                <span class="text-amber-500"><svg class="w-3.5 h-3.5 fill-current inline-block" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg></span>
                                 <span>Belum ada ulasan</span>
                             </div>
                         @endif
@@ -401,7 +401,7 @@
                         <div class="space-y-1.5 pt-1">
                             <span class="text-stone-900 font-bold text-xs sm:text-sm block">Ukuran Kain</span>
                             <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#D5CABB] text-xs font-bold text-stone-800">
-                                <span>🧵</span>
+                                
                                 <span>Lembaran Kain Batik (2,4 m × 1,15 m)</span>
                             </div>
                             <p class="text-[11px] text-stone-500">Kain batik siap dijahit sesuai model pakaian yang Anda inginkan.</p>
@@ -449,7 +449,7 @@
                                     </svg>
                                     <span x-text="sizeError"></span>
                                 </div>
-                                <button type="button" @click="sizeError = ''" class="shrink-0 text-rose-400 hover:text-rose-700" aria-label="Tutup peringatan ukuran">✕</button>
+                                <button type="button" @click="sizeError = ''" class="shrink-0 text-rose-400 hover:text-rose-700" aria-label="Tutup peringatan ukuran"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
                             </div>
 
                             <!-- Dynamic Size Subtext -->
@@ -626,7 +626,7 @@
                         </span>
                         <div class="flex items-center justify-center gap-1 text-amber-500 text-lg my-2">
                             @for($s = 1; $s <= 5; $s++)
-                                <span class="{{ $s <= round($ratingAvg ?: 5) ? 'text-amber-500' : 'text-stone-300' }}">★</span>
+                                <span class="{{ $s <= round($ratingAvg ?: 5) ? 'text-amber-500' : 'text-stone-300' }}"><svg class="w-3.5 h-3.5 fill-current inline-block" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg></span>
                             @endfor
                         </div>
                         <span class="font-bold text-stone-900 text-sm block">
@@ -684,7 +684,7 @@
 
                                     <div class="flex text-amber-500 text-xs mb-3">
                                         @for($s = 1; $s <= 5; $s++)
-                                            <span class="{{ $s <= $u->rating ? 'text-amber-500' : 'text-stone-300' }}">★</span>
+                                            <span class="{{ $s <= $u->rating ? 'text-amber-500' : 'text-stone-300' }}"><svg class="w-3.5 h-3.5 fill-current inline-block" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg></span>
                                         @endfor
                                     </div>
 

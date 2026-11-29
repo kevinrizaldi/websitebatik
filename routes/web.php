@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\UlasanController;
 use App\Http\Controllers\AlamatController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderPayController;
 use App\Http\Controllers\PaymentChangeMethodController;
 use App\Http\Controllers\PaymentController;
@@ -223,7 +224,7 @@ Route::get('/pesanan', function () {
 
                 $pesananAktif = Order::where('user_id', Auth::id())
                     ->whereIn('status', [
-                        'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi',
+                        'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi', 'Menunggu Diproses',
                         'Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi', 'Dikirim', 'sedang dikirim', 'sedang diproses',
                     ])->count();
 
@@ -349,6 +350,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Konfirmasi / batalkan pesanan oleh pelanggan
     Route::patch('/pesanan/{order}/terima', [PaymentController::class, 'confirmReceived'])->name('pesanan.terima');
     Route::patch('/pesanan/{order}/batal', [PaymentController::class, 'cancelOrder'])->name('pesanan.batal');
+
+    // Notifikasi Pelanggan
+    Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifikasi.index');
+    Route::post('/notifikasi/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifikasi.read-all');
+    Route::post('/notifikasi/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifikasi.read');
 });
 
 // Route Khusus Admin: Kelola Produk, Kelola Pesanan, & Kelola Ulasan

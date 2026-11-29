@@ -21,7 +21,7 @@ class ResetPasswordNotification extends ResetPassword
 
         return (new MailMessage)
             ->subject('Permintaan Reset Kata Sandi – Hamzah Style')
-            ->greeting('Halo, '.$notifiable->name.'! 👋')
+            ->greeting('Halo, '.$notifiable->name.'!')
             ->line('Kami menerima permintaan untuk mereset kata sandi akun Hamzah Style Anda.')
             ->action('Reset Kata Sandi via Website', $resetUrl)
             ->line('Tautan ini berlaku selama **'.$expireMinutes.' menit**.')

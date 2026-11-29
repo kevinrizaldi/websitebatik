@@ -59,7 +59,7 @@
                 Buat Sandi Baru
             </h1>
             <p class="text-xs text-stone-600 mt-2 leading-relaxed font-light">
-                Kode OTP berhasil diverifikasi ✓ Silakan buat kata sandi baru yang kuat untuk mengamankan akun belanja Anda.
+                Kode OTP berhasil diverifikasi. Silakan buat kata sandi baru yang kuat untuk mengamankan akun belanja Anda.
             </p>
 
             <form method="POST" action="{{ route('password.store') }}" class="mt-6 space-y-4">
