@@ -584,6 +584,31 @@
                         </div>
                     </div>
 
+                    {{-- Card 5: Opsi Produk Utama (Unggulan) --}}
+                    <div class="bg-white rounded-2xl border border-[#ECE5D8] p-5 sm:p-6 shadow-xs space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-bold text-sm text-[#1E1B18]">Produk Utama</h3>
+                                <p class="text-[11px] text-[#8C827A] mt-0.5">Tampilkan produk ini di section Produk Utama pada halaman beranda (maksimal 8 produk).</p>
+                            </div>
+                            <span class="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </span>
+                        </div>
+
+                        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] hover:bg-white cursor-pointer transition">
+                            <input type="checkbox" name="is_featured" value="1" {{ old('is_featured', $produk->is_featured) ? 'checked' : '' }} class="mt-0.5 rounded border-[#D9D0C5] text-[#1E1B18] focus:ring-[#8C6D58]">
+                            <div>
+                                <div class="font-bold text-xs text-[#1E1B18]">Jadikan Produk Utama</div>
+                                <p class="text-[10px] text-[#7A7269] mt-0.5 leading-normal">
+                                    Produk akan ditampilkan khusus di section Produk Utama pada halaman muka web dan mobile (kuota maks. 8 produk).
+                                </p>
+                            </div>
+                        </label>
+                    </div>
+
                 </div>
 
             </div>

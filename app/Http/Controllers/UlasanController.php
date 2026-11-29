@@ -147,7 +147,7 @@ class UlasanController extends Controller
                 'tags' => ! empty($validated['tags']) ? array_values(array_filter($validated['tags'])) : null,
                 'image_path' => $imagePath,
                 'photos' => ! empty($photosPaths) ? $photosPaths : null,
-                'status' => 'Menunggu',
+                'status' => 'Disetujui',
             ]);
         } catch (QueryException $exception) {
             report($exception);
@@ -181,25 +181,21 @@ class UlasanController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Terima kasih! Ulasan Anda menunggu persetujuan admin sebelum ditampilkan.',
+                'message' => 'Terima kasih! Ulasan Anda berhasil dikirim.',
                 'ulasan' => $ulasan,
             ]);
         }
 
-        return back()->with('success', 'Terima kasih! Ulasan Anda menunggu persetujuan admin sebelum ditampilkan.');
+        return back()->with('success', 'Terima kasih! Ulasan Anda berhasil dikirim.');
     }
 
     /**
-     * Ubah ulasan milik sendiri selama masih Menunggu moderasi.
+     * Ubah ulasan milik sendiri.
      */
     public function update(Request $request, Review $ulasan): JsonResponse|RedirectResponse
     {
         if ((int) $ulasan->user_id !== (int) Auth::id()) {
             abort(403, 'Akses tidak diizinkan.');
-        }
-
-        if ($ulasan->status !== 'Menunggu') {
-            return $this->denyReview($request, 'Ulasan yang sudah dimoderasi admin tidak dapat diubah.');
         }
 
         $validated = $request->validate([
@@ -261,25 +257,21 @@ class UlasanController extends Controller
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Ulasan berhasil diperbarui dan menunggu persetujuan admin.',
+                'message' => 'Ulasan berhasil diperbarui.',
                 'ulasan' => $ulasan->fresh(),
             ]);
         }
 
-        return back()->with('success', 'Ulasan berhasil diperbarui dan menunggu persetujuan admin.');
+        return back()->with('success', 'Ulasan berhasil diperbarui.');
     }
 
     /**
-     * Hapus ulasan milik sendiri selama masih Menunggu moderasi.
+     * Hapus ulasan milik sendiri.
      */
     public function destroy(Request $request, Review $ulasan): JsonResponse|RedirectResponse
     {
         if ((int) $ulasan->user_id !== (int) Auth::id()) {
             abort(403, 'Akses tidak diizinkan.');
-        }
-
-        if ($ulasan->status !== 'Menunggu') {
-            return $this->denyReview($request, 'Ulasan yang sudah dimoderasi admin tidak dapat dihapus.');
         }
 
         if (! empty($ulasan->photos) && is_array($ulasan->photos)) {

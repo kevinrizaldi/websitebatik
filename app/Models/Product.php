@@ -46,9 +46,11 @@ class Product extends Model
         'gambar',
         'other_images',
         'gambar_lainnya',
+        'is_featured',
     ];
 
     protected $casts = [
+        'is_featured' => 'boolean',
         'price' => 'decimal:2',
         'harga' => 'decimal:2',
         'harga_coret' => 'decimal:2',

@@ -55,6 +55,10 @@ class ProductController extends Controller
             ->with('category:id,name')
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
+            ->where('status', '!=', 'Diarsipkan')
+            ->when($request->boolean('featured') || $request->query('featured') === '1', function (Builder $q): void {
+                $q->where('is_featured', true);
+            })
             ->when($search !== '', function (Builder $q) use ($search): void {
                 $q->where(function (Builder $inner) use ($search): void {
                     $inner->where('name', 'like', "%{$search}%")
@@ -79,7 +83,7 @@ class ProductController extends Controller
             'price_asc', 'price_low' => $query->orderBy('price'),
             'price_desc', 'price_high' => $query->orderByDesc('price'),
             'oldest' => $query->oldest(),
-            default => $query->latest(),
+            default => $query->orderByDesc('is_featured')->latest(),
         };
 
         $paginator = $query->paginate($perPage);
@@ -209,6 +213,7 @@ class ProductController extends Controller
             'rating' => round((float) ($product->reviews_avg_rating ?? 0), 1),
             'reviews_count' => (int) ($product->reviews_count ?? 0),
             'review_count' => (int) ($product->reviews_count ?? 0),
+            'is_featured' => (bool) $product->is_featured,
         ];
 
         if ($includeReviews) {

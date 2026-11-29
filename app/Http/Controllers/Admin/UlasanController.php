@@ -49,37 +49,32 @@ class UlasanController extends Controller
 
         // Hitungan ringkasan statistik
         $allCount = Review::count();
-        $avgRating = $allCount > 0 ? round(Review::avg('rating'), 1) : 4.9;
+        $avgRating = $allCount > 0 ? round(Review::avg('rating'), 1) : 5.0;
         $mediaCount = Review::whereNotNull('image_path')->where('image_path', '!=', '')->count();
         $verifiedCount = Review::where(function ($q) {
             $q->whereNotNull('user_id')->orWhereNotNull('order_id');
         })->count();
+        $bintang5Count = Review::where('rating', 5)->count();
 
         $counts = [
-            'all' => $allCount ?: 324,
+            'all' => $allCount,
             'menunggu' => Review::where('status', 'Menunggu')->count(),
             'disetujui' => Review::where('status', 'Disetujui')->count(),
             'ditolak' => Review::where('status', 'Ditolak')->count(),
-            'avg_rating' => $avgRating ?: 4.9,
-            'media_count' => $mediaCount ?: 148,
-            'verified_count' => $verifiedCount ?: 318,
+            'avg_rating' => $avgRating ?: 5.0,
+            'media_count' => $mediaCount,
+            'verified_count' => $verifiedCount,
+            'bintang_5' => $bintang5Count,
         ];
 
         return view('admin.ulasans.index', compact('ulasans', 'counts'));
     }
 
     /**
-     * Memperbarui status moderasi ulasan (Disetujui, Menunggu, Ditolak)
+     * Memperbarui status moderasi ulasan (Disetujui, Ditolak)
      */
     public function updateStatus(Request $request, Review $ulasan): RedirectResponse
     {
-        // Jika ulasan sudah disetujui, status tidak boleh diubah lagi
-        if ($ulasan->status === 'Disetujui') {
-            return back()->withErrors([
-                'error' => "Status ulasan dari {$ulasan->customer_name} sudah Disetujui dan tidak dapat diubah.",
-            ]);
-        }
-
         try {
             $validated = $request->validate([
                 'status' => ['required', 'in:Disetujui,Ditolak'],
@@ -92,7 +87,9 @@ class UlasanController extends Controller
                 'status' => $validated['status'],
             ]);
 
-            return back()->with('success', "Status ulasan dari {$ulasan->customer_name} berhasil diubah menjadi {$validated['status']}.");
+            $label = $validated['status'] === 'Disetujui' ? 'ditampilkan di web' : 'disembunyikan';
+
+            return back()->with('success', "Ulasan dari {$ulasan->customer_name} berhasil {$label}.");
         } catch (ValidationException $e) {
             return back()->withErrors($e->errors());
         } catch (\Throwable $e) {

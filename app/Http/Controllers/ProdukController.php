@@ -28,6 +28,7 @@ class ProdukController extends Controller
         $search = trim($validated['search'] ?? '');
         $archivedOnly = ($request->input('status_stok') === 'arsip');
         $availableOnly = ($request->input('status_stok') === 'tersedia');
+        $featuredOnly = ($request->input('status_stok') === 'utama') || $request->boolean('produk_utama');
         $lowStockOnly = $request->boolean('stok_menipis') || ($request->input('status_stok') === 'menipis');
         $outOfStockOnly = $request->boolean('stok_habis') || ($request->input('status_stok') === 'habis');
         $stokAmanOnly = ($request->input('status_stok') === 'tersedia') || ($request->input('status_stok') === 'aman');
@@ -45,6 +46,7 @@ class ProdukController extends Controller
             ->when($kategoriFilter, function (Builder $query, string $kat): void {
                 $query->where('kategori', $kat);
             })
+            ->when($featuredOnly, fn (Builder $query): Builder => $query->where('is_featured', true))
             ->when($archivedOnly, fn (Builder $query): Builder => $query->where('status', 'Diarsipkan'))
             ->when($availableOnly, fn (Builder $query): Builder => $query->where('status', '!=', 'Diarsipkan')->where('stok', '>', Product::LOW_STOCK_THRESHOLD))
             ->when($lowStockOnly, fn (Builder $query): Builder => $query->where('status', '!=', 'Diarsipkan')->whereBetween('stok', [1, Product::LOW_STOCK_THRESHOLD]))
@@ -61,6 +63,7 @@ class ProdukController extends Controller
         $produks = $query->paginate(10)->withQueryString();
         $totalProduk = Product::count();
         $totalStokFisik = (int) Product::sum('stok');
+        $featuredCount = Product::where('is_featured', true)->count();
         $archivedCount = Product::where('status', 'Diarsipkan')->count();
         $lowStockCount = Product::where('status', '!=', 'Diarsipkan')->whereBetween('stok', [1, Product::LOW_STOCK_THRESHOLD])->count();
         $outOfStockCount = Product::where('status', '!=', 'Diarsipkan')->where('stok', '<=', 0)->count();
@@ -72,6 +75,8 @@ class ProdukController extends Controller
         return view('produk.index', compact(
             'produks',
             'search',
+            'featuredOnly',
+            'featuredCount',
             'lowStockOnly',
             'lowStockCount',
             'outOfStockOnly',
@@ -204,6 +209,14 @@ class ProdukController extends Controller
                 $validated['kategori_id'] = $kategori->id;
             }
         }
+
+        $isFeatured = $request->boolean('is_featured');
+        if ($isFeatured && Product::where('is_featured', true)->count() >= 8) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'is_featured' => 'Maksimal 8 produk utama telah tercapai. Harap nonaktifkan salah satu produk utama terlebih dahulu.',
+            ]);
+        }
+        $validated['is_featured'] = $isFeatured;
 
         Product::create($validated);
 
@@ -366,6 +379,14 @@ class ProdukController extends Controller
             }
         }
 
+        $isFeatured = $request->boolean('is_featured');
+        if ($isFeatured && ! $produk->is_featured && Product::where('is_featured', true)->count() >= 8) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'is_featured' => 'Maksimal 8 produk utama telah tercapai. Harap nonaktifkan salah satu produk utama terlebih dahulu.',
+            ]);
+        }
+        $validated['is_featured'] = $isFeatured;
+
         $produk->update($validated);
 
         return redirect()
@@ -441,5 +462,39 @@ class ProdukController extends Controller
         $produk->update($payload);
 
         return redirect()->back()->with('success', "Stok untuk produk \"{$produk->nama}\" berhasil diperbarui menjadi {$produk->stok} pcs.");
+    }
+
+    /**
+     * Mengubah status produk utama (toggle is_featured)
+     */
+    public function toggleFeatured(Request $request, Product $produk)
+    {
+        if (! $produk->is_featured && Product::where('is_featured', true)->count() >= 8) {
+            $msg = 'Maksimal 8 produk utama telah tercapai. Harap nonaktifkan salah satu produk utama terlebih dahulu.';
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $msg,
+                ], 422);
+            }
+
+            return redirect()->back()->with('error', $msg);
+        }
+
+        $produk->is_featured = ! $produk->is_featured;
+        $produk->save();
+
+        $statusText = $produk->is_featured ? 'dijadikan Produk Utama' : 'dihapus dari Produk Utama';
+        $message = "Produk \"{$produk->nama}\" berhasil {$statusText}.";
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'is_featured' => (bool) $produk->is_featured,
+                'message' => $message,
+            ]);
+        }
+
+        return redirect()->back()->with('success', $message);
     }
 }
