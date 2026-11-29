@@ -37,12 +37,10 @@
                     default => 'bg-stone-100 text-stone-900 border-stone-300',
                 },
             };
-            $trackingNo = $ord->tracking_number ?: ($ord->shipment?->tracking_number ?: ($ord->shipment?->no_resi ?: 'JNE-88291039912'));
+            $trackingNo = $ord->tracking_number ?: ($ord->shipment?->tracking_number ?: ($ord->shipment?->no_resi ?: null));
             $ordCourier = $ord->shipment?->ekspedisi ?: ($ord->shipment?->courier ?: 'JNE Reguler');
             $firstItem = $ord->items->first();
             $otherItemsCount = max(0, $ord->items->count() - 1);
-            $categoryTag = $firstItem?->produk?->kategori?->nama_kategori ?? 'BATIK KATUN PRIMISSIMA';
-            $categoryTag = strtoupper($categoryTag);
             $diff = now()->diff($deadline);
             $isPast = $deadline->isPast() || $isExpired;
             if ($isPast) {
@@ -86,7 +84,6 @@
                 'status' => $statusKey,
                 'statusLabel' => $statusLabel,
                 'statusBadgeClass' => $badgeClass,
-                'categoryTag' => $categoryTag,
                 'nama' => (string) ($firstItem?->produk_name ?? 'Kemeja Batik Premium'),
                 'varian' => 'Ukuran: ' . ($firstItem?->ukuran ?? 'L'),
                 'extraItemsCount' => $otherItemsCount,
@@ -250,22 +247,8 @@
                                              :alt="order.nama"
                                              class="h-20 w-20 rounded-2xl object-cover border border-[#ECE4D8] shrink-0 bg-stone-100 shadow-2xs">
                                         <div>
-                                            {{-- Tag Kategori dengan Ikon --}}
-                                            <div class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                                                <template x-if="order.categoryTag.includes('CRAFT') || order.categoryTag.includes('UPCYCLE')">
-                                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
-                                                </template>
-                                                <template x-if="order.categoryTag.includes('TULIS') || order.categoryTag.includes('CANTING')">
-                                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
-                                                </template>
-                                                <template x-if="!order.categoryTag.includes('CRAFT') && !order.categoryTag.includes('UPCYCLE') && !order.categoryTag.includes('TULIS')">
-                                                    <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
-                                                </template>
-                                                <span x-text="order.categoryTag"></span>
-                                            </div>
-
                                             {{-- Judul Produk --}}
-                                            <h3 class="mt-0.5 text-sm font-bold text-stone-900 sm:text-base leading-snug" x-text="order.nama"></h3>
+                                            <h3 class="text-sm font-bold text-stone-900 sm:text-base leading-snug" x-text="order.nama"></h3>
 
                                             {{-- Varian & Extra items --}}
                                             <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-stone-500">

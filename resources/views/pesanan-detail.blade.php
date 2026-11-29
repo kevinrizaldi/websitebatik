@@ -37,8 +37,12 @@
 
     // Tracking / Resi & Kurir
     $hasResi = !empty($order->tracking_number) || !empty($order->shipment?->tracking_number) || !empty($order->shipment?->no_resi);
-    $trackingNo = $order->tracking_number ?: ($order->shipment?->tracking_number ?: ($order->shipment?->no_resi ?: 'JNE-88291839912'));
-    $kurir = $order->shipment?->ekspedisi ?: ($order->shipment?->courier ?: 'JNE Reguler');
+    $trackingNo = $order->tracking_number ?: ($order->shipment?->tracking_number ?: ($order->shipment?->no_resi ?: null));
+    $kurirFromAddress = null;
+    if (preg_match('/\[Kurir:\s*([^\]]+)\]/i', (string) ($order->address ?? ''), $m)) {
+        $kurirFromAddress = trim($m[1]);
+    }
+    $kurir = $order->shipment?->ekspedisi ?: ($order->shipment?->courier ?: ($kurirFromAddress ?: '-'));
 
     // Bersihkan alamat pengiriman dari tag kurir internal [Kurir: ...]
     $cleanAddress = trim(preg_replace('/\[Kurir:.*?\]/i', '', (string) ($order->address ?? '')));
@@ -51,8 +55,8 @@
     $total = (float) $order->total_price;
     $isPaid = in_array($statusKey, ['diproses', 'dikirim', 'selesai'], true);
 
-    // Estimasi tiba
-    $estimasiTiba = $order->created_at->addDays(3)->format('d M Y');
+    // Estimasi tiba (hanya dari data pengiriman asli jika tersedia)
+    $estimasiTiba = !empty($order->shipment?->estimasi_tiba) ? $order->shipment->estimasi_tiba : null;
 
     // Tahapan stepper tracking (1 s/d 5)
     $currentStep = match($statusKey) {
@@ -157,9 +161,11 @@
                                 </div>
                                 <h2 class="text-base font-bold text-stone-900 sm:text-lg">Lacak Pengiriman</h2>
                             </div>
-                            <span class="inline-flex items-center rounded-full bg-[#FAF7F2] border border-[#ECE4D8] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-700">
-                                ESTIMASI TIBA: {{ strtoupper($estimasiTiba) }}
-                            </span>
+                            @if($estimasiTiba)
+                                <span class="inline-flex items-center rounded-full bg-[#FAF7F2] border border-[#ECE4D8] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-700">
+                                    ESTIMASI TIBA: {{ strtoupper($estimasiTiba) }}
+                                </span>
+                            @endif
                         </div>
 
                         {{-- Horizontal Stepper --}}
@@ -192,8 +198,8 @@
                                         @endif
                                     </div>
                                     <h4 class="mt-3 text-xs font-bold {{ $currentStep >= 2 ? 'text-stone-900' : 'text-stone-500' }}">Pembayaran Terverifikasi</h4>
-                                    <p class="mt-0.5 text-[11px] text-stone-500">{{ $isPaid ? ($order->paid_at ? $order->paid_at->format('d M, H:i') . ' WIB' : $order->created_at->addMinutes(15)->format('d M, H:i') . ' WIB') : 'Menunggu Bayar' }}</p>
-                                    <span class="mt-0.5 text-[10px] text-stone-400">{{ $isPaid ? ($order->payment_method ?? 'Transfer') . ' Lunas' : 'Belum Lunas' }}</span>
+                                    <p class="mt-0.5 text-[11px] text-stone-500">{{ $isPaid ? ($order->paid_at ? $order->paid_at->format('d M, H:i') . ' WIB' : 'Terverifikasi') : 'Menunggu Bayar' }}</p>
+                                    <span class="mt-0.5 text-[10px] text-stone-400">{{ $isPaid ? (($order->payment_method ? $order->payment_method . ' • ' : '') . 'Lunas') : 'Belum Lunas' }}</span>
                                 </div>
 
                                 {{-- Step 3: Diproses & Dikemas --}}
@@ -208,8 +214,8 @@
                                         @endif
                                     </div>
                                     <h4 class="mt-3 text-xs font-bold {{ $currentStep >= 3 ? 'text-stone-900' : 'text-stone-400' }}">Diproses & Dikemas</h4>
-                                    <p class="mt-0.5 text-[11px] text-stone-500">{{ $currentStep >= 3 ? $order->created_at->addHours(4)->format('d M, H:i') . ' WIB' : '-' }}</p>
-                                    <span class="mt-0.5 text-[10px] text-stone-400">QC & Eco Packaging</span>
+                                    <p class="mt-0.5 text-[11px] text-stone-500">{{ $currentStep === 3 ? $order->updated_at->format('d M, H:i') . ' WIB' : ($currentStep > 3 ? 'Selesai Diproses' : '-') }}</p>
+                                    <span class="mt-0.5 text-[10px] text-stone-400">{{ $currentStep >= 3 ? ($currentStep === 3 ? 'Sedang Dikemas' : 'Sudah Dikemas') : 'Menunggu Diproses' }}</span>
                                 </div>
 
                                 {{-- Step 4: Dikirim --}}
@@ -224,8 +230,8 @@
                                         @endif
                                     </div>
                                     <h4 class="mt-3 text-xs font-bold {{ $currentStep >= 4 ? 'text-stone-900' : 'text-stone-400' }}">Dikirim</h4>
-                                    <p class="mt-0.5 text-[11px] text-stone-500">{{ $currentStep >= 4 ? ($order->shipment?->tanggal_kirim ? $order->shipment->tanggal_kirim->format('d M, H:i') . ' WIB' : $order->created_at->addDay()->format('d M, H:i') . ' WIB') : '-' }}</p>
-                                    <span class="mt-0.5 text-[10px] text-stone-400">{{ $kurir }}</span>
+                                    <p class="mt-0.5 text-[11px] text-stone-500">{{ $currentStep >= 4 ? ($order->shipment?->tanggal_kirim ? $order->shipment->tanggal_kirim->format('d M, H:i') . ' WIB' : ($currentStep === 4 ? $order->updated_at->format('d M, H:i') . ' WIB' : 'Sudah Dikirim')) : '-' }}</p>
+                                    <span class="mt-0.5 text-[10px] text-stone-400">{{ $currentStep >= 4 ? ($kurir !== '-' ? $kurir : 'Dalam Pengiriman') : 'Belum Dikirim' }}</span>
                                 </div>
 
                                 {{-- Step 5: Diterima --}}
@@ -239,7 +245,7 @@
                                     </div>
                                     <h4 class="mt-3 text-xs font-bold {{ $currentStep >= 5 ? 'text-stone-900' : 'text-stone-400' }}">Diterima</h4>
                                     <p class="mt-0.5 text-[11px] text-stone-500">{{ $currentStep >= 5 ? $order->updated_at->format('d M, H:i') . ' WIB' : '-' }}</p>
-                                    <span class="mt-0.5 text-[10px] text-stone-400">{{ $currentStep >= 5 ? 'Paket Diterima' : 'Menunggu Kedatangan' }}</span>
+                                    <span class="mt-0.5 text-[10px] text-stone-400">{{ $currentStep >= 5 ? 'Paket Diterima' : ($currentStep === 4 ? 'Menunggu Kedatangan' : 'Belum Diterima') }}</span>
                                 </div>
                             </div>
                         </div>
@@ -264,13 +270,20 @@
                                         <span class="text-stone-500 block">Kurir:</span>
                                         <span class="font-bold text-stone-900">{{ $kurir }}</span>
                                     </div>
-                                    <div class="flex items-center gap-2 rounded-xl bg-[#FAF7F2] border border-[#ECE4D8] px-3 py-1.5">
-                                        <span class="text-[11px] font-bold text-stone-500 uppercase">NO. RESI:</span>
-                                        <span class="font-mono font-bold text-stone-900 text-xs">{{ $trackingNo }}</span>
-                                        <button type="button" @click="copyText('{{ $trackingNo }}', 'Nomor resi disalin: ')" class="text-stone-400 hover:text-stone-700 transition" title="Salin Nomor Resi">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                                        </button>
-                                    </div>
+                                    @if($trackingNo)
+                                        <div class="flex items-center gap-2 rounded-xl bg-[#FAF7F2] border border-[#ECE4D8] px-3 py-1.5">
+                                            <span class="text-[11px] font-bold text-stone-500 uppercase">NO. RESI:</span>
+                                            <span class="font-mono font-bold text-stone-900 text-xs">{{ $trackingNo }}</span>
+                                            <button type="button" @click="copyText('{{ $trackingNo }}', 'Nomor resi disalin: ')" class="text-stone-400 hover:text-stone-700 transition" title="Salin Nomor Resi">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                            </button>
+                                        </div>
+                                    @else
+                                        <div class="flex items-center gap-2 rounded-xl bg-[#FAF7F2] border border-[#ECE4D8] px-3 py-1.5">
+                                            <span class="text-[11px] font-bold text-stone-400 uppercase">NO. RESI:</span>
+                                            <span class="text-xs text-stone-500 italic">Belum tersedia</span>
+                                        </div>
+                                    @endif
                                 </div>
 
                                 {{-- Box Status Terkini --}}
@@ -291,11 +304,12 @@
                                         <div>
                                             <div class="flex items-center gap-2">
                                                 <span class="font-bold text-stone-900">{{ $order->customer_name }}</span>
-                                                <span class="rounded bg-stone-100 px-1.5 py-0.5 text-[10px] font-semibold text-stone-600">Utama</span>
                                                 <span class="text-stone-500">• {{ $order->phone }}</span>
                                             </div>
                                             <p class="mt-1 text-stone-600 leading-relaxed">{{ $cleanAddress }}</p>
-                                            <p class="mt-1 text-[11px] text-stone-400 italic">Catatan: Paket busana batik autentik — mohon dijaga kebersihannya.</p>
+                                            @if(!empty($order->notes))
+                                                <p class="mt-1 text-[11px] text-stone-400 italic">Catatan: {{ $order->notes }}</p>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
@@ -319,7 +333,7 @@
                                 <div class="mt-4 rounded-2xl bg-[#FAF7F2] border border-[#ECE4D8] p-3 flex items-center justify-between text-xs">
                                     <div class="flex items-center gap-2 text-stone-700">
                                         <svg class="h-4 w-4 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.5H4.5V21m16.5 0H3"/></svg>
-                                        <span>Metode: <strong class="text-stone-900">{{ $order->payment_method ?? 'Transfer Bank' }}</strong></span>
+                                        <span>Metode: <strong class="text-stone-900">{{ $order->payment_method ?: 'Belum dipilih' }}</strong></span>
                                     </div>
                                     <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold {{ $isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
                                         <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
@@ -407,7 +421,6 @@
                         <div class="mt-6 space-y-4">
                             @foreach($order->items as $it)
                             @php
-                                $categoryName = $it->produk?->category_name ?? ($it->produk?->kategori ?? 'Batik Katun Primissima');
                                 $imgUrl = $it->produk ? $it->produk->gambar_url : asset('images/beranda/folded-shirts.jpg');
                                 $cleanItemName = trim(preg_replace('/\s*\([^)]*\)\s*$/', '', (string) ($it->produk_name ?? '')));
                                 $cleanItemName = $cleanItemName ?: $it->produk_name;
@@ -416,13 +429,7 @@
                                 <div class="flex items-center gap-4 min-w-0">
                                     <img src="{{ $imgUrl }}" alt="{{ $cleanItemName }}" class="h-20 w-20 rounded-2xl object-cover border border-[#ECE4D8] bg-white shrink-0 shadow-2xs">
                                     <div class="min-w-0">
-                                        <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                                            <span class="inline-flex items-center gap-1 rounded bg-amber-50 border border-amber-200/60 px-1.5 py-0.5">
-                                                <svg class="h-2.5 w-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
-                                                <span>{{ $categoryName }}</span>
-                                            </span>
-                                        </div>
-                                        <h4 class="mt-1 text-sm font-bold text-stone-900 truncate sm:text-base">{{ $cleanItemName }}</h4>
+                                        <h4 class="text-sm font-bold text-stone-900 truncate sm:text-base">{{ $cleanItemName }}</h4>
                                         <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-stone-500">
                                             <span>Ukuran: <strong class="text-stone-700">{{ $it->ukuran ?: 'All Size' }}</strong></span>
                                             <span>•</span>
@@ -442,16 +449,6 @@
                                 </div>
                             </div>
                             @endforeach
-                        </div>
-
-                        {{-- Footer Box: Sustainability / Warisan Budaya --}}
-                        <div class="mt-6 p-4 rounded-2xl bg-[#FAF7F2] border border-[#ECE4D8] flex items-center gap-3 text-xs text-stone-700">
-                            <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-white border border-[#ECE4D8] text-emerald-700 shrink-0 shadow-2xs">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
-                            </div>
-                            <p class="leading-relaxed">
-                                Pesanan ini turut memberdayakan pengrajin batik lokal nusantara dan mendukung program fesyen sirkular ramah lingkungan Hamzah Style.
-                            </p>
                         </div>
                     </div>
 
