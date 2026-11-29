@@ -136,6 +136,7 @@
             <div class="flex flex-wrap items-center gap-2 text-xs">
                 @php
                     $isAll = empty(request('status_stok')) && !request('stok_menipis') && !request('stok_habis');
+                    $isUtama = request('status_stok') === 'utama';
                     $isAman = request('status_stok') === 'tersedia';
                     $isMenipis = request('stok_menipis') == 1 || request('status_stok') === 'menipis';
                     $isHabis = request('stok_habis') == 1 || request('status_stok') === 'habis';
@@ -145,6 +146,11 @@
                    style="{{ $isAll ? 'background-color: #1E1B18 !important; color: #ffffff !important;' : '' }}"
                    class="px-3.5 py-1.5 rounded-full font-bold transition shadow-2xs {{ $isAll ? 'bg-[#1E1B18] text-white border border-[#1E1B18]' : 'bg-white text-stone-600 border border-[#EFECE6] hover:bg-[#FAF7F2]' }}">
                     Semua Produk ({{ $totalProduk }})
+                </a>
+                <a href="{{ route('produk.index', array_merge(request()->only(['search', 'kategori', 'sort']), ['status_stok' => 'utama'])) }}"
+                   style="{{ $isUtama ? 'background-color: #065F46 !important; color: #ffffff !important;' : '' }}"
+                   class="px-3.5 py-1.5 rounded-full font-bold transition shadow-2xs {{ $isUtama ? 'bg-emerald-800 text-white border border-emerald-800' : 'bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50' }}">
+                    Produk Utama ({{ $featuredCount ?? 0 }}/8)
                 </a>
                 <a href="{{ route('produk.index', array_merge(request()->only(['search', 'kategori', 'sort']), ['status_stok' => 'tersedia'])) }}"
                    style="{{ $isAman ? 'background-color: #1E1B18 !important; color: #ffffff !important;' : '' }}"
@@ -235,15 +241,11 @@
                 </form>
             </div>
 
-            {{-- Bulk Actions Toolbar --}}
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-stone-600">
-                <div class="flex items-center gap-3">
-                    <label class="flex items-center gap-2 cursor-pointer font-semibold">
-                        <input type="checkbox" id="selectAllCheckbox" onclick="toggleSelectAll(this)" class="rounded border-[#E8E4DC] text-[#1E1B18] focus:ring-0">
-                        <span>Pilih Semua</span>
-                    </label>
-                </div>
-
+            {{-- Table Info Toolbar --}}
+            <div class="flex items-center justify-between gap-3 pt-2 text-xs text-stone-600">
+                <span class="text-stone-500 font-medium">
+                    Daftar Inventaris Produk
+                </span>
                 <span class="text-stone-400">
                     Menampilkan {{ $produks->firstItem() ?? 1 }} - {{ $produks->lastItem() ?? $produks->count() }} dari {{ $totalProduk }} produk
                 </span>
@@ -256,7 +258,6 @@
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="border-b border-[#EFECE6] bg-[#FAF7F2]/60 text-[10px] font-bold uppercase tracking-wider text-stone-400">
-                            <th class="py-3.5 px-4 w-10"></th>
                             <th class="py-3.5 px-4">PRODUK &amp; SKU</th>
                             <th class="py-3.5 px-4">KATEGORI</th>
                             <th class="py-3.5 px-4">HARGA</th>
@@ -287,11 +288,6 @@
                                 $stokUkuran = $p->stok_ukuran ?? $p->size_stock ?? [];
                             @endphp
                             <tr class="hover:bg-[#FAF7F2]/60 transition group">
-                                {{-- Checkbox --}}
-                                <td class="py-4 px-4 align-top">
-                                    <input type="checkbox" name="selected_produks[]" value="{{ $p->id }}" class="item-checkbox rounded border-[#E8E4DC] text-[#1E1B18] focus:ring-0">
-                                </td>
-
                                 {{-- PRODUK & SKU --}}
                                 <td class="py-4 px-4 align-top">
                                     <div class="flex items-start gap-3">
@@ -311,6 +307,14 @@
                                                 <span class="rounded bg-[#FAF0E4] px-1.5 py-0.5 text-[9px] font-mono font-bold text-[#8C5E28]">
                                                     {{ $p->sku ?: 'HSO-BJK-'.str_pad((string)$p->id, 3, '0', STR_PAD_LEFT) }}
                                                 </span>
+                                                @if ($p->is_featured)
+                                                    <span class="inline-flex items-center gap-1 rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800" title="Produk Utama">
+                                                        <svg class="w-2.5 h-2.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                                                        </svg>
+                                                        <span>Utama</span>
+                                                    </span>
+                                                @endif
                                                 @if (!empty($p->jenis_produk))
                                                     <span class="text-[10px] text-stone-400">• {{ $p->jenis_produk }}</span>
                                                 @endif
@@ -373,6 +377,19 @@
                                 {{-- AKSI --}}
                                 <td class="py-4 px-4 text-center align-middle">
                                     <div class="flex items-center justify-center gap-1.5">
+                                        {{-- Toggle Produk Utama --}}
+                                        <form action="{{ route('produk.toggle-featured', $p) }}" method="POST">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit"
+                                                    class="p-1.5 rounded-lg transition {{ $p->is_featured ? 'text-emerald-700 bg-emerald-100 hover:bg-emerald-200' : 'text-stone-300 hover:text-emerald-600 hover:bg-emerald-50' }}"
+                                                    title="{{ $p->is_featured ? 'Produk Utama Aktif (Klik untuk Nonaktifkan)' : 'Jadikan Produk Utama (Maks. 8)' }}">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="{{ $p->is_featured ? '2.5' : '1.75' }}" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            </button>
+                                        </form>
+
                                         {{-- Edit --}}
                                         <a href="{{ route('produk.edit', $p) }}" class="p-1.5 rounded-lg text-stone-500 hover:text-[#8C5E28] hover:bg-[#FAF0E4] transition" title="Edit Produk">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -406,7 +423,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="py-12 text-center text-xs text-stone-400">
+                                <td colspan="6" class="py-12 text-center text-xs text-stone-400">
                                     Tidak ada produk batik yang ditemukan.
                                 </td>
                             </tr>
@@ -427,10 +444,4 @@
             </div>
         </div>
     </div>
-
-    <script>
-        function toggleSelectAll(master) {
-            document.querySelectorAll('.item-checkbox').forEach(cb => cb.checked = master.checked);
-        }
-    </script>
 </x-app-layout>

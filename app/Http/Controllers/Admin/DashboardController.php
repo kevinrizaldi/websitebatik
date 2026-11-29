@@ -19,8 +19,6 @@ class DashboardController extends Controller
 {
     private const CANCELLED_STATUSES = ['Batal', 'Dibatalkan'];
 
-    private const PAID_STATUSES = ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai'];
-
     public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
@@ -94,7 +92,7 @@ class DashboardController extends Controller
             })
             ->where(function ($q): void {
                 $q->where('orders.payment_status', Order::PAYMENT_PAID)
-                    ->orWhereIn('orders.status', self::PAID_STATUSES);
+                    ->orWhereIn('orders.status', Order::PAID_STATUSES);
             })
             ->whereNotIn('orders.status', self::CANCELLED_STATUSES)
             ->where(function ($query): void {
@@ -175,7 +173,7 @@ class DashboardController extends Controller
         $years = DB::table('orders')
             ->where(function ($query): void {
                 $query->where('orders.payment_status', Order::PAYMENT_PAID)
-                    ->orWhereIn('orders.status', self::PAID_STATUSES);
+                    ->orWhereIn('orders.status', Order::PAID_STATUSES);
             })
             ->whereNotIn('orders.status', self::CANCELLED_STATUSES)
             ->where(function ($query): void {
@@ -240,7 +238,7 @@ class DashboardController extends Controller
             })
             ->where(function ($query): void {
                 $query->where('orders.payment_status', Order::PAYMENT_PAID)
-                    ->orWhereIn('orders.status', self::PAID_STATUSES);
+                    ->orWhereIn('orders.status', Order::PAID_STATUSES);
             })
             ->whereNotIn('orders.status', self::CANCELLED_STATUSES)
             ->where(function ($query): void {
@@ -285,7 +283,7 @@ class DashboardController extends Controller
     {
         return (float) Order::where(function ($q): void {
             $q->where('payment_status', Order::PAYMENT_PAID)
-                ->orWhereIn('status', self::PAID_STATUSES);
+                ->orWhereIn('status', Order::PAID_STATUSES);
         })
             ->whereBetween('created_at', [$startDate, $endDate])
             ->sum('total_price');

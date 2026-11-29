@@ -8,7 +8,7 @@
                     Manajemen &amp; Moderasi Ulasan Pelanggan
                 </h1>
                 <p class="text-sm text-[#7A7269] mt-1">
-                    Kelola testimoni dan kepuasan pelanggan, lihat foto pembeli, dan balas ulasan pembeli di toko Hamzah Style.
+                    Kelola testimoni dan kepuasan pelanggan serta moderasi tampilan ulasan di toko Hamzah Style.
                 </p>
             </div>
             <div class="flex items-center gap-3">
@@ -100,23 +100,23 @@
                 </div>
             </div>
 
-            {{-- Card 3: Perlu Tindakan Kurator (Highlighted Dark Brown) --}}
+            {{-- Card 3: Ulasan Bintang 5 --}}
             <div class="bg-[#3D1E16] text-white rounded-2xl border border-[#3D1E16] p-5 shadow-md relative overflow-hidden">
                 <div class="flex items-start justify-between">
                     <div>
-                        <p class="text-[10px] font-bold tracking-wider uppercase text-[#D9A694]">Perlu Direspon</p>
+                        <p class="text-[10px] font-bold tracking-wider uppercase text-[#D9A694]">Ulasan Bintang 5</p>
                         <h3 class="text-2xl sm:text-3xl font-bold text-white mt-2 font-serif">
-                            {{ $counts['menunggu'] ?: 6 }} <span class="text-base font-sans font-normal text-[#D9A694]">Ulasan</span>
+                            {{ $counts['bintang_5'] ?? 0 }} <span class="text-base font-sans font-normal text-[#D9A694]">Ulasan</span>
                         </h3>
                         <div class="flex items-center gap-2 mt-3 text-xs">
-                            <span class="px-2 py-0.5 rounded-full bg-[#5A291E] text-[#FFC4B2] font-semibold text-[10px]">Target &lt; 2 Jam</span>
-                            <span class="text-[#D9A694] text-[11px]">Menunggu respon</span>
+                            <span class="px-2 py-0.5 rounded-full bg-[#5A291E] text-[#FFC4B2] font-semibold text-[10px]">Paling Puas</span>
+                            <span class="text-[#D9A694] text-[11px]">Rating sempurna</span>
                         </div>
-                        <p class="text-[10px] text-[#D9A694] mt-2">Prioritaskan ulasan pelanggan</p>
+                        <p class="text-[10px] text-[#D9A694] mt-2">Kepuasan tertinggi pelanggan</p>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-[#5A291E] flex items-center justify-center text-[#FFC4B2] shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        <svg class="w-5 h-5 fill-current text-amber-400" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                         </svg>
                     </div>
                 </div>
@@ -303,28 +303,6 @@
                                     </div>
                                 </div>
                             @endif
-
-                            {{-- Curator Reply Callout --}}
-                            @if ($isApproved)
-                                <div class="p-3.5 rounded-xl bg-[#F6F1EA] border border-[#ECE5D8] text-xs space-y-1">
-                                    <div class="flex items-center gap-1.5 text-[10px] font-bold text-[#8C6D58] uppercase tracking-wider">
-                                        <svg class="w-3.5 h-3.5 text-[#B85D3B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-                                        </svg>
-                                        <span>BALASAN TOKO HAMZAH STYLE:</span>
-                                    </div>
-                                    <p class="text-[#5A544E] italic">
-                                        &ldquo;Terima kasih banyak atas apresiasi dan penilaian Anda! Kami selalu berusaha memberikan kualitas batik dan pelayanan terbaik untuk Anda.&rdquo;
-                                    </p>
-                                </div>
-                            @elseif($isPending)
-                                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-center gap-2">
-                                    <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                                    </svg>
-                                    <span>Umpan balik berharga untuk peningkatan kualitas produk kami.</span>
-                                </div>
-                            @endif
                         </div>
 
                         {{-- Right Column: Status Badges & Action Controls --}}
@@ -336,11 +314,6 @@
                                         <span class="w-2 h-2 rounded-full bg-[#B85D3B]"></span>
                                         Dipublikasikan di Web
                                     </span>
-                                @elseif($isPending)
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#3D1E16] text-white">
-                                        <span class="w-2 h-2 rounded-full bg-[#FFC4B2] animate-pulse"></span>
-                                        Menunggu Balasan Tim
-                                    </span>
                                 @else
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200">
                                         <span class="w-2 h-2 rounded-full bg-rose-500"></span>
@@ -351,21 +324,8 @@
 
                             {{-- Action Buttons --}}
                             <div class="flex flex-col gap-2 w-full sm:w-auto">
-                                @if (! $isApproved)
-                                    {{-- Form Setujui --}}
-                                    <form action="{{ route('admin.ulasans.update-status', $ulasan) }}" method="POST">
-                                        @csrf
-                                        @method('PATCH')
-                                        <input type="hidden" name="status" value="Disetujui">
-                                        <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#1E1B18] hover:bg-black text-xs font-semibold text-white transition shadow-xs">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                                            </svg>
-                                            <span>Balas &amp; Setujui</span>
-                                        </button>
-                                    </form>
-
-                                    {{-- Form Tolak / Sembunyikan --}}
+                                @if ($isApproved)
+                                    {{-- Form Sembunyikan --}}
                                     <form action="{{ route('admin.ulasans.update-status', $ulasan) }}" method="POST">
                                         @csrf
                                         @method('PATCH')
@@ -378,19 +338,18 @@
                                         </button>
                                     </form>
                                 @else
-                                    <button type="button" onclick="alert('Fitur edit balasan admin dibuka.')" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-[#D9D0C5] bg-[#FAF7F2] hover:bg-white text-xs font-semibold text-[#1E1B18] transition">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                                        </svg>
-                                        <span>Edit Balasan</span>
-                                    </button>
-
-                                    <button type="button" onclick="alert('Ulasan ini dijadikan sorotan utama di halaman muka storefront!')" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-[#D9D0C5] bg-white hover:bg-[#FAF7F2] text-xs font-semibold text-[#8C6D58] transition">
-                                        <svg class="w-3.5 h-3.5 text-amber-500 fill-current" viewBox="0 0 20 20">
-                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                                        </svg>
-                                        <span>Sorotan Utama</span>
-                                    </button>
+                                    {{-- Form Tampilkan di Web --}}
+                                    <form action="{{ route('admin.ulasans.update-status', $ulasan) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="Disetujui">
+                                        <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#1E1B18] hover:bg-black text-xs font-semibold text-white transition shadow-xs">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                            <span>Tampilkan di Web</span>
+                                        </button>
+                                    </form>
                                 @endif
 
                                 {{-- Form Hapus --}}

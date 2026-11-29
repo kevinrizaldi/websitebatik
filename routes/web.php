@@ -47,45 +47,38 @@ Route::get('/', function () {
         if (Schema::hasTable('products') || Schema::hasTable('produks')) {
             $produks = Product::query()
                 ->where('status', '!=', 'Diarsipkan')
+                ->where('is_featured', true)
                 ->withAvg(['reviews as avg_rating' => $approvedReviews], 'rating')
                 ->withCount(['reviews as approved_reviews_count' => $approvedReviews])
+                ->withTerjual()
                 ->latest()
-                ->take(12)
+                ->take(8)
                 ->get();
         }
         if (Schema::hasTable('products')) {
-
-            $produkTerbaru = Product::query()
+            // Prioritaskan produk utama (is_featured) pilihan admin untuk carousel banner
+            $featuredProduk = Product::query()
                 ->where('status', '!=', 'Diarsipkan')
+                ->where('is_featured', true)
                 ->withAvg(['reviews as avg_rating' => $approvedReviews], 'rating')
                 ->latest()
-                ->take(2)
+                ->take(4)
                 ->get();
 
-            $produkRating = Product::query()
-                ->where('status', '!=', 'Diarsipkan')
-                ->withAvg(['reviews as avg_rating' => $approvedReviews], 'rating')
-                ->withCount(['reviews as approved_reviews_count' => $approvedReviews])
-                ->whereHas('reviews', $approvedReviews)
-                ->orderByDesc('avg_rating')
-                ->orderByDesc('approved_reviews_count')
-                ->latest()
-                ->take(2)
-                ->get();
-
-            $bannerProduk = $produkTerbaru
-                ->concat($produkRating)
-                ->unique('id')
-                ->values();
+            $bannerProduk = $featuredProduk;
 
             if ($bannerProduk->count() < 4) {
+                $remainingNeeded = 4 - $bannerProduk->count();
+                $additionalProduk = Product::query()
+                    ->where('status', '!=', 'Diarsipkan')
+                    ->whereNotIn('id', $bannerProduk->modelKeys())
+                    ->withAvg(['reviews as avg_rating' => $approvedReviews], 'rating')
+                    ->latest()
+                    ->take($remainingNeeded)
+                    ->get();
+
                 $bannerProduk = $bannerProduk
-                    ->concat(Product::query()
-                        ->withAvg(['reviews as avg_rating' => $approvedReviews], 'rating')
-                        ->whereNotIn('id', $bannerProduk->modelKeys())
-                        ->latest()
-                        ->take(4 - $bannerProduk->count())
-                        ->get())
+                    ->concat($additionalProduk)
                     ->unique('id')
                     ->values();
             }
@@ -115,6 +108,7 @@ $catalogHandler = function () {
                 ->where('status', '!=', 'Diarsipkan')
                 ->withAvg(['reviews as avg_rating' => $approvedReviews], 'rating')
                 ->withCount(['reviews as approved_reviews_count' => $approvedReviews])
+                ->withTerjual()
                 ->latest()
                 ->get();
         }
@@ -363,6 +357,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::resource('produk', ProdukController::class);
         Route::patch('/produk/{produk}/archive', [ProdukController::class, 'toggleArchive'])->name('produk.toggle-archive');
         Route::patch('/produk/{produk}/stok', [ProdukController::class, 'updateStock'])->name('produk.update-stock');
+        Route::patch('/produk/{produk}/toggle-featured', [ProdukController::class, 'toggleFeatured'])->name('produk.toggle-featured');
     });
 
     Route::prefix('admin')->name('admin.')->group(function () {

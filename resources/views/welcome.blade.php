@@ -347,14 +347,14 @@
         </div>
     </section>
 
-    <!-- ================= SECTION: PRODUK UNGGULAN ================= -->
+    <!-- ================= SECTION: PRODUK UTAMA ================= -->
     <section id="produk-unggulan" class="py-16 md:py-24">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             <!-- Section Header -->
             <div class="mb-10">
                 <h2 class="font-serif-title text-3xl sm:text-4xl font-bold text-[#1F1916]">
-                    Produk Unggulan
+                    Produk Utama
                 </h2>
                 <p class="text-stone-600 text-sm sm:text-base mt-2 max-w-xl">
                     Pilihan terbaik yang memadukan corak tradisional dengan gaya modern.
@@ -363,12 +363,17 @@
 
             <!-- Products Grid (Dynamic from Database) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                @foreach($produks->take(8) as $p)
+                @forelse($produks as $p)
                     <div class="bg-white rounded-2xl overflow-hidden border border-[#EDE6DB] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group">
                         <a href="{{ route('produk.detail', ['id' => $p->id]) }}" class="relative aspect-square overflow-hidden bg-stone-100 block">
                             <img src="{{ $p->gambar_url }}"
                                  alt="{{ $p->nama }}"
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            @if($p->is_featured)
+                                <span class="absolute top-3 left-3 bg-[#1F1916] text-[#E5C38E] text-[10px] font-bold px-3 py-1 rounded-full shadow-md">
+                                    Produk Utama
+                                </span>
+                            @endif
                         </a>
                         <div class="p-5 flex-1 flex flex-col justify-between">
                             <div>
@@ -396,6 +401,9 @@
                                     <p class="text-base font-extrabold text-stone-900">
                                         Rp {{ number_format($p->harga, 0, ',', '.') }}
                                     </p>
+                                    <p class="text-[11px] font-semibold text-stone-500 whitespace-nowrap">
+                                        {{ number_format($p->terjual, 0, ',', '.') }} terjual
+                                    </p>
                                     @if(!empty($p->harga_coret) && (float)$p->harga_coret > (float)$p->harga)
                                         <p class="text-xs text-stone-400 line-through">
                                             Rp {{ number_format($p->harga_coret, 0, ',', '.') }}
@@ -409,14 +417,19 @@
                             </a>
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <div class="col-span-full py-12 text-center bg-white rounded-2xl border border-[#EDE6DB] p-8">
+                        <p class="font-bold text-sm text-[#1F1916]">Belum ada Produk Utama yang dipilih.</p>
+                        <p class="text-xs text-stone-500 mt-1">Admin dapat memilih maksimal 8 produk utama melalui panel kelola produk.</p>
+                    </div>
+                @endforelse
             </div>
 
             <!-- View All Link -->
             <div class="text-center mt-12">
                 <a href="{{ route('koleksi.index') }}"
                    class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#201A17] hover:bg-stone-800 text-[#E5C38E] text-sm font-semibold transition shadow-md group">
-                    <span>Lihat Semua Produk ({{ $produks->count() }})</span>
+                    <span>Lihat Semua Koleksi</span>
                     <svg class="w-4 h-4 text-[#E5C38E] group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
                     </svg>

@@ -59,6 +59,16 @@ class Order extends Model
 
     const PAYMENT_EXPIRED = 'expired';
 
+    /**
+     * Order statuses that count towards the "units sold" figures.
+     *
+     * Kept in one place so the storefront and the admin dashboard report
+     * the same numbers.
+     *
+     * @var string[]
+     */
+    const PAID_STATUSES = ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai'];
+
     protected $fillable = [
         'user_id',
         'code',
@@ -105,6 +115,18 @@ class Order extends Model
             self::PAYMENT_CANCELLED,
             self::PAYMENT_EXPIRED,
         ];
+    }
+
+    /**
+     * Scope a query to orders that count towards the "units sold" figures:
+     * either already paid or already moving through fulfilment.
+     */
+    public function scopePaid(Builder $query): Builder
+    {
+        return $query->where(function ($query): void {
+            $query->where('orders.payment_status', self::PAYMENT_PAID)
+                ->orWhereIn('orders.status', self::PAID_STATUSES);
+        });
     }
 
     /**
