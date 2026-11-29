@@ -474,7 +474,7 @@
                                 100% Motif Asli
                             </span>
                             <span class="text-[11px] text-stone-500 leading-snug block mt-0.5">
-                                Dari pengrajin batik tradisional di Solo &amp; Jogja
+                                Dari pengrajin batik tradisional
                             </span>
                         </div>
                     </div>
@@ -491,11 +491,11 @@
                     </h2>
 
                     <p class="text-sm sm:text-base font-semibold text-[#8C5E35] mb-4">
-                        Melestarikan Budaya, Mengolah Potensi Limbah Menjadi Karya Nyata
+                        Melestarikan Budaya, Menghadirkan Batik untuk Gaya Masa Kini
                     </p>
 
                     <p class="text-stone-600 text-xs sm:text-sm leading-relaxed mb-8">
-                        Hamzah Style hadir dengan kecintaan pada batik Indonesia. Kami menghadirkan pakaian batik berkualitas dengan desain modern, sekaligus memanfaatkan sisa kain batik menjadi aneka kerajinan yang bermanfaat dan ramah lingkungan.
+                        Hamzah Style hadir dengan kecintaan pada batik Indonesia. Kami menghadirkan pakaian batik berkualitas dengan desain modern, dibuat bersama para pengrajin lokal agar warisan budaya ini tetap hidup di setiap generasi.
                     </p>
 
                     <!-- 3 Feature Cards -->
@@ -504,13 +504,13 @@
                         <div class="p-4 rounded-2xl bg-white border border-[#EBE3D6] shadow-2xs flex items-start gap-4">
                             <div class="w-10 h-10 rounded-xl bg-[#FAF5ED] border border-[#EADBCC] text-amber-900 flex items-center justify-center shrink-0 mt-0.5">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
                                 </svg>
                             </div>
                             <div>
-                                <h4 class="font-bold text-stone-900 text-sm">Batik Asli Warisan Nusantara</h4>
+                                <h4 class="font-bold text-stone-900 text-sm">Kualitas Terjaga</h4>
                                 <p class="text-xs text-stone-500 mt-0.5 leading-relaxed">
-                                    Menjaga keaslian motif batik, ketelitian canting manual, dan teknik cap tradisional warisan leluhur.
+                                    Dibuat dengan bahan pilihan dan pengerjaan teliti, sehingga awet dan nyaman dipakai dalam jangka panjang.
                                 </p>
                             </div>
                         </div>
@@ -519,13 +519,13 @@
                         <div class="p-4 rounded-2xl bg-white border border-[#EBE3D6] shadow-2xs flex items-start gap-4">
                             <div class="w-10 h-10 rounded-xl bg-[#FAF5ED] border border-[#EADBCC] text-amber-900 flex items-center justify-center shrink-0 mt-0.5">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z"/>
                                 </svg>
                             </div>
                             <div>
-                                <h4 class="font-bold text-stone-900 text-sm">Ramah Lingkungan & Bermanfaat</h4>
+                                <h4 class="font-bold text-stone-900 text-sm">Desain Modern & Serbaguna</h4>
                                 <p class="text-xs text-stone-500 mt-0.5 leading-relaxed">
-                                    Memanfaatkan sisa kain batik berkualitas menjadi aneka produk yang unik dan ramah lingkungan.
+                                    Memadukan motif tradisional dengan potongan masa kini, nyaman dipakai untuk acara formal maupun sehari-hari.
                                 </p>
                             </div>
                         </div>
@@ -534,13 +534,13 @@
                         <div class="p-4 rounded-2xl bg-white border border-[#EBE3D6] shadow-2xs flex items-start gap-4">
                             <div class="w-10 h-10 rounded-xl bg-[#FAF5ED] border border-[#EADBCC] text-amber-900 flex items-center justify-center shrink-0 mt-0.5">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 005.304 0l6.401-6.402M6.75 21A3.75 3.75 0 013 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 003.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008z"/>
                                 </svg>
                             </div>
                             <div>
-                                <h4 class="font-bold text-stone-900 text-sm">Pemberdayaan Komunitas Pengrajin</h4>
+                                <h4 class="font-bold text-stone-900 text-sm">Beragam Pilihan Model</h4>
                                 <p class="text-xs text-stone-500 mt-0.5 leading-relaxed">
-                                    Bermitra langsung dengan para pengrajin lokal di Yogyakarta, Solo, dan Pekalongan.
+                                    Tersedia pilihan kemeja, dress, dan busana batik lainnya untuk pria dan wanita, dari ukuran standar hingga besar.
                                 </p>
                             </div>
                         </div>
