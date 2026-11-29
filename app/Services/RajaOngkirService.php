@@ -92,55 +92,58 @@ class RajaOngkirService
      */
     public function getProvinces(): array
     {
+        $cached = Cache::get('rajaongkir_provinces');
+        if (is_array($cached) && ! empty($cached)) {
+            return $cached;
+        }
+
         if ($this->isApiKeyConfigured()) {
             try {
-                return Cache::remember('rajaongkir_provinces', $this->cacheDuration, function () {
-                    $endpoint = $this->isKomerce ? "{$this->baseUrl}/destination/province" : "{$this->baseUrl}/province";
+                $endpoint = $this->isKomerce ? "{$this->baseUrl}/destination/province" : "{$this->baseUrl}/province";
 
-                    $response = Http::timeout(4)
-                        ->withHeaders(['key' => $this->apiKey])
-                        ->get($endpoint);
+                $response = Http::timeout(4)
+                    ->withHeaders(['key' => $this->apiKey])
+                    ->get($endpoint);
 
-                    if ($response->successful()) {
-                        $data = $response->json();
-                        if ($this->isKomerce) {
-                            $items = $data['data'] ?? [];
-                            if (! empty($items) && is_array($items)) {
-                                $provinces = array_map(function ($item) {
-                                    return [
-                                        'province_id' => (string) ($item['id'] ?? ''),
-                                        'province' => ucwords(strtolower((string) ($item['name'] ?? ''))),
-                                    ];
-                                }, $items);
+                if ($response->successful()) {
+                    $data = $response->json();
+                    if ($this->isKomerce) {
+                        $items = $data['data'] ?? [];
+                        if (! empty($items) && is_array($items)) {
+                            $provinces = array_map(function ($item) {
+                                return [
+                                    'province_id' => (string) ($item['id'] ?? ''),
+                                    'province' => ucwords(strtolower((string) ($item['name'] ?? ''))),
+                                ];
+                            }, $items);
 
-                                usort($provinces, function ($a, $b) {
-                                    return strcasecmp($a['province'], $b['province']);
-                                });
+                            usort($provinces, function ($a, $b) {
+                                return strcasecmp($a['province'], $b['province']);
+                            });
 
-                                return $provinces;
-                            }
-                        } else {
-                            $results = $data['rajaongkir']['results'] ?? [];
-                            if (! empty($results)) {
-                                usort($results, function ($a, $b) {
-                                    return strcasecmp($a['province'], $b['province']);
-                                });
+                            Cache::put('rajaongkir_provinces', $provinces, $this->cacheDuration);
 
-                                return $results;
-                            }
+                            return $provinces;
+                        }
+                    } else {
+                        $results = $data['rajaongkir']['results'] ?? [];
+                        if (! empty($results)) {
+                            usort($results, function ($a, $b) {
+                                return strcasecmp($a['province'], $b['province']);
+                            });
+
+                            Cache::put('rajaongkir_provinces', $results, $this->cacheDuration);
+
+                            return $results;
                         }
                     }
+                }
 
-                    Log::warning('RajaOngkir: Failed fetching live provinces, using fallback dataset', [
-                        'status' => $response->status(),
-                    ]);
-
-                    return $this->getFallbackProvinces();
-                });
+                Log::warning('RajaOngkir: Failed fetching live provinces, using fallback dataset', [
+                    'status' => $response->status(),
+                ]);
             } catch (Throwable $e) {
                 Log::warning('RajaOngkir Exception: getProvinces', ['message' => $e->getMessage()]);
-
-                return $this->getFallbackProvinces();
             }
         }
 
@@ -155,103 +158,105 @@ class RajaOngkirService
     public function getCities(?int $provinceId = null): array
     {
         $cacheKey = 'rajaongkir_cities_'.($provinceId ?: 'all');
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached) && ! empty($cached)) {
+            return $cached;
+        }
 
         if ($this->isApiKeyConfigured()) {
             try {
-                return Cache::remember($cacheKey, $this->cacheDuration, function () use ($provinceId) {
-                    if ($this->isKomerce) {
-                        if ($provinceId) {
-                            $response = Http::timeout(4)
-                                ->withHeaders(['key' => $this->apiKey])
-                                ->get("{$this->baseUrl}/destination/city/{$provinceId}");
+                if ($this->isKomerce) {
+                    if ($provinceId) {
+                        $response = Http::timeout(4)
+                            ->withHeaders(['key' => $this->apiKey])
+                            ->get("{$this->baseUrl}/destination/city/{$provinceId}");
 
-                            if ($response->successful()) {
-                                $data = $response->json();
-                                $items = $data['data'] ?? [];
-                                if (! empty($items) && is_array($items)) {
-                                    $result = [];
-                                    $dualCities = [
-                                        'BANDUNG', 'BEKASI', 'BOGOR', 'CIREBON', 'SUKABUMI', 'TASIKMALAYA',
-                                        'SEMARANG', 'MAGELANG', 'PEKALONGAN', 'TEGAL',
-                                        'BLITAR', 'KEDIRI', 'MADIUN', 'MALANG', 'MOJOKERTO', 'PASURUAN', 'PROBOLINGGO',
-                                        'SOLOK', 'KUPANG',
-                                    ];
+                        if ($response->successful()) {
+                            $data = $response->json();
+                            $items = $data['data'] ?? [];
+                            if (! empty($items) && is_array($items)) {
+                                $result = [];
+                                $dualCities = [
+                                    'BANDUNG', 'BEKASI', 'BOGOR', 'CIREBON', 'SUKABUMI', 'TASIKMALAYA',
+                                    'SEMARANG', 'MAGELANG', 'PEKALONGAN', 'TEGAL',
+                                    'BLITAR', 'KEDIRI', 'MADIUN', 'MALANG', 'MOJOKERTO', 'PASURUAN', 'PROBOLINGGO',
+                                    'SOLOK', 'KUPANG',
+                                ];
 
-                                    foreach ($items as $item) {
-                                        $rawName = (string) ($item['name'] ?? '');
-                                        $clean = trim(strtoupper($rawName));
-                                        $cleanName = preg_replace('/^(KOTA|KABUPATEN|KAB\.?)\s+/i', '', $rawName);
-                                        $cityName = ucwords(strtolower(trim((string) $cleanName)));
+                                foreach ($items as $item) {
+                                    $rawName = (string) ($item['name'] ?? '');
+                                    $clean = trim(strtoupper($rawName));
+                                    $cleanName = preg_replace('/^(KOTA|KABUPATEN|KAB\.?)\s+/i', '', $rawName);
+                                    $cityName = ucwords(strtolower(trim((string) $cleanName)));
 
-                                        if (in_array($clean, $dualCities, true)) {
-                                            $result[] = [
-                                                'city_id' => (string) ($item['id'] ?? ''),
-                                                'province_id' => (string) $provinceId,
-                                                'province' => '',
-                                                'type' => 'Kota',
-                                                'city_name' => $cityName,
-                                                'postal_code' => '',
-                                            ];
-                                            $result[] = [
-                                                'city_id' => (string) ($item['id'] ?? ''),
-                                                'province_id' => (string) $provinceId,
-                                                'province' => '',
-                                                'type' => 'Kabupaten',
-                                                'city_name' => $cityName,
-                                                'postal_code' => '',
-                                            ];
-                                        } else {
-                                            $type = $this->determineCityType($rawName);
-                                            $result[] = [
-                                                'city_id' => (string) ($item['id'] ?? ''),
-                                                'province_id' => (string) $provinceId,
-                                                'province' => '',
-                                                'type' => $type,
-                                                'city_name' => $cityName,
-                                                'postal_code' => '',
-                                            ];
-                                        }
+                                    if (in_array($clean, $dualCities, true)) {
+                                        $result[] = [
+                                            'city_id' => (string) ($item['id'] ?? ''),
+                                            'province_id' => (string) $provinceId,
+                                            'province' => '',
+                                            'type' => 'Kota',
+                                            'city_name' => $cityName,
+                                            'postal_code' => '',
+                                        ];
+                                        $result[] = [
+                                            'city_id' => (string) ($item['id'] ?? ''),
+                                            'province_id' => (string) $provinceId,
+                                            'province' => '',
+                                            'type' => 'Kabupaten',
+                                            'city_name' => $cityName,
+                                            'postal_code' => '',
+                                        ];
+                                    } else {
+                                        $type = $this->determineCityType($rawName);
+                                        $result[] = [
+                                            'city_id' => (string) ($item['id'] ?? ''),
+                                            'province_id' => (string) $provinceId,
+                                            'province' => '',
+                                            'type' => $type,
+                                            'city_name' => $cityName,
+                                            'postal_code' => '',
+                                        ];
+                                    }
+                                }
+
+                                usort($result, function ($a, $b) {
+                                    $cmp = strcmp($a['city_name'], $b['city_name']);
+                                    if ($cmp !== 0) {
+                                        return $cmp;
                                     }
 
-                                    usort($result, function ($a, $b) {
-                                        $cmp = strcmp($a['city_name'], $b['city_name']);
-                                        if ($cmp !== 0) {
-                                            return $cmp;
-                                        }
+                                    return strcmp($a['type'], $b['type']);
+                                });
 
-                                        return strcmp($a['type'], $b['type']);
-                                    });
+                                Cache::put($cacheKey, $result, $this->cacheDuration);
 
-                                    return $result;
-                                }
+                                return $result;
                             }
-                        }
-
-                        return $this->getFallbackCities($provinceId);
-                    }
-
-                    // V1 Starter API
-                    $url = "{$this->baseUrl}/city";
-                    $params = $provinceId ? ['province' => $provinceId] : [];
-
-                    $response = Http::timeout(4)
-                        ->withHeaders(['key' => $this->apiKey])
-                        ->get($url, $params);
-
-                    if ($response->successful()) {
-                        $data = $response->json();
-                        $results = $data['rajaongkir']['results'] ?? [];
-                        if (! empty($results)) {
-                            return $results;
                         }
                     }
 
                     return $this->getFallbackCities($provinceId);
-                });
+                }
+
+                // V1 Starter API
+                $url = "{$this->baseUrl}/city";
+                $params = $provinceId ? ['province' => $provinceId] : [];
+
+                $response = Http::timeout(4)
+                    ->withHeaders(['key' => $this->apiKey])
+                    ->get($url, $params);
+
+                if ($response->successful()) {
+                    $data = $response->json();
+                    $results = $data['rajaongkir']['results'] ?? [];
+                    if (! empty($results)) {
+                        Cache::put($cacheKey, $results, $this->cacheDuration);
+
+                        return $results;
+                    }
+                }
             } catch (Throwable $e) {
                 Log::warning('RajaOngkir Exception: getCities', ['message' => $e->getMessage()]);
-
-                return $this->getFallbackCities($provinceId);
             }
         }
 
@@ -321,78 +326,262 @@ class RajaOngkirService
      *
      * @return array<int, array{district_id: string|int, city_id: string|int, district_name: string}>
      */
-    public function getDistricts(?int $cityId = null): array
+    public function getDistricts(?int $cityId = null, ?string $cityName = null, ?string $provinceName = null): array
     {
         if (! $cityId) {
             return [];
         }
 
         $cacheKey = 'rajaongkir_districts_'.$cityId;
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached) && ! empty($cached)) {
+            return $cached;
+        }
 
         if ($this->isApiKeyConfigured()) {
             try {
-                return Cache::remember($cacheKey, $this->cacheDuration, function () use ($cityId) {
-                    if ($this->isKomerce) {
-                        $response = Http::timeout(4)
-                            ->withHeaders(['key' => $this->apiKey])
-                            ->get("{$this->baseUrl}/destination/district/{$cityId}");
+                if ($this->isKomerce) {
+                    $response = Http::timeout(4)
+                        ->withHeaders(['key' => $this->apiKey])
+                        ->get("{$this->baseUrl}/destination/district/{$cityId}");
 
-                        if ($response->successful()) {
-                            $data = $response->json();
-                            $items = $data['data'] ?? [];
-                            if (! empty($items) && is_array($items)) {
-                                $districts = array_map(function ($item) use ($cityId) {
-                                    return [
-                                        'district_id' => (string) ($item['id'] ?? ''),
-                                        'city_id' => (string) $cityId,
-                                        'district_name' => ucwords(strtolower((string) ($item['name'] ?? ''))),
-                                    ];
-                                }, $items);
+                    if ($response->successful()) {
+                        $data = $response->json();
+                        $items = $data['data'] ?? [];
+                        if (! empty($items) && is_array($items)) {
+                            $districts = array_map(function ($item) use ($cityId) {
+                                return [
+                                    'district_id' => (string) ($item['id'] ?? ''),
+                                    'city_id' => (string) $cityId,
+                                    'district_name' => ucwords(strtolower((string) ($item['name'] ?? ''))),
+                                ];
+                            }, $items);
 
-                                usort($districts, function ($a, $b) {
-                                    return strcasecmp($a['district_name'], $b['district_name']);
-                                });
+                            usort($districts, function ($a, $b) {
+                                return strcasecmp($a['district_name'], $b['district_name']);
+                            });
 
-                                return $districts;
-                            }
-                        }
-                    } else {
-                        // V1 Pro API
-                        $response = Http::timeout(4)
-                            ->withHeaders(['key' => $this->apiKey])
-                            ->get("{$this->baseUrl}/subdistrict", ['city' => $cityId]);
+                            Cache::put($cacheKey, $districts, $this->cacheDuration);
 
-                        if ($response->successful()) {
-                            $data = $response->json();
-                            $results = $data['rajaongkir']['results'] ?? [];
-                            if (! empty($results)) {
-                                $districts = array_map(function ($item) use ($cityId) {
-                                    return [
-                                        'district_id' => (string) ($item['subdistrict_id'] ?? ''),
-                                        'city_id' => (string) $cityId,
-                                        'district_name' => (string) ($item['subdistrict_name'] ?? ''),
-                                    ];
-                                }, $results);
-
-                                usort($districts, function ($a, $b) {
-                                    return strcasecmp($a['district_name'], $b['district_name']);
-                                });
-
-                                return $districts;
-                            }
+                            return $districts;
                         }
                     }
+                } else {
+                    // V1 Pro API
+                    $response = Http::timeout(4)
+                        ->withHeaders(['key' => $this->apiKey])
+                        ->get("{$this->baseUrl}/subdistrict", ['city' => $cityId]);
 
-                    return $this->getFallbackDistricts($cityId);
-                });
+                    if ($response->successful()) {
+                        $data = $response->json();
+                        $results = $data['rajaongkir']['results'] ?? [];
+                        if (! empty($results)) {
+                            $districts = array_map(function ($item) use ($cityId) {
+                                return [
+                                    'district_id' => (string) ($item['subdistrict_id'] ?? ''),
+                                    'city_id' => (string) $cityId,
+                                    'district_name' => (string) ($item['subdistrict_name'] ?? ''),
+                                ];
+                            }, $results);
+
+                            usort($districts, function ($a, $b) {
+                                return strcasecmp($a['district_name'], $b['district_name']);
+                            });
+
+                            Cache::put($cacheKey, $districts, $this->cacheDuration);
+
+                            return $districts;
+                        }
+                    }
+                }
             } catch (Throwable $e) {
                 Log::warning('RajaOngkir Exception: getDistricts', ['message' => $e->getMessage()]);
+            }
+        }
 
-                return $this->getFallbackDistricts($cityId);
+        // Resolve districts dynamically from open Indonesian Kemendagri region dataset when RajaOngkir API is rate-limited/offline
+        if (! app()->runningUnitTests()) {
+            $wilayahDistricts = $this->fetchDistrictsFromWilayahApi($cityId, $cityName, $provinceName);
+            if (! empty($wilayahDistricts)) {
+                return $wilayahDistricts;
             }
         }
 
         return $this->getFallbackDistricts($cityId);
+    }
+
+    /**
+     * Resolve districts for any Indonesian city via free open Kemendagri dataset (emsifa) with long-lived cache.
+     *
+     * @return array<int, array{district_id: string, city_id: string, district_name: string}>
+     */
+    protected function fetchDistrictsFromWilayahApi(int $cityId, ?string $cityName = null, ?string $provinceName = null): array
+    {
+        $resolvedCity = trim((string) $cityName);
+        $resolvedProvince = trim((string) $provinceName);
+
+        if ($resolvedCity === '') {
+            $matched = $this->findCityById($cityId);
+            if ($matched) {
+                $type = trim((string) ($matched['type'] ?? ''));
+                $name = trim((string) ($matched['city_name'] ?? ''));
+                $resolvedCity = trim("{$type} {$name}");
+                if ($resolvedProvince === '') {
+                    $resolvedProvince = trim((string) ($matched['province'] ?? ''));
+                }
+            }
+        }
+
+        if ($resolvedCity === '') {
+            return [];
+        }
+
+        $wilayahKey = 'wilayah_districts_'.md5($cityId.'|'.strtolower($resolvedCity).'|'.strtolower($resolvedProvince));
+        $cached = Cache::get($wilayahKey);
+        if (is_array($cached) && ! empty($cached)) {
+            return $cached;
+        }
+
+        try {
+            $provinces = Cache::get('wilayah_provinces_list');
+            if (! is_array($provinces) || empty($provinces)) {
+                $resp = Http::timeout(5)->get('https://emsifa.github.io/api-wilayah-indonesia/api/provinces.json');
+                if ($resp->successful() && is_array($resp->json())) {
+                    $provinces = $resp->json();
+                    Cache::put('wilayah_provinces_list', $provinces, 604800);
+                } else {
+                    return [];
+                }
+            }
+
+            $candidateProvinceIds = [];
+            if ($resolvedProvince !== '') {
+                $cleanProv = strtoupper(trim(preg_replace('/\b(provinsi|daerah khusus ibukota|daerah istimewa|nanggroe|\(nad\)|\(ntb\)|\(ntt\))\b/i', '', $resolvedProvince)));
+                foreach ($provinces as $p) {
+                    $pUpper = strtoupper((string) ($p['name'] ?? ''));
+                    if ($pUpper === $cleanProv || str_contains($pUpper, $cleanProv) || str_contains($cleanProv, $pUpper)) {
+                        $candidateProvinceIds[] = (string) $p['id'];
+                        break;
+                    }
+                }
+            }
+
+            // Fallback: scan common Java/all provinces if province name was omitted
+            if (empty($candidateProvinceIds)) {
+                foreach ($provinces as $p) {
+                    $candidateProvinceIds[] = (string) $p['id'];
+                }
+            }
+
+            $cleanCityFull = strtoupper(trim(preg_replace('/\s*\(.*?\)/', '', $resolvedCity)));
+            $cleanCityBase = strtoupper(trim((string) preg_replace('/^(KOTA|KABUPATEN|KAB\.?)\s+/i', '', $cleanCityFull)));
+            $wantsKota = str_starts_with($cleanCityFull, 'KOTA ');
+            $wantsKab = str_starts_with($cleanCityFull, 'KABUPATEN ') || str_starts_with($cleanCityFull, 'KAB.');
+
+            $matchedRegencyId = null;
+
+            foreach ($candidateProvinceIds as $pId) {
+                $regKey = 'wilayah_regencies_'.$pId;
+                $regs = Cache::get($regKey);
+                if (! is_array($regs) || empty($regs)) {
+                    $resp = Http::timeout(5)->get("https://emsifa.github.io/api-wilayah-indonesia/api/regencies/{$pId}.json");
+                    if ($resp->successful() && is_array($resp->json())) {
+                        $regs = $resp->json();
+                        Cache::put($regKey, $regs, 604800);
+                    } else {
+                        continue;
+                    }
+                }
+
+                foreach ($regs as $reg) {
+                    $rName = strtoupper((string) ($reg['name'] ?? ''));
+                    if ($rName === $cleanCityFull) {
+                        $matchedRegencyId = (string) $reg['id'];
+                        break 2;
+                    }
+                    $rBase = trim((string) preg_replace('/^(KOTA|KABUPATEN)\s+/i', '', $rName));
+                    if ($rBase === $cleanCityBase) {
+                        if ($wantsKota && ! str_starts_with($rName, 'KOTA ')) {
+                            continue;
+                        }
+                        if ($wantsKab && ! str_starts_with($rName, 'KABUPATEN ')) {
+                            continue;
+                        }
+                        $matchedRegencyId = (string) $reg['id'];
+                        break 2;
+                    }
+                }
+            }
+
+            if (! $matchedRegencyId) {
+                return [];
+            }
+
+            $distResp = Http::timeout(5)->get("https://emsifa.github.io/api-wilayah-indonesia/api/districts/{$matchedRegencyId}.json");
+            if (! $distResp->successful() || ! is_array($distResp->json())) {
+                return [];
+            }
+
+            $districts = [];
+            foreach ($distResp->json() as $d) {
+                $dName = ucwords(strtolower(trim((string) ($d['name'] ?? ''))));
+                if ($dName === '') {
+                    continue;
+                }
+                $districts[] = [
+                    'district_id' => (string) ($d['id'] ?? ''),
+                    'city_id' => (string) $cityId,
+                    'district_name' => $dName,
+                ];
+            }
+
+            if (! empty($districts)) {
+                usort($districts, fn ($a, $b) => strcasecmp($a['district_name'], $b['district_name']));
+                Cache::put($wilayahKey, $districts, 604800);
+            }
+
+            return $districts;
+        } catch (Throwable $e) {
+            Log::warning('Wilayah API fallback failed', ['city' => $resolvedCity, 'message' => $e->getMessage()]);
+
+            return [];
+        }
+    }
+
+    /**
+     * Find city metadata by city_id across cached Komerce/V1 city lists and fallback cities.
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function findCityById(int $cityId): ?array
+    {
+        foreach ($this->getProvinces() as $p) {
+            $pid = (int) ($p['province_id'] ?? 0);
+            if (! $pid) {
+                continue;
+            }
+            $cached = Cache::get('rajaongkir_cities_'.$pid);
+            if (! is_array($cached)) {
+                continue;
+            }
+            foreach ($cached as $c) {
+                if ((int) ($c['city_id'] ?? 0) === $cityId) {
+                    if (empty($c['province']) && ! empty($p['province'])) {
+                        $c['province'] = $p['province'];
+                    }
+
+                    return $c;
+                }
+            }
+        }
+
+        foreach ($this->getFallbackCities() as $c) {
+            if ((int) ($c['city_id'] ?? 0) === $cityId) {
+                return $c;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -408,29 +597,31 @@ class RajaOngkirService
         }
 
         if ($this->isApiKeyConfigured() && $this->isKomerce) {
+            $cacheKey = 'rajaongkir_dest_'.md5(strtolower($search).'_'.$limit);
+            $cached = Cache::get($cacheKey);
+            if (is_array($cached) && ! empty($cached)) {
+                return $cached;
+            }
+
             try {
-                $cacheKey = 'rajaongkir_dest_'.md5(strtolower($search).'_'.$limit);
+                $response = Http::timeout(4)
+                    ->withHeaders(['key' => $this->apiKey])
+                    ->get("{$this->baseUrl}/destination/domestic-destination", [
+                        'search' => $search,
+                        'limit' => $limit,
+                    ]);
 
-                return Cache::remember($cacheKey, $this->cacheDuration, function () use ($search, $limit) {
-                    $response = Http::timeout(4)
-                        ->withHeaders(['key' => $this->apiKey])
-                        ->get("{$this->baseUrl}/destination/domestic-destination", [
-                            'search' => $search,
-                            'limit' => $limit,
-                        ]);
+                if ($response->successful()) {
+                    $data = $response->json();
+                    $items = $data['data'] ?? [];
+                    if (is_array($items) && ! empty($items)) {
+                        Cache::put($cacheKey, $items, $this->cacheDuration);
 
-                    if ($response->successful()) {
-                        $data = $response->json();
-
-                        return $data['data'] ?? [];
+                        return $items;
                     }
-
-                    return [];
-                });
+                }
             } catch (Throwable $e) {
                 Log::warning('RajaOngkir searchDestination Exception', ['search' => $search, 'message' => $e->getMessage()]);
-
-                return [];
             }
         }
 
@@ -1217,6 +1408,7 @@ class RajaOngkirService
             539 => ['Banjarsari', 'Jebres', 'Laweyan', 'Pasar Kliwon', 'Serengan'],
 
             // Yogyakarta
+            259 => ['Danurejan', 'Gedongtengen', 'Gondokusuman', 'Gondomanan', 'Jetis', 'Kotagede', 'Kraton', 'Mantrijeron', 'Mergangsan', 'Ngampilan', 'Pakualaman', 'Tegalrejo', 'Umbulharjo', 'Wirobrajan'],
             501 => ['Danurejan', 'Gedongtengen', 'Gondokusuman', 'Gondomanan', 'Jetis', 'Kotagede', 'Kraton', 'Mantrijeron', 'Mergangsan', 'Ngampilan', 'Pakualaman', 'Tegalrejo', 'Umbulharjo', 'Wirobrajan'],
 
             // Semarang
@@ -1227,6 +1419,9 @@ class RajaOngkirService
 
             // Karanganyar
             196 => ['Colomadu', 'Gondangrejo', 'Jaten', 'Jatipuro', 'Jatiyoso', 'Jenawi', 'Jumapolo', 'Jumantono', 'Karanganyar', 'Karangpandan', 'Kebakkramat', 'Kerjo', 'Matesih', 'Mojogedang', 'Ngargoyoso', 'Tasikmadu', 'Tawangmangu'],
+
+            // Sragen
+            433 => ['Gemolong', 'Gesi', 'Gondang', 'Jenar', 'Kalijambe', 'Karangmalang', 'Kedawung', 'Masaran', 'Miri', 'Mondokan', 'Ngrampal', 'Plupuh', 'Sambirejo', 'Sambungmacan', 'Sidoharjo', 'Sragen', 'Sukodono', 'Sumberlawang', 'Tangen', 'Tanon'],
 
             // Jakarta Barat
             135 => ['Cengkareng', 'Grogol Petamburan', 'Kalideres', 'Kebon Jeruk', 'Kembangan', 'Palmerah', 'Taman Sari', 'Tambora'],
@@ -1241,7 +1436,23 @@ class RajaOngkirService
             153 => ['Cilandak', 'Jagakarsa', 'Kebayoran Baru', 'Kebayoran Lama', 'Mampang Prapatan', 'Pancoran', 'Pasar Minggu', 'Pesanggrahan', 'Setiabudi', 'Tebet'],
 
             // Surabaya
-            444 => ['Bubutan', 'Genteng', 'Gubeng', 'Mulyorejo', 'Rungkut', 'Sukolilo', 'Tegalsari', 'Wonokromo'],
+            577 => ['Asemrowo', 'Benowo', 'Bubutan', 'Bulak', 'Dukuh Pakis', 'Gayungan', 'Genteng', 'Gubeng', 'Gunung Anyar', 'Jambangan', 'Karang Pilang', 'Kenjeran', 'Krembangan', 'Lakarsantri', 'Mulyorejo', 'Pabean Cantian', 'Pakal', 'Rungkut', 'Sambikerep', 'Sawahan', 'Semampir', 'Simokerto', 'Sukolilo', 'Sukomanunggal', 'Tambaksari', 'Tandes', 'Tegalsari', 'Tenggilis Mejoyo', 'Wiyung', 'Wonocolo', 'Wonokromo'],
+            445 => ['Bubutan', 'Genteng', 'Gubeng', 'Mulyorejo', 'Rungkut', 'Sukolilo', 'Tegalsari', 'Wonokromo'],
+
+            // Kabupaten Jember
+            256 => ['Ajung', 'Ambulu', 'Arjasa', 'Balung', 'Bangsalsari', 'Gumukmas', 'Jelbuk', 'Jenggawah', 'Jombang', 'Kalisat', 'Kaliwates', 'Kencong', 'Ledokombo', 'Mayang', 'Mumbulsari', 'Pakusari', 'Panti', 'Patrang', 'Puger', 'Rambipuji', 'Semboro', 'Silo', 'Sukorambi', 'Sukowono', 'Sumberbaru', 'Sumberjambe', 'Sumbersari', 'Tanggul', 'Tempurejo', 'Umbulsari', 'Wuluhan'],
+            160 => ['Ajung', 'Ambulu', 'Arjasa', 'Balung', 'Bangsalsari', 'Gumukmas', 'Jelbuk', 'Jenggawah', 'Jombang', 'Kalisat', 'Kaliwates', 'Kencong', 'Ledokombo', 'Mayang', 'Mumbulsari', 'Pakusari', 'Panti', 'Patrang', 'Puger', 'Rambipuji', 'Semboro', 'Silo', 'Sukorambi', 'Sukowono', 'Sumberbaru', 'Sumberjambe', 'Sumbersari', 'Tanggul', 'Tempurejo', 'Umbulsari', 'Wuluhan'],
+
+            // Malang
+            391 => ['Blimbing', 'Kedungkandang', 'Klojen', 'Lowokwaru', 'Sukun'],
+            255 => ['Blimbing', 'Kedungkandang', 'Klojen', 'Lowokwaru', 'Sukun'],
+
+            // Sidoarjo
+            583 => ['Balongbendo', 'Buduran', 'Candi', 'Gedangan', 'Jabon', 'Krembung', 'Krian', 'Porong', 'Prambon', 'Sedati', 'Sidoarjo', 'Sukodono', 'Taman', 'Tanggulangin', 'Tarik', 'Tulangan', 'Waru', 'Wonoayu'],
+            417 => ['Buduran', 'Candi', 'Gedangan', 'Krian', 'Porong', 'Sedati', 'Sidoarjo', 'Sukodono', 'Taman', 'Waru'],
+
+            // Banyuwangi
+            257 => ['Bangorejo', 'Banyuwangi', 'Blimbingsari', 'Cluring', 'Gambiran', 'Genteng', 'Giri', 'Glagah', 'Glenmore', 'Kabat', 'Kalibaru', 'Kalipuro', 'Licin', 'Muncar', 'Pesanggaran', 'Purwoharjo', 'Rogojampi', 'Sempu', 'Siliragung', 'Singojuruh', 'Songgon', 'Srono', 'Tegaldlimo', 'Tegalsari', 'Wongsorejo'],
         ];
 
         $names = $map[$cityId] ?? [];

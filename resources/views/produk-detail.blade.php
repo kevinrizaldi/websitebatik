@@ -126,6 +126,9 @@
           },
 
           toastMessage: '',
+          toastType: 'success',
+          toastTimer: null,
+          sizeError: '',
           isAdding: false,
 
           get currentMaxStock() {
@@ -134,10 +137,24 @@
               }
               return parseInt(this.totalStock) || 0;
           },
+          get isOutOfStock() {
+              return this.totalStock <= 0 || (Boolean(this.selectedSize) && this.currentMaxStock <= 0);
+          },
 
-          showToast(msg) {
+          showToast(msg, type = 'success') {
+              clearTimeout(this.toastTimer);
+              this.toastType = type;
               this.toastMessage = msg;
-              setTimeout(() => { this.toastMessage = ''; }, 3200);
+              this.toastTimer = setTimeout(() => { this.toastMessage = ''; }, 3400);
+          },
+          notifySizeRequired() {
+              this.sizeError = 'Silakan pilih ukuran terlebih dahulu sebelum menambahkan ke keranjang atau membeli.';
+              this.showToast('Silakan pilih ukuran terlebih dahulu', 'warning');
+              this.$nextTick(() => {
+                  if (this.$refs.sizeSelectorBox) {
+                      this.$refs.sizeSelectorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }
+              });
           },
           selectSize(sz) {
               // Jika ukuran yang sama diklik lagi, batalkan pilihan (toggle / unselect)
@@ -148,10 +165,11 @@
               }
 
               if (this.sizeStockMap && this.sizeStockMap[sz] <= 0) {
-                  this.showToast('Maaf, stok ukuran ' + sz + ' sedang habis');
+                  this.showToast('Maaf, stok ukuran ' + sz + ' sedang habis', 'warning');
                   return;
               }
               this.selectedSize = sz;
+              this.sizeError = '';
               const max = this.currentMaxStock;
               if (max <= 0) {
                   this.quantity = 1;
@@ -162,16 +180,16 @@
           },
           increaseQty() {
               if (!this.isKain && !this.selectedSize) {
-                  this.showToast('Silakan pilih ukuran terlebih dahulu');
+                  this.notifySizeRequired();
                   return;
               }
               const max = this.currentMaxStock;
               if (max <= 0) {
-                  this.showToast('Maaf, stok untuk ukuran ini sedang habis');
+                  this.showToast('Maaf, stok untuk ukuran ini sedang habis', 'warning');
                   return;
               }
               if (this.quantity >= max) {
-                  this.showToast('Maksimal pemesanan ' + max + ' pcs sesuai sisa stok');
+                  this.showToast('Maksimal pemesanan ' + max + ' pcs sesuai sisa stok', 'warning');
                   return;
               }
               this.quantity++;
@@ -183,17 +201,17 @@
           },
           addToCart(redirect = false) {
               if (!this.isKain && !this.selectedSize) {
-                  this.showToast('Silakan pilih ukuran terlebih dahulu');
+                  this.notifySizeRequired();
                   return;
               }
               const max = this.currentMaxStock;
               if (max <= 0) {
-                  this.showToast('Maaf, stok produk untuk ukuran ini sedang habis');
+                  this.showToast('Maaf, stok produk untuk ukuran ini sedang habis', 'warning');
                   return;
               }
               if (this.quantity > max) {
                   this.quantity = max;
-                  this.showToast('Jumlah pesanan disesuaikan dengan sisa stok (' + max + ' pcs)');
+                  this.showToast('Jumlah pesanan disesuaikan dengan sisa stok (' + max + ' pcs)', 'warning');
                   return;
               }
 
@@ -242,10 +260,14 @@
          x-transition:leave="transition ease-in duration-200 transform"
          x-transition:leave-start="opacity-100 translate-y-0 scale-100"
          x-transition:leave-end="opacity-0 translate-y-4 scale-95"
-         class="fixed bottom-6 right-6 z-50 bg-[#1D1714] text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border border-[#3A3029]/80 backdrop-blur-md">
-        <div class="w-6 h-6 rounded-full bg-[#B58742]/20 flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4 text-[#D8AB64]" fill="currentColor" viewBox="0 0 20 20">
+         :class="toastType === 'warning' ? 'bg-rose-950 border-rose-700/80' : 'bg-[#1D1714] border-[#3A3029]/80'"
+         class="fixed bottom-6 right-6 z-50 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border backdrop-blur-md">
+        <div :class="toastType === 'warning' ? 'bg-rose-500/20' : 'bg-[#B58742]/20'" class="w-6 h-6 rounded-full flex items-center justify-center shrink-0">
+            <svg x-show="toastType !== 'warning'" class="w-4 h-4 text-[#D8AB64]" fill="currentColor" viewBox="0 0 20 20">
                 <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+            </svg>
+            <svg x-show="toastType === 'warning'" class="w-4 h-4 text-rose-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
             </svg>
         </div>
         <span x-text="toastMessage" class="text-xs sm:text-sm font-medium"></span>
@@ -385,9 +407,10 @@
                             <p class="text-[11px] text-stone-500">Kain batik siap dijahit sesuai model pakaian yang Anda inginkan.</p>
                         </div>
                     @else
-                        <div class="space-y-3 pt-1">
+                        <div x-ref="sizeSelectorBox"
+                             :class="sizeError ? 'rounded-2xl border border-rose-300 bg-rose-50/70 p-3.5 space-y-3 transition-all' : 'space-y-3 pt-1 transition-all'">
                             <div class="flex items-center justify-between text-xs sm:text-sm font-semibold">
-                                <span class="text-stone-900 font-bold">Pilih Ukuran</span>
+                                <span class="text-stone-900 font-bold">Pilih Ukuran <span class="text-rose-500">*</span></span>
                                 <button type="button"
                                         @click="guideOpen = true; document.getElementById('panduan-ukuran-card')?.scrollIntoView({ behavior: 'smooth' })"
                                         class="text-stone-700 hover:text-stone-950 flex items-center gap-1.5 transition text-xs font-medium cursor-pointer">
@@ -415,6 +438,18 @@
                                         @endif
                                     </button>
                                 @endforeach
+                            </div>
+
+                            <!-- Inline Size Warning Notification -->
+                            <div x-show="sizeError" x-transition
+                                 class="flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs font-medium text-rose-700 shadow-2xs">
+                                <div class="flex items-center gap-2">
+                                    <svg class="h-4 w-4 shrink-0 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+                                    </svg>
+                                    <span x-text="sizeError"></span>
+                                </div>
+                                <button type="button" @click="sizeError = ''" class="shrink-0 text-rose-400 hover:text-rose-700" aria-label="Tutup peringatan ukuran">✕</button>
                             </div>
 
                             <!-- Dynamic Size Subtext -->
@@ -445,22 +480,24 @@
                         </div>
 
                         <!-- Primary CTA Button: Tambah ke Keranjang -->
-                        <button @click="addToCart(false)"
-                                :disabled="isAdding || totalStock <= 0 || (selectedSize && currentMaxStock <= 0)"
-                                :class="totalStock <= 0 || (selectedSize && currentMaxStock <= 0) ? 'bg-stone-300 text-stone-500 cursor-not-allowed shadow-none' : 'bg-[#201A17] hover:bg-stone-800 text-white shadow-md cursor-pointer'"
+                        <button type="button"
+                                @click="addToCart(false)"
+                                :disabled="isAdding || isOutOfStock"
+                                :class="isOutOfStock ? 'bg-stone-300 text-stone-500 cursor-not-allowed shadow-none' : 'bg-[#201A17] hover:bg-stone-800 text-white shadow-md cursor-pointer'"
                                 class="flex-1 py-3.5 px-6 rounded-xl font-semibold text-xs sm:text-sm transition duration-200 flex items-center justify-center gap-2">
                             <svg class="w-4 h-4 text-stone-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25c-.669 0-1.189-.578-1.119-1.243l1.263-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                             </svg>
-                            <span x-text="totalStock <= 0 || (selectedSize && currentMaxStock <= 0) ? 'Stok Habis' : (isAdding ? 'Memproses...' : 'Tambah ke Keranjang')"></span>
+                            <span x-text="isOutOfStock ? 'Stok Habis' : (isAdding ? 'Memproses...' : 'Tambah ke Keranjang')"></span>
                         </button>
                     </div>
 
                     <!-- Secondary Row: Beli Sekarang & WhatsApp -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                        <button @click="addToCart(true)"
-                                :disabled="isAdding || totalStock <= 0 || (selectedSize && currentMaxStock <= 0)"
-                                :class="totalStock <= 0 || (selectedSize && currentMaxStock <= 0) ? 'bg-stone-200 text-stone-400 cursor-not-allowed shadow-none' : 'bg-[#EFE8DD] hover:bg-[#E5DBCB] text-stone-900 cursor-pointer shadow-2xs'"
+                        <button type="button"
+                                @click="addToCart(true)"
+                                :disabled="isAdding || isOutOfStock"
+                                :class="isOutOfStock ? 'bg-stone-200 text-stone-400 cursor-not-allowed shadow-none' : 'bg-[#EFE8DD] hover:bg-[#E5DBCB] text-stone-900 cursor-pointer shadow-2xs'"
                                 class="py-3 px-4 rounded-xl font-bold text-xs sm:text-sm transition text-center">
                             Beli Sekarang
                         </button>

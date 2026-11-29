@@ -47,7 +47,9 @@ class RajaOngkirController extends Controller
     public function districts(Request $request): JsonResponse
     {
         $cityId = $request->query('city_id') ? (int) $request->query('city_id') : null;
-        $districts = $cityId ? $this->rajaOngkirService->getDistricts($cityId) : [];
+        $cityName = $request->query('city_name') ? trim((string) $request->query('city_name')) : null;
+        $provinceName = $request->query('province_name') ? trim((string) $request->query('province_name')) : null;
+        $districts = $cityId ? $this->rajaOngkirService->getDistricts($cityId, $cityName, $provinceName) : [];
 
         return response()->json([
             'success' => true,
@@ -126,9 +128,80 @@ class RajaOngkirController extends Controller
             });
         }
 
-        // Fallback: If no postal code found via API search, check city's default postal code
+        // Fallback 1: If Komerce searchDestination is rate-limited/empty, resolve postal codes via OpenStreetMap Nominatim
+        if (empty($items) && $districtName !== '' && ! app()->runningUnitTests()) {
+            $nomQuery = trim($districtName.($cleanedCityName !== '' ? ', '.$cleanedCityName : '').', Indonesia');
+            $nomCacheKey = 'nominatim_postal_'.md5(strtolower($nomQuery));
+            $nomItems = \Illuminate\Support\Facades\Cache::get($nomCacheKey);
+
+            if (! is_array($nomItems)) {
+                $nomItems = [];
+                try {
+                    $nomResp = \Illuminate\Support\Facades\Http::withHeaders([
+                        'User-Agent' => 'WebsiteBatik-App/1.0 (contact@websitebatik.test)',
+                        'Accept-Language' => 'id',
+                    ])->timeout(5)->get('https://nominatim.openstreetmap.org/search', [
+                        'format' => 'json',
+                        'q' => $nomQuery,
+                        'countrycodes' => 'id',
+                        'addressdetails' => 1,
+                        'limit' => 15,
+                    ]);
+
+                    if ($nomResp->successful() && is_array($nomResp->json())) {
+                        foreach ($nomResp->json() as $row) {
+                            $addr = $row['address'] ?? [];
+                            $zip = trim((string) ($addr['postcode'] ?? ''));
+                            if (! preg_match('/^[0-9]{5}$/', $zip)) {
+                                continue;
+                            }
+                            $sub = trim((string) ($addr['village'] ?? $addr['suburb'] ?? $addr['neighbourhood'] ?? $addr['quarter'] ?? ''));
+                            $nomItems[] = [
+                                'postal_code' => $zip,
+                                'subdistrict' => $sub,
+                                'district' => $districtName,
+                                'city' => $cityName,
+                                'label' => $sub ? "{$zip} ({$sub})" : $zip,
+                            ];
+                        }
+                        if (! empty($nomItems)) {
+                            \Illuminate\Support\Facades\Cache::put($nomCacheKey, $nomItems, 86400);
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    // Non-blocking fallback
+                }
+            }
+
+            foreach ($nomItems as $nItem) {
+                $zip = $nItem['postal_code'];
+                $sub = $nItem['subdistrict'];
+                $combinationKey = $zip.'_'.strtolower($sub);
+                if (! isset($seenCombinations[$combinationKey])) {
+                    $seenCombinations[$combinationKey] = true;
+                    if (! in_array($zip, $uniqueZipCodes, true)) {
+                        $uniqueZipCodes[] = $zip;
+                    }
+                    $items[] = $nItem;
+                }
+            }
+
+            if (! empty($items)) {
+                usort($items, function ($a, $b) {
+                    $numA = (int) $a['postal_code'];
+                    $numB = (int) $b['postal_code'];
+
+                    return $numA !== $numB ? ($numA <=> $numB) : strcasecmp($a['subdistrict'], $b['subdistrict']);
+                });
+            }
+        }
+
+        // Fallback 2: Check city's default postal code across both live and fallback city datasets
         if (empty($items) && $cityId) {
-            $cities = $this->rajaOngkirService->getCities();
+            $cities = array_merge(
+                $this->rajaOngkirService->getCities(),
+                $this->rajaOngkirService->getFallbackCities()
+            );
             foreach ($cities as $c) {
                 if ((int) ($c['city_id'] ?? 0) === $cityId && ! empty($c['postal_code'])) {
                     $uniqueZipCodes[] = (string) $c['postal_code'];
