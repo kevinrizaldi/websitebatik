@@ -32,14 +32,6 @@
                     Kelola daftar kategori produk batik di toko Hamzah Style.
                 </p>
             </div>
-
-            {{-- Action Button --}}
-            <div class="shrink-0">
-                <a href="#quickCreateSection" class="inline-flex items-center gap-2 rounded-xl bg-[#1E1B18] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-black">
-                    <span>+</span>
-                    <span>Tambah Kategori Baru</span>
-                </a>
-            </div>
         </div>
 
         {{-- 3 METRIC CARDS --}}
@@ -153,7 +145,7 @@
                                     <img src="{{ $kat->gambar_url }}" alt="{{ $kat->nama_kategori }}" class="h-full w-full object-cover">
                                 @else
                                     <div class="h-full w-full bg-[#FAF0E4] flex flex-col items-center justify-center text-xs font-bold text-[#A86544] p-2 text-center">
-                                        
+
                                         <span class="truncate max-w-full text-[11px]">{{ $kat->nama_kategori }}</span>
                                     </div>
                                 @endif
@@ -229,11 +221,11 @@
                 <div class="rounded-2xl border border-[#EFECE6] bg-white p-6 shadow-2xs space-y-5">
                     <div class="flex items-center justify-between pb-3 border-b border-[#EFECE6]">
                         <div>
-                            <h3 class="text-sm font-bold text-[#1E1B18]">Tambah Kategori Cepat</h3>
+                            <h3 class="text-[20px] font-bold text-[#1E1B18]">Tambah Kategori Cepat</h3>
                             <p class="text-[11px] text-stone-400 mt-0.5">Definisikan kelompok busana atau produk baru.</p>
                         </div>
                         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FAF7F2] text-stone-600">
-                            
+
                         </span>
                     </div>
 
@@ -281,7 +273,7 @@
                             <label class="group relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#E8D9C5] bg-[#FAF0E4]/40 p-5 text-center cursor-pointer hover:bg-[#FAF0E4]/70 transition">
                                 <input type="file" name="gambar" accept="image/jpeg,image/png,image/jpg,image/webp" class="sr-only" onchange="previewUploadImage(this)">
                                 <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#E8D9C5] text-stone-600 shadow-2xs mb-2">
-                                    
+
                                 </div>
                                 <p id="uploadPromptText" class="text-xs font-bold text-[#1E1B18]">Pilih Foto Kategori</p>
                                 <p class="text-[10px] text-stone-400 mt-0.5">JPG, WebP hingga 5MB (Aspek 1:1)</p>
@@ -308,14 +300,6 @@
                             <span>Simpan Kategori</span>
                         </button>
                     </form>
-
-                    {{-- NOTE CALLOUT AT BOTTOM --}}
-                    <div class="rounded-xl border border-[#E8D9C5] bg-[#FAF0E4]/60 p-3.5 flex items-start gap-2.5 text-xs text-[#5A544E]">
-                        
-                        <p class="text-[11px] leading-relaxed">
-                            Kategori yang disimpan akan langsung ditampilkan di etalase toko <strong class="text-[#1E1B18]">Hamzah Style</strong>.
-                        </p>
-                    </div>
                 </div>
             </div>
         </div>
