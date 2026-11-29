@@ -26,7 +26,7 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             'jenis_kelamin' => ['nullable', 'string', 'in:Laki-laki,Perempuan'],
             'tanggal_lahir' => ['nullable', 'string', 'max:50'],
         ];
@@ -36,6 +36,7 @@ class ProfileUpdateRequest extends FormRequest
     {
         return [
             'name.regex' => 'Nama tidak boleh menggunakan simbol.',
+            'phone.regex' => 'Nomor telepon harus diawali 08 atau +62 (10-15 digit).',
         ];
     }
 }

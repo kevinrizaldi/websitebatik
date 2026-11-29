@@ -60,13 +60,13 @@ class AlamatController extends Controller
             $request->merge(['label_alamat' => null]);
         }
         if ($request->has('no_telepon')) {
-            $request->merge(['no_telepon' => preg_replace('/\D/', '', (string) $request->input('no_telepon'))]);
+            $request->merge(['no_telepon' => preg_replace('/[^\d+]/', '', (string) $request->input('no_telepon'))]);
         }
 
         $validated = $request->validate([
             'label_alamat' => ['nullable', 'string', 'max:100', 'regex:/^[\pL0-9\s.,\-()]+$/u'],
             'penerima' => ['required', 'string', 'max:255', 'regex:/^[\pL\s\'.()\-]+$/u'],
-            'no_telepon' => ['required', 'string', 'regex:/^[0-9]{10,15}$/'],
+            'no_telepon' => ['required', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             'alamat_lengkap' => ['required', 'string', 'max:1000', 'regex:/^[\pL0-9\s.,\/\-()\[\]#&\'":;]+$/u'],
             'detail_lainnya' => ['nullable', 'string', 'max:255'],
             'kota' => ['required', 'string', 'max:100', 'regex:/^[\pL\s.,\-()]+$/u'],
@@ -84,7 +84,7 @@ class AlamatController extends Controller
             'penerima.regex' => 'Nama penerima hanya boleh berupa huruf, spasi, titik, tanda petik, atau tanda kurung.',
             'label_alamat.regex' => 'Label alamat hanya boleh berupa huruf, angka, titik, dan spasi.',
             'no_telepon.required' => 'Nomor WhatsApp / HP wajib diisi.',
-            'no_telepon.regex' => 'Nomor WhatsApp / HP hanya boleh berisi angka (10 sampai 15 digit).',
+            'no_telepon.regex' => 'Nomor WhatsApp / HP harus diawali 08 atau +62 (10 sampai 15 digit).',
             'alamat_lengkap.required' => 'Alamat lengkap wajib diisi.',
             'alamat_lengkap.regex' => 'Alamat lengkap tidak boleh mengandung simbol khusus yang tidak wajar.',
             'kota.required' => 'Kabupaten / Kota wajib diisi.',
@@ -154,13 +154,13 @@ class AlamatController extends Controller
             $request->merge(['label_alamat' => null]);
         }
         if ($request->has('no_telepon')) {
-            $request->merge(['no_telepon' => preg_replace('/\D/', '', (string) $request->input('no_telepon'))]);
+            $request->merge(['no_telepon' => preg_replace('/[^\d+]/', '', (string) $request->input('no_telepon'))]);
         }
 
         $validated = $request->validate([
             'label_alamat' => ['nullable', 'string', 'max:100', 'regex:/^[\pL0-9\s.,\-()]+$/u'],
             'penerima' => ['required', 'string', 'max:255', 'regex:/^[\pL\s\'.()\-]+$/u'],
-            'no_telepon' => ['required', 'string', 'regex:/^[0-9]{10,15}$/'],
+            'no_telepon' => ['required', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             'alamat_lengkap' => ['required', 'string', 'max:1000', 'regex:/^[\pL0-9\s.,\/\-()\[\]#&\'":;]+$/u'],
             'detail_lainnya' => ['nullable', 'string', 'max:255'],
             'kota' => ['required', 'string', 'max:100', 'regex:/^[\pL\s.,\-()]+$/u'],
@@ -178,7 +178,7 @@ class AlamatController extends Controller
             'penerima.regex' => 'Nama penerima hanya boleh berupa huruf, spasi, titik, tanda petik, atau tanda kurung.',
             'label_alamat.regex' => 'Label alamat hanya boleh berupa huruf, angka, titik, dan spasi.',
             'no_telepon.required' => 'Nomor WhatsApp / HP wajib diisi.',
-            'no_telepon.regex' => 'Nomor WhatsApp / HP hanya boleh berisi angka (10 sampai 15 digit).',
+            'no_telepon.regex' => 'Nomor WhatsApp / HP harus diawali 08 atau +62 (10 sampai 15 digit).',
             'alamat_lengkap.required' => 'Alamat lengkap wajib diisi.',
             'alamat_lengkap.regex' => 'Alamat lengkap tidak boleh mengandung simbol khusus yang tidak wajar.',
             'kota.required' => 'Kabupaten / Kota wajib diisi.',

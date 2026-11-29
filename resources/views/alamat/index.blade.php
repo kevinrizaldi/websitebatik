@@ -133,11 +133,11 @@
                             <label class="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-500">Nomor Telepon <span class="text-rose-500">*</span></label>
                             <input type="tel"
                                    x-ref="phoneInput"
-                                   inputmode="numeric"
-                                   maxlength="15"
+                                   inputmode="tel"
+                                   maxlength="16"
                                    x-model="addrForm.phone"
-                                   @input="addrForm.phone = addrForm.phone.replace(/\D/g, ''); formErrors = []"
-                                   placeholder="Nomor Telepon (08xxxxxxxxxx)"
+                                   @input="addrForm.phone = addrForm.phone.replace(/[^\d+]/g, ''); formErrors = []"
+                                   placeholder="Nomor Telepon (08xxxxxxxxxx atau +62...)"
                                    class="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm focus:border-stone-400 focus:outline-none">
                         </div>
                     </div>
@@ -1091,8 +1091,8 @@
                         this.showFormError('Nomor telepon wajib diisi.', 'phoneInput');
                         return;
                     }
-                    if (!/^[0-9]{10,15}$/.test(ph)) {
-                        this.showFormError('Nomor telepon hanya boleh berisi angka (10 - 15 digit).', 'phoneInput');
+                    if (!/^(\+62|62|08)[0-9]{8,13}$/.test(ph)) {
+                        this.showFormError('Nomor telepon harus diawali 08 atau +62 (10 - 15 digit).', 'phoneInput');
                         return;
                     }
                     if (!provId) {

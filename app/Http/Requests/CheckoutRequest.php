@@ -34,7 +34,7 @@ class CheckoutRequest extends FormRequest
     {
         return [
             'customer_name' => ['required', 'string', 'max:255', 'regex:/^[\pL0-9\s\'.()\-]+$/u'],
-            'phone' => ['required', 'string', 'regex:/^[0-9+\- ]{10,20}$/'],
+            'phone' => ['required', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             'address' => ['required', 'string', 'max:1000', 'regex:/^[\pL0-9\s.,\/\-()\[\]#&\'":;]+$/u'],
             'payment_method' => ['nullable', 'string', 'max:100'],
             'shipping_option' => ['nullable', 'string', 'max:100'],
@@ -63,7 +63,7 @@ class CheckoutRequest extends FormRequest
             'customer_name.required' => 'Nama penerima wajib diisi.',
             'customer_name.regex' => 'Nama penerima hanya boleh berupa huruf, spasi, titik, atau tanda petik.',
             'phone.required' => 'Nomor WhatsApp / HP wajib diisi.',
-            'phone.regex' => 'Nomor WhatsApp / HP harus berupa nomor telepon yang valid.',
+            'phone.regex' => 'Nomor WhatsApp / HP harus diawali 08 atau +62 (10 sampai 15 digit).',
             'address.required' => 'Alamat pengiriman wajib diisi.',
             'address.regex' => 'Alamat pengiriman tidak boleh mengandung simbol khusus yang tidak valid.',
             'notes.regex' => 'Catatan pesanan mengandung simbol yang tidak diperbolehkan.',
