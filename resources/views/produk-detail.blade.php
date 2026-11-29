@@ -10,6 +10,7 @@
     $deskripsiProduk = $produk->deskripsi ?: 'Koleksi batik berkualitas tinggi yang nyaman dipakai untuk sehari-hari maupun acara formal.';
     $gambarProduk = $produk ? $produk->gambar_url : asset('images/beranda/folded-shirts.jpg');
     $stokProduk = (int) ($produk->stok ?? 0);
+    $produkTerjual = (int) ($produk->terjual ?? 0);
     $isKain = str_contains(strtolower($kategoriProduk), 'kain');
     $stokUkuranArray = $produk ? $produk->getStokUkuranArray() : ['All Size' => $stokProduk];
 
@@ -362,6 +363,11 @@
                                 <span>Belum ada ulasan</span>
                             </div>
                         @endif
+
+                        <span class="text-stone-300">|</span>
+                        <div class="text-stone-600 font-medium">
+                            <span class="font-bold text-stone-900">{{ number_format($produkTerjual, 0, ',', '.') }}</span> Terjual
+                        </div>
                     </div>
 
                     <!-- Price Card -->
