@@ -1,0 +1,5316 @@
+{
+    "provinces": [
+        {
+            "starter_id": 1,
+            "komerce_id": 1,
+            "name": "Bali"
+        },
+        {
+            "starter_id": 2,
+            "komerce_id": 2,
+            "name": "Bangka Belitung"
+        },
+        {
+            "starter_id": 3,
+            "komerce_id": 11,
+            "name": "Banten"
+        },
+        {
+            "starter_id": 4,
+            "komerce_id": 4,
+            "name": "Bengkulu"
+        },
+        {
+            "starter_id": 5,
+            "komerce_id": 19,
+            "name": "DI Yogyakarta"
+        },
+        {
+            "starter_id": 6,
+            "komerce_id": 10,
+            "name": "DKI Jakarta"
+        },
+        {
+            "starter_id": 7,
+            "komerce_id": 7,
+            "name": "Gorontalo"
+        },
+        {
+            "starter_id": 8,
+            "komerce_id": 8,
+            "name": "Jambi"
+        },
+        {
+            "starter_id": 9,
+            "komerce_id": 5,
+            "name": "Jawa Barat"
+        },
+        {
+            "starter_id": 10,
+            "komerce_id": 12,
+            "name": "Jawa Tengah"
+        },
+        {
+            "starter_id": 11,
+            "komerce_id": 18,
+            "name": "Jawa Timur"
+        },
+        {
+            "starter_id": 12,
+            "komerce_id": 12,
+            "name": "Kalimantan Barat"
+        },
+        {
+            "starter_id": 13,
+            "komerce_id": 13,
+            "name": "Kalimantan Selatan"
+        },
+        {
+            "starter_id": 14,
+            "komerce_id": 14,
+            "name": "Kalimantan Tengah"
+        },
+        {
+            "starter_id": 15,
+            "komerce_id": 15,
+            "name": "Kalimantan Timur"
+        },
+        {
+            "starter_id": 16,
+            "komerce_id": 16,
+            "name": "Kalimantan Utara"
+        },
+        {
+            "starter_id": 17,
+            "komerce_id": 17,
+            "name": "Kepulauan Riau"
+        },
+        {
+            "starter_id": 18,
+            "komerce_id": 18,
+            "name": "Lampung"
+        },
+        {
+            "starter_id": 19,
+            "komerce_id": 19,
+            "name": "Maluku"
+        },
+        {
+            "starter_id": 20,
+            "komerce_id": 20,
+            "name": "Maluku Utara"
+        },
+        {
+            "starter_id": 21,
+            "komerce_id": 21,
+            "name": "Nanggroe Aceh Darussalam (NAD)"
+        },
+        {
+            "starter_id": 22,
+            "komerce_id": 22,
+            "name": "Nusa Tenggara Barat (NTB)"
+        },
+        {
+            "starter_id": 23,
+            "komerce_id": 23,
+            "name": "Nusa Tenggara Timur (NTT)"
+        },
+        {
+            "starter_id": 24,
+            "komerce_id": 24,
+            "name": "Papua"
+        },
+        {
+            "starter_id": 25,
+            "komerce_id": 25,
+            "name": "Papua Barat"
+        },
+        {
+            "starter_id": 26,
+            "komerce_id": 26,
+            "name": "Riau"
+        },
+        {
+            "starter_id": 27,
+            "komerce_id": 27,
+            "name": "Sulawesi Barat"
+        },
+        {
+            "starter_id": 28,
+            "komerce_id": 28,
+            "name": "Sulawesi Selatan"
+        },
+        {
+            "starter_id": 29,
+            "komerce_id": 29,
+            "name": "Sulawesi Tengah"
+        },
+        {
+            "starter_id": 30,
+            "komerce_id": 30,
+            "name": "Sulawesi Tenggara"
+        },
+        {
+            "starter_id": 31,
+            "komerce_id": 31,
+            "name": "Sulawesi Utara"
+        },
+        {
+            "starter_id": 32,
+            "komerce_id": 32,
+            "name": "Sumatera Barat"
+        },
+        {
+            "starter_id": 33,
+            "komerce_id": 33,
+            "name": "Sumatera Selatan"
+        },
+        {
+            "starter_id": 34,
+            "komerce_id": 34,
+            "name": "Sumatera Utara"
+        }
+    ],
+    "cities": [
+        {
+            "city_id": 170,
+            "starter_province_id": 1,
+            "komerce_province_id": 1,
+            "province_name": "Bali",
+            "type": "Kabupaten",
+            "city_name": "Jembrana",
+            "postal_code": "82218",
+            "districts": []
+        },
+        {
+            "city_id": 447,
+            "starter_province_id": 1,
+            "komerce_province_id": 1,
+            "province_name": "Bali",
+            "type": "Kabupaten",
+            "city_name": "Tabanan",
+            "postal_code": "82111",
+            "districts": []
+        },
+        {
+            "city_id": 17,
+            "starter_province_id": 1,
+            "komerce_province_id": 1,
+            "province_name": "Bali",
+            "type": "Kabupaten",
+            "city_name": "Badung",
+            "postal_code": "80351",
+            "districts": []
+        },
+        {
+            "city_id": 128,
+            "starter_province_id": 1,
+            "komerce_province_id": 1,
+            "province_name": "Bali",
+            "type": "Kabupaten",
+            "city_name": "Gianyar",
+            "postal_code": "80511",
+            "districts": []
+        },
+        {
+            "city_id": 207,
+            "starter_province_id": 1,
+            "komerce_province_id": 1,
+            "province_name": "Bali",
+            "type": "Kabupaten",
+            "city_name": "Klungkung",
+            "postal_code": "80711",
+            "districts": []
+        },
+        {
+            "city_id": 32,
+            "starter_province_id": 1,
+            "komerce_province_id": 1,
+            "province_name": "Bali",
+            "type": "Kabupaten",
+            "city_name": "Bangli",
+            "postal_code": "80614",
+            "districts": []
+        },
+        {
+            "city_id": 197,
+            "starter_province_id": 1,
+            "komerce_province_id": 1,
+            "province_name": "Bali",
+            "type": "Kabupaten",
+            "city_name": "Karang Asem",
+            "postal_code": "80811",
+            "districts": []
+        },
+        {
+            "city_id": 94,
+            "starter_province_id": 1,
+            "komerce_province_id": 1,
+            "province_name": "Bali",
+            "type": "Kabupaten",
+            "city_name": "Buleleng",
+            "postal_code": "81111",
+            "districts": []
+        },
+        {
+            "city_id": 114,
+            "starter_province_id": 1,
+            "komerce_province_id": 1,
+            "province_name": "Bali",
+            "type": "Kota",
+            "city_name": "Denpasar",
+            "postal_code": "80227",
+            "districts": []
+        },
+        {
+            "city_id": 1901,
+            "starter_province_id": 2,
+            "komerce_province_id": 2,
+            "province_name": "Bangka Belitung",
+            "type": "Kabupaten",
+            "city_name": "Bangka",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1902,
+            "starter_province_id": 2,
+            "komerce_province_id": 2,
+            "province_name": "Bangka Belitung",
+            "type": "Kabupaten",
+            "city_name": "Belitung",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1903,
+            "starter_province_id": 2,
+            "komerce_province_id": 2,
+            "province_name": "Bangka Belitung",
+            "type": "Kabupaten",
+            "city_name": "Bangka Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1904,
+            "starter_province_id": 2,
+            "komerce_province_id": 2,
+            "province_name": "Bangka Belitung",
+            "type": "Kabupaten",
+            "city_name": "Bangka Tengah",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1905,
+            "starter_province_id": 2,
+            "komerce_province_id": 2,
+            "province_name": "Bangka Belitung",
+            "type": "Kabupaten",
+            "city_name": "Bangka Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1906,
+            "starter_province_id": 2,
+            "komerce_province_id": 2,
+            "province_name": "Bangka Belitung",
+            "type": "Kabupaten",
+            "city_name": "Belitung Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1971,
+            "starter_province_id": 2,
+            "komerce_province_id": 2,
+            "province_name": "Bangka Belitung",
+            "type": "Kota",
+            "city_name": "Pangkal Pinang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3601,
+            "starter_province_id": 3,
+            "komerce_province_id": 11,
+            "province_name": "Banten",
+            "type": "Kabupaten",
+            "city_name": "Pandeglang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3602,
+            "starter_province_id": 3,
+            "komerce_province_id": 11,
+            "province_name": "Banten",
+            "type": "Kabupaten",
+            "city_name": "Lebak",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 455,
+            "starter_province_id": 3,
+            "komerce_province_id": 11,
+            "province_name": "Banten",
+            "type": "Kabupaten",
+            "city_name": "Tangerang",
+            "postal_code": "15111",
+            "districts": []
+        },
+        {
+            "city_id": 402,
+            "starter_province_id": 3,
+            "komerce_province_id": 11,
+            "province_name": "Banten",
+            "type": "Kabupaten",
+            "city_name": "Serang",
+            "postal_code": "42111",
+            "districts": []
+        },
+        {
+            "city_id": 455,
+            "starter_province_id": 3,
+            "komerce_province_id": 11,
+            "province_name": "Banten",
+            "type": "Kota",
+            "city_name": "Tangerang",
+            "postal_code": "15111",
+            "districts": []
+        },
+        {
+            "city_id": 102,
+            "starter_province_id": 3,
+            "komerce_province_id": 11,
+            "province_name": "Banten",
+            "type": "Kota",
+            "city_name": "Cilegon",
+            "postal_code": "42417",
+            "districts": []
+        },
+        {
+            "city_id": 402,
+            "starter_province_id": 3,
+            "komerce_province_id": 11,
+            "province_name": "Banten",
+            "type": "Kota",
+            "city_name": "Serang",
+            "postal_code": "42111",
+            "districts": []
+        },
+        {
+            "city_id": 456,
+            "starter_province_id": 3,
+            "komerce_province_id": 11,
+            "province_name": "Banten",
+            "type": "Kota",
+            "city_name": "Tangerang Selatan",
+            "postal_code": "15310",
+            "districts": []
+        },
+        {
+            "city_id": 1701,
+            "starter_province_id": 4,
+            "komerce_province_id": 4,
+            "province_name": "Bengkulu",
+            "type": "Kabupaten",
+            "city_name": "Bengkulu Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1702,
+            "starter_province_id": 4,
+            "komerce_province_id": 4,
+            "province_name": "Bengkulu",
+            "type": "Kabupaten",
+            "city_name": "Rejang Lebong",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1703,
+            "starter_province_id": 4,
+            "komerce_province_id": 4,
+            "province_name": "Bengkulu",
+            "type": "Kabupaten",
+            "city_name": "Bengkulu Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1704,
+            "starter_province_id": 4,
+            "komerce_province_id": 4,
+            "province_name": "Bengkulu",
+            "type": "Kabupaten",
+            "city_name": "Kaur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1705,
+            "starter_province_id": 4,
+            "komerce_province_id": 4,
+            "province_name": "Bengkulu",
+            "type": "Kabupaten",
+            "city_name": "Seluma",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1706,
+            "starter_province_id": 4,
+            "komerce_province_id": 4,
+            "province_name": "Bengkulu",
+            "type": "Kabupaten",
+            "city_name": "Mukomuko",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1707,
+            "starter_province_id": 4,
+            "komerce_province_id": 4,
+            "province_name": "Bengkulu",
+            "type": "Kabupaten",
+            "city_name": "Lebong",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1708,
+            "starter_province_id": 4,
+            "komerce_province_id": 4,
+            "province_name": "Bengkulu",
+            "type": "Kabupaten",
+            "city_name": "Kepahiang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1709,
+            "starter_province_id": 4,
+            "komerce_province_id": 4,
+            "province_name": "Bengkulu",
+            "type": "Kabupaten",
+            "city_name": "Bengkulu Tengah",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1771,
+            "starter_province_id": 4,
+            "komerce_province_id": 4,
+            "province_name": "Bengkulu",
+            "type": "Kota",
+            "city_name": "Bengkulu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 210,
+            "starter_province_id": 5,
+            "komerce_province_id": 19,
+            "province_name": "DI Yogyakarta",
+            "type": "Kabupaten",
+            "city_name": "Kulon Progo",
+            "postal_code": "55611",
+            "districts": []
+        },
+        {
+            "city_id": 39,
+            "starter_province_id": 5,
+            "komerce_province_id": 19,
+            "province_name": "DI Yogyakarta",
+            "type": "Kabupaten",
+            "city_name": "Bantul",
+            "postal_code": "55711",
+            "districts": []
+        },
+        {
+            "city_id": 135,
+            "starter_province_id": 5,
+            "komerce_province_id": 19,
+            "province_name": "DI Yogyakarta",
+            "type": "Kabupaten",
+            "city_name": "Gunung Kidul",
+            "postal_code": "55812",
+            "districts": []
+        },
+        {
+            "city_id": 419,
+            "starter_province_id": 5,
+            "komerce_province_id": 19,
+            "province_name": "DI Yogyakarta",
+            "type": "Kabupaten",
+            "city_name": "Sleman",
+            "postal_code": "55511",
+            "districts": []
+        },
+        {
+            "city_id": 501,
+            "starter_province_id": 5,
+            "komerce_province_id": 19,
+            "province_name": "DI Yogyakarta",
+            "type": "Kota",
+            "city_name": "Yogyakarta",
+            "postal_code": "55111",
+            "districts": []
+        },
+        {
+            "city_id": 141,
+            "starter_province_id": 6,
+            "komerce_province_id": 10,
+            "province_name": "DKI Jakarta",
+            "type": "Kabupaten",
+            "city_name": "Kepulauan Seribu",
+            "postal_code": "14510",
+            "districts": []
+        },
+        {
+            "city_id": 153,
+            "starter_province_id": 6,
+            "komerce_province_id": 10,
+            "province_name": "DKI Jakarta",
+            "type": "Kota",
+            "city_name": "Jakarta Selatan",
+            "postal_code": "12110",
+            "districts": []
+        },
+        {
+            "city_id": 154,
+            "starter_province_id": 6,
+            "komerce_province_id": 10,
+            "province_name": "DKI Jakarta",
+            "type": "Kota",
+            "city_name": "Jakarta Timur",
+            "postal_code": "13330",
+            "districts": []
+        },
+        {
+            "city_id": 152,
+            "starter_province_id": 6,
+            "komerce_province_id": 10,
+            "province_name": "DKI Jakarta",
+            "type": "Kota",
+            "city_name": "Jakarta Pusat",
+            "postal_code": "10540",
+            "districts": []
+        },
+        {
+            "city_id": 151,
+            "starter_province_id": 6,
+            "komerce_province_id": 10,
+            "province_name": "DKI Jakarta",
+            "type": "Kota",
+            "city_name": "Jakarta Barat",
+            "postal_code": "11220",
+            "districts": []
+        },
+        {
+            "city_id": 155,
+            "starter_province_id": 6,
+            "komerce_province_id": 10,
+            "province_name": "DKI Jakarta",
+            "type": "Kota",
+            "city_name": "Jakarta Utara",
+            "postal_code": "14140",
+            "districts": []
+        },
+        {
+            "city_id": 7501,
+            "starter_province_id": 7,
+            "komerce_province_id": 7,
+            "province_name": "Gorontalo",
+            "type": "Kabupaten",
+            "city_name": "Boalemo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7502,
+            "starter_province_id": 7,
+            "komerce_province_id": 7,
+            "province_name": "Gorontalo",
+            "type": "Kabupaten",
+            "city_name": "Gorontalo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7503,
+            "starter_province_id": 7,
+            "komerce_province_id": 7,
+            "province_name": "Gorontalo",
+            "type": "Kabupaten",
+            "city_name": "Pohuwato",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7504,
+            "starter_province_id": 7,
+            "komerce_province_id": 7,
+            "province_name": "Gorontalo",
+            "type": "Kabupaten",
+            "city_name": "Bone Bolango",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7505,
+            "starter_province_id": 7,
+            "komerce_province_id": 7,
+            "province_name": "Gorontalo",
+            "type": "Kabupaten",
+            "city_name": "Gorontalo Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7571,
+            "starter_province_id": 7,
+            "komerce_province_id": 7,
+            "province_name": "Gorontalo",
+            "type": "Kota",
+            "city_name": "Gorontalo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1501,
+            "starter_province_id": 8,
+            "komerce_province_id": 8,
+            "province_name": "Jambi",
+            "type": "Kabupaten",
+            "city_name": "Kerinci",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1502,
+            "starter_province_id": 8,
+            "komerce_province_id": 8,
+            "province_name": "Jambi",
+            "type": "Kabupaten",
+            "city_name": "Merangin",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1503,
+            "starter_province_id": 8,
+            "komerce_province_id": 8,
+            "province_name": "Jambi",
+            "type": "Kabupaten",
+            "city_name": "Sarolangun",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1504,
+            "starter_province_id": 8,
+            "komerce_province_id": 8,
+            "province_name": "Jambi",
+            "type": "Kabupaten",
+            "city_name": "Batang Hari",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1505,
+            "starter_province_id": 8,
+            "komerce_province_id": 8,
+            "province_name": "Jambi",
+            "type": "Kabupaten",
+            "city_name": "Muaro Jambi",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1506,
+            "starter_province_id": 8,
+            "komerce_province_id": 8,
+            "province_name": "Jambi",
+            "type": "Kabupaten",
+            "city_name": "Tanjung Jabung Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1507,
+            "starter_province_id": 8,
+            "komerce_province_id": 8,
+            "province_name": "Jambi",
+            "type": "Kabupaten",
+            "city_name": "Tanjung Jabung Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1508,
+            "starter_province_id": 8,
+            "komerce_province_id": 8,
+            "province_name": "Jambi",
+            "type": "Kabupaten",
+            "city_name": "Tebo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1509,
+            "starter_province_id": 8,
+            "komerce_province_id": 8,
+            "province_name": "Jambi",
+            "type": "Kabupaten",
+            "city_name": "Bungo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1571,
+            "starter_province_id": 8,
+            "komerce_province_id": 8,
+            "province_name": "Jambi",
+            "type": "Kota",
+            "city_name": "Jambi",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1572,
+            "starter_province_id": 8,
+            "komerce_province_id": 8,
+            "province_name": "Jambi",
+            "type": "Kota",
+            "city_name": "Sungai Penuh",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 78,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Bogor",
+            "postal_code": "16119",
+            "districts": []
+        },
+        {
+            "city_id": 424,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Sukabumi",
+            "postal_code": "43111",
+            "districts": []
+        },
+        {
+            "city_id": 3203,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Cianjur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 22,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Bandung",
+            "postal_code": "40111",
+            "districts": []
+        },
+        {
+            "city_id": 3205,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Garut",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 469,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Tasikmalaya",
+            "postal_code": "46116",
+            "districts": []
+        },
+        {
+            "city_id": 3207,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Ciamis",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3208,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Kuningan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 109,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Cirebon",
+            "postal_code": "45116",
+            "districts": []
+        },
+        {
+            "city_id": 3210,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Majalengka",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3211,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Sumedang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3212,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Indramayu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3213,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Subang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3214,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Purwakarta",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3215,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Karawang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 54,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Bekasi",
+            "postal_code": "17121",
+            "districts": []
+        },
+        {
+            "city_id": 24,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Bandung Barat",
+            "postal_code": "40552",
+            "districts": []
+        },
+        {
+            "city_id": 3218,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kabupaten",
+            "city_name": "Pangandaran",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 78,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kota",
+            "city_name": "Bogor",
+            "postal_code": "16119",
+            "districts": []
+        },
+        {
+            "city_id": 424,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kota",
+            "city_name": "Sukabumi",
+            "postal_code": "43111",
+            "districts": []
+        },
+        {
+            "city_id": 22,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kota",
+            "city_name": "Bandung",
+            "postal_code": "40111",
+            "districts": []
+        },
+        {
+            "city_id": 109,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kota",
+            "city_name": "Cirebon",
+            "postal_code": "45116",
+            "districts": []
+        },
+        {
+            "city_id": 54,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kota",
+            "city_name": "Bekasi",
+            "postal_code": "17121",
+            "districts": []
+        },
+        {
+            "city_id": 115,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kota",
+            "city_name": "Depok",
+            "postal_code": "16416",
+            "districts": []
+        },
+        {
+            "city_id": 106,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kota",
+            "city_name": "Cimahi",
+            "postal_code": "40512",
+            "districts": []
+        },
+        {
+            "city_id": 469,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kota",
+            "city_name": "Tasikmalaya",
+            "postal_code": "46116",
+            "districts": []
+        },
+        {
+            "city_id": 3279,
+            "starter_province_id": 9,
+            "komerce_province_id": 5,
+            "province_name": "Jawa Barat",
+            "type": "Kota",
+            "city_name": "Banjar",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 103,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Cilacap",
+            "postal_code": "53211",
+            "districts": []
+        },
+        {
+            "city_id": 41,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Banyumas",
+            "postal_code": "53114",
+            "districts": []
+        },
+        {
+            "city_id": 3303,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Purbalingga",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3304,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Banjarnegara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3305,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Kebumen",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3306,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Purworejo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3307,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Wonosobo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 249,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Magelang",
+            "postal_code": "56133",
+            "districts": []
+        },
+        {
+            "city_id": 92,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Boyolali",
+            "postal_code": "57312",
+            "districts": []
+        },
+        {
+            "city_id": 200,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Klaten",
+            "postal_code": "57411",
+            "districts": []
+        },
+        {
+            "city_id": 427,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Sukoharjo",
+            "postal_code": "57514",
+            "districts": []
+        },
+        {
+            "city_id": 497,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Wonogiri",
+            "postal_code": "57612",
+            "districts": []
+        },
+        {
+            "city_id": 196,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Karanganyar",
+            "postal_code": "57718",
+            "districts": []
+        },
+        {
+            "city_id": 433,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Sragen",
+            "postal_code": "57211",
+            "districts": []
+        },
+        {
+            "city_id": 3315,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Grobogan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3316,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Blora",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3317,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Rembang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 344,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Pati",
+            "postal_code": "59114",
+            "districts": []
+        },
+        {
+            "city_id": 209,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Kudus",
+            "postal_code": "59311",
+            "districts": []
+        },
+        {
+            "city_id": 186,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Jepara",
+            "postal_code": "59411",
+            "districts": []
+        },
+        {
+            "city_id": 3321,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Demak",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 399,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Semarang",
+            "postal_code": "50135",
+            "districts": []
+        },
+        {
+            "city_id": 3323,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Temanggung",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3324,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Kendal",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3325,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Batang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 349,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Pekalongan",
+            "postal_code": "51122",
+            "districts": []
+        },
+        {
+            "city_id": 3327,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Pemalang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 468,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Tegal",
+            "postal_code": "52114",
+            "districts": []
+        },
+        {
+            "city_id": 3329,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kabupaten",
+            "city_name": "Brebes",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 249,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kota",
+            "city_name": "Magelang",
+            "postal_code": "56133",
+            "districts": []
+        },
+        {
+            "city_id": 444,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kota",
+            "city_name": "Surakarta",
+            "postal_code": "57100",
+            "districts": []
+        },
+        {
+            "city_id": 386,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kota",
+            "city_name": "Salatiga",
+            "postal_code": "50711",
+            "districts": []
+        },
+        {
+            "city_id": 399,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kota",
+            "city_name": "Semarang",
+            "postal_code": "50135",
+            "districts": []
+        },
+        {
+            "city_id": 349,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kota",
+            "city_name": "Pekalongan",
+            "postal_code": "51122",
+            "districts": []
+        },
+        {
+            "city_id": 468,
+            "starter_province_id": 10,
+            "komerce_province_id": 12,
+            "province_name": "Jawa Tengah",
+            "type": "Kota",
+            "city_name": "Tegal",
+            "postal_code": "52114",
+            "districts": []
+        },
+        {
+            "city_id": 3501,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Pacitan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3502,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Ponorogo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3503,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Trenggalek",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3504,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Tulungagung",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3505,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Blitar",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 178,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Kediri",
+            "postal_code": "64125",
+            "districts": []
+        },
+        {
+            "city_id": 255,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Malang",
+            "postal_code": "65112",
+            "districts": []
+        },
+        {
+            "city_id": 3508,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Lumajang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 160,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Jember",
+            "postal_code": "68113",
+            "districts": []
+        },
+        {
+            "city_id": 42,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Banyuwangi",
+            "postal_code": "68416",
+            "districts": []
+        },
+        {
+            "city_id": 3511,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Bondowoso",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3512,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Situbondo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3513,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Probolinggo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3514,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Pasuruan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 418,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Sidoarjo",
+            "postal_code": "61219",
+            "districts": []
+        },
+        {
+            "city_id": 3516,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Mojokerto",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3517,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Jombang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3518,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Nganjuk",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 252,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Madiun",
+            "postal_code": "63122",
+            "districts": []
+        },
+        {
+            "city_id": 3520,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Magetan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3521,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Ngawi",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3522,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Bojonegoro",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3523,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Tuban",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3524,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Lamongan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 133,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Gresik",
+            "postal_code": "61115",
+            "districts": []
+        },
+        {
+            "city_id": 3526,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Bangkalan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3527,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Sampang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3528,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Pamekasan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3529,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kabupaten",
+            "city_name": "Sumenep",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 178,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kota",
+            "city_name": "Kediri",
+            "postal_code": "64125",
+            "districts": []
+        },
+        {
+            "city_id": 3572,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kota",
+            "city_name": "Blitar",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 255,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kota",
+            "city_name": "Malang",
+            "postal_code": "65112",
+            "districts": []
+        },
+        {
+            "city_id": 3574,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kota",
+            "city_name": "Probolinggo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3575,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kota",
+            "city_name": "Pasuruan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 3576,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kota",
+            "city_name": "Mojokerto",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 252,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kota",
+            "city_name": "Madiun",
+            "postal_code": "63122",
+            "districts": []
+        },
+        {
+            "city_id": 445,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kota",
+            "city_name": "Surabaya",
+            "postal_code": "60119",
+            "districts": []
+        },
+        {
+            "city_id": 3579,
+            "starter_province_id": 11,
+            "komerce_province_id": 18,
+            "province_name": "Jawa Timur",
+            "type": "Kota",
+            "city_name": "Batu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6101,
+            "starter_province_id": 12,
+            "komerce_province_id": 12,
+            "province_name": "Kalimantan Barat",
+            "type": "Kabupaten",
+            "city_name": "Sambas",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6102,
+            "starter_province_id": 12,
+            "komerce_province_id": 12,
+            "province_name": "Kalimantan Barat",
+            "type": "Kabupaten",
+            "city_name": "Bengkayang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6103,
+            "starter_province_id": 12,
+            "komerce_province_id": 12,
+            "province_name": "Kalimantan Barat",
+            "type": "Kabupaten",
+            "city_name": "Landak",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6104,
+            "starter_province_id": 12,
+            "komerce_province_id": 12,
+            "province_name": "Kalimantan Barat",
+            "type": "Kabupaten",
+            "city_name": "Mempawah",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6105,
+            "starter_province_id": 12,
+            "komerce_province_id": 12,
+            "province_name": "Kalimantan Barat",
+            "type": "Kabupaten",
+            "city_name": "Sanggau",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6106,
+            "starter_province_id": 12,
+            "komerce_province_id": 12,
+            "province_name": "Kalimantan Barat",
+            "type": "Kabupaten",
+            "city_name": "Ketapang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6107,
+            "starter_province_id": 12,
+            "komerce_province_id": 12,
+            "province_name": "Kalimantan Barat",
+            "type": "Kabupaten",
+            "city_name": "Sintang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6108,
+            "starter_province_id": 12,
+            "komerce_province_id": 12,
+            "province_name": "Kalimantan Barat",
+            "type": "Kabupaten",
+            "city_name": "Kapuas Hulu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6109,
+            "starter_province_id": 12,
+            "komerce_province_id": 12,
+            "province_name": "Kalimantan Barat",
+            "type": "Kabupaten",
+            "city_name": "Sekadau",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6110,
+            "starter_province_id": 12,
+            "komerce_province_id": 12,
+            "province_name": "Kalimantan Barat",
+            "type": "Kabupaten",
+            "city_name": "Melawi",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6111,
+            "starter_province_id": 12,
+            "komerce_province_id": 12,
+            "province_name": "Kalimantan Barat",
+            "type": "Kabupaten",
+            "city_name": "Kayong Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6112,
+            "starter_province_id": 12,
+            "komerce_province_id": 12,
+            "province_name": "Kalimantan Barat",
+            "type": "Kabupaten",
+            "city_name": "Kubu Raya",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6171,
+            "starter_province_id": 12,
+            "komerce_province_id": 12,
+            "province_name": "Kalimantan Barat",
+            "type": "Kota",
+            "city_name": "Pontianak",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6172,
+            "starter_province_id": 12,
+            "komerce_province_id": 12,
+            "province_name": "Kalimantan Barat",
+            "type": "Kota",
+            "city_name": "Singkawang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6301,
+            "starter_province_id": 13,
+            "komerce_province_id": 13,
+            "province_name": "Kalimantan Selatan",
+            "type": "Kabupaten",
+            "city_name": "Tanah Laut",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6302,
+            "starter_province_id": 13,
+            "komerce_province_id": 13,
+            "province_name": "Kalimantan Selatan",
+            "type": "Kabupaten",
+            "city_name": "Baru",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6303,
+            "starter_province_id": 13,
+            "komerce_province_id": 13,
+            "province_name": "Kalimantan Selatan",
+            "type": "Kabupaten",
+            "city_name": "Banjar",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6304,
+            "starter_province_id": 13,
+            "komerce_province_id": 13,
+            "province_name": "Kalimantan Selatan",
+            "type": "Kabupaten",
+            "city_name": "Barito Kuala",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6305,
+            "starter_province_id": 13,
+            "komerce_province_id": 13,
+            "province_name": "Kalimantan Selatan",
+            "type": "Kabupaten",
+            "city_name": "Tapin",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6306,
+            "starter_province_id": 13,
+            "komerce_province_id": 13,
+            "province_name": "Kalimantan Selatan",
+            "type": "Kabupaten",
+            "city_name": "Hulu Sungai Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6307,
+            "starter_province_id": 13,
+            "komerce_province_id": 13,
+            "province_name": "Kalimantan Selatan",
+            "type": "Kabupaten",
+            "city_name": "Hulu Sungai Tengah",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6308,
+            "starter_province_id": 13,
+            "komerce_province_id": 13,
+            "province_name": "Kalimantan Selatan",
+            "type": "Kabupaten",
+            "city_name": "Hulu Sungai Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6309,
+            "starter_province_id": 13,
+            "komerce_province_id": 13,
+            "province_name": "Kalimantan Selatan",
+            "type": "Kabupaten",
+            "city_name": "Tabalong",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6310,
+            "starter_province_id": 13,
+            "komerce_province_id": 13,
+            "province_name": "Kalimantan Selatan",
+            "type": "Kabupaten",
+            "city_name": "Tanah Bumbu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6311,
+            "starter_province_id": 13,
+            "komerce_province_id": 13,
+            "province_name": "Kalimantan Selatan",
+            "type": "Kabupaten",
+            "city_name": "Balangan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6371,
+            "starter_province_id": 13,
+            "komerce_province_id": 13,
+            "province_name": "Kalimantan Selatan",
+            "type": "Kota",
+            "city_name": "Banjarmasin",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6372,
+            "starter_province_id": 13,
+            "komerce_province_id": 13,
+            "province_name": "Kalimantan Selatan",
+            "type": "Kota",
+            "city_name": "Banjar Baru",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6201,
+            "starter_province_id": 14,
+            "komerce_province_id": 14,
+            "province_name": "Kalimantan Tengah",
+            "type": "Kabupaten",
+            "city_name": "Kotawaringin Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6202,
+            "starter_province_id": 14,
+            "komerce_province_id": 14,
+            "province_name": "Kalimantan Tengah",
+            "type": "Kabupaten",
+            "city_name": "Kotawaringin Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6203,
+            "starter_province_id": 14,
+            "komerce_province_id": 14,
+            "province_name": "Kalimantan Tengah",
+            "type": "Kabupaten",
+            "city_name": "Kapuas",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6204,
+            "starter_province_id": 14,
+            "komerce_province_id": 14,
+            "province_name": "Kalimantan Tengah",
+            "type": "Kabupaten",
+            "city_name": "Barito Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6205,
+            "starter_province_id": 14,
+            "komerce_province_id": 14,
+            "province_name": "Kalimantan Tengah",
+            "type": "Kabupaten",
+            "city_name": "Barito Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6206,
+            "starter_province_id": 14,
+            "komerce_province_id": 14,
+            "province_name": "Kalimantan Tengah",
+            "type": "Kabupaten",
+            "city_name": "Sukamara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6207,
+            "starter_province_id": 14,
+            "komerce_province_id": 14,
+            "province_name": "Kalimantan Tengah",
+            "type": "Kabupaten",
+            "city_name": "Lamandau",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6208,
+            "starter_province_id": 14,
+            "komerce_province_id": 14,
+            "province_name": "Kalimantan Tengah",
+            "type": "Kabupaten",
+            "city_name": "Seruyan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6209,
+            "starter_province_id": 14,
+            "komerce_province_id": 14,
+            "province_name": "Kalimantan Tengah",
+            "type": "Kabupaten",
+            "city_name": "Katingan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6210,
+            "starter_province_id": 14,
+            "komerce_province_id": 14,
+            "province_name": "Kalimantan Tengah",
+            "type": "Kabupaten",
+            "city_name": "Pulang Pisau",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6211,
+            "starter_province_id": 14,
+            "komerce_province_id": 14,
+            "province_name": "Kalimantan Tengah",
+            "type": "Kabupaten",
+            "city_name": "Gunung Mas",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6212,
+            "starter_province_id": 14,
+            "komerce_province_id": 14,
+            "province_name": "Kalimantan Tengah",
+            "type": "Kabupaten",
+            "city_name": "Barito Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6213,
+            "starter_province_id": 14,
+            "komerce_province_id": 14,
+            "province_name": "Kalimantan Tengah",
+            "type": "Kabupaten",
+            "city_name": "Murung Raya",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6271,
+            "starter_province_id": 14,
+            "komerce_province_id": 14,
+            "province_name": "Kalimantan Tengah",
+            "type": "Kota",
+            "city_name": "Palangka Raya",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6401,
+            "starter_province_id": 15,
+            "komerce_province_id": 15,
+            "province_name": "Kalimantan Timur",
+            "type": "Kabupaten",
+            "city_name": "Paser",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6402,
+            "starter_province_id": 15,
+            "komerce_province_id": 15,
+            "province_name": "Kalimantan Timur",
+            "type": "Kabupaten",
+            "city_name": "Kutai Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6403,
+            "starter_province_id": 15,
+            "komerce_province_id": 15,
+            "province_name": "Kalimantan Timur",
+            "type": "Kabupaten",
+            "city_name": "Kutai Kartanegara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6404,
+            "starter_province_id": 15,
+            "komerce_province_id": 15,
+            "province_name": "Kalimantan Timur",
+            "type": "Kabupaten",
+            "city_name": "Kutai Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6405,
+            "starter_province_id": 15,
+            "komerce_province_id": 15,
+            "province_name": "Kalimantan Timur",
+            "type": "Kabupaten",
+            "city_name": "Berau",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6409,
+            "starter_province_id": 15,
+            "komerce_province_id": 15,
+            "province_name": "Kalimantan Timur",
+            "type": "Kabupaten",
+            "city_name": "Penajam Paser Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6411,
+            "starter_province_id": 15,
+            "komerce_province_id": 15,
+            "province_name": "Kalimantan Timur",
+            "type": "Kabupaten",
+            "city_name": "Mahakam Hulu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6471,
+            "starter_province_id": 15,
+            "komerce_province_id": 15,
+            "province_name": "Kalimantan Timur",
+            "type": "Kota",
+            "city_name": "Balikpapan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6472,
+            "starter_province_id": 15,
+            "komerce_province_id": 15,
+            "province_name": "Kalimantan Timur",
+            "type": "Kota",
+            "city_name": "Samarinda",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6474,
+            "starter_province_id": 15,
+            "komerce_province_id": 15,
+            "province_name": "Kalimantan Timur",
+            "type": "Kota",
+            "city_name": "Bontang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6501,
+            "starter_province_id": 16,
+            "komerce_province_id": 16,
+            "province_name": "Kalimantan Utara",
+            "type": "Kabupaten",
+            "city_name": "Malinau",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6502,
+            "starter_province_id": 16,
+            "komerce_province_id": 16,
+            "province_name": "Kalimantan Utara",
+            "type": "Kabupaten",
+            "city_name": "Bulungan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6503,
+            "starter_province_id": 16,
+            "komerce_province_id": 16,
+            "province_name": "Kalimantan Utara",
+            "type": "Kabupaten",
+            "city_name": "Tana Tidung",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6504,
+            "starter_province_id": 16,
+            "komerce_province_id": 16,
+            "province_name": "Kalimantan Utara",
+            "type": "Kabupaten",
+            "city_name": "Nunukan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 6571,
+            "starter_province_id": 16,
+            "komerce_province_id": 16,
+            "province_name": "Kalimantan Utara",
+            "type": "Kota",
+            "city_name": "Tarakan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 2101,
+            "starter_province_id": 17,
+            "komerce_province_id": 17,
+            "province_name": "Kepulauan Riau",
+            "type": "Kabupaten",
+            "city_name": "Karimun",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 2102,
+            "starter_province_id": 17,
+            "komerce_province_id": 17,
+            "province_name": "Kepulauan Riau",
+            "type": "Kabupaten",
+            "city_name": "Bintan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 2103,
+            "starter_province_id": 17,
+            "komerce_province_id": 17,
+            "province_name": "Kepulauan Riau",
+            "type": "Kabupaten",
+            "city_name": "Natuna",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 2104,
+            "starter_province_id": 17,
+            "komerce_province_id": 17,
+            "province_name": "Kepulauan Riau",
+            "type": "Kabupaten",
+            "city_name": "Lingga",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 2105,
+            "starter_province_id": 17,
+            "komerce_province_id": 17,
+            "province_name": "Kepulauan Riau",
+            "type": "Kabupaten",
+            "city_name": "Kepulauan Anambas",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 2171,
+            "starter_province_id": 17,
+            "komerce_province_id": 17,
+            "province_name": "Kepulauan Riau",
+            "type": "Kota",
+            "city_name": "B A T A M",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 2172,
+            "starter_province_id": 17,
+            "komerce_province_id": 17,
+            "province_name": "Kepulauan Riau",
+            "type": "Kota",
+            "city_name": "Tanjung Pinang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1801,
+            "starter_province_id": 18,
+            "komerce_province_id": 18,
+            "province_name": "Lampung",
+            "type": "Kabupaten",
+            "city_name": "Lampung Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1802,
+            "starter_province_id": 18,
+            "komerce_province_id": 18,
+            "province_name": "Lampung",
+            "type": "Kabupaten",
+            "city_name": "Tanggamus",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1803,
+            "starter_province_id": 18,
+            "komerce_province_id": 18,
+            "province_name": "Lampung",
+            "type": "Kabupaten",
+            "city_name": "Lampung Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1804,
+            "starter_province_id": 18,
+            "komerce_province_id": 18,
+            "province_name": "Lampung",
+            "type": "Kabupaten",
+            "city_name": "Lampung Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1805,
+            "starter_province_id": 18,
+            "komerce_province_id": 18,
+            "province_name": "Lampung",
+            "type": "Kabupaten",
+            "city_name": "Lampung Tengah",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1806,
+            "starter_province_id": 18,
+            "komerce_province_id": 18,
+            "province_name": "Lampung",
+            "type": "Kabupaten",
+            "city_name": "Lampung Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1807,
+            "starter_province_id": 18,
+            "komerce_province_id": 18,
+            "province_name": "Lampung",
+            "type": "Kabupaten",
+            "city_name": "Way Kanan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1808,
+            "starter_province_id": 18,
+            "komerce_province_id": 18,
+            "province_name": "Lampung",
+            "type": "Kabupaten",
+            "city_name": "Tulangbawang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1809,
+            "starter_province_id": 18,
+            "komerce_province_id": 18,
+            "province_name": "Lampung",
+            "type": "Kabupaten",
+            "city_name": "Pesawaran",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1810,
+            "starter_province_id": 18,
+            "komerce_province_id": 18,
+            "province_name": "Lampung",
+            "type": "Kabupaten",
+            "city_name": "Pringsewu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1811,
+            "starter_province_id": 18,
+            "komerce_province_id": 18,
+            "province_name": "Lampung",
+            "type": "Kabupaten",
+            "city_name": "Mesuji",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1812,
+            "starter_province_id": 18,
+            "komerce_province_id": 18,
+            "province_name": "Lampung",
+            "type": "Kabupaten",
+            "city_name": "Tulang Bawang Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1813,
+            "starter_province_id": 18,
+            "komerce_province_id": 18,
+            "province_name": "Lampung",
+            "type": "Kabupaten",
+            "city_name": "Pesisir Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1871,
+            "starter_province_id": 18,
+            "komerce_province_id": 18,
+            "province_name": "Lampung",
+            "type": "Kota",
+            "city_name": "Bandar Lampung",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1872,
+            "starter_province_id": 18,
+            "komerce_province_id": 18,
+            "province_name": "Lampung",
+            "type": "Kota",
+            "city_name": "Metro",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8101,
+            "starter_province_id": 19,
+            "komerce_province_id": 19,
+            "province_name": "Maluku",
+            "type": "Kabupaten",
+            "city_name": "Maluku Tenggara Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8102,
+            "starter_province_id": 19,
+            "komerce_province_id": 19,
+            "province_name": "Maluku",
+            "type": "Kabupaten",
+            "city_name": "Maluku Tenggara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8103,
+            "starter_province_id": 19,
+            "komerce_province_id": 19,
+            "province_name": "Maluku",
+            "type": "Kabupaten",
+            "city_name": "Maluku Tengah",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8104,
+            "starter_province_id": 19,
+            "komerce_province_id": 19,
+            "province_name": "Maluku",
+            "type": "Kabupaten",
+            "city_name": "Buru",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8105,
+            "starter_province_id": 19,
+            "komerce_province_id": 19,
+            "province_name": "Maluku",
+            "type": "Kabupaten",
+            "city_name": "Kepulauan Aru",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8106,
+            "starter_province_id": 19,
+            "komerce_province_id": 19,
+            "province_name": "Maluku",
+            "type": "Kabupaten",
+            "city_name": "Seram Bagian Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8107,
+            "starter_province_id": 19,
+            "komerce_province_id": 19,
+            "province_name": "Maluku",
+            "type": "Kabupaten",
+            "city_name": "Seram Bagian Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8108,
+            "starter_province_id": 19,
+            "komerce_province_id": 19,
+            "province_name": "Maluku",
+            "type": "Kabupaten",
+            "city_name": "Maluku Barat Daya",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8109,
+            "starter_province_id": 19,
+            "komerce_province_id": 19,
+            "province_name": "Maluku",
+            "type": "Kabupaten",
+            "city_name": "Buru Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8171,
+            "starter_province_id": 19,
+            "komerce_province_id": 19,
+            "province_name": "Maluku",
+            "type": "Kota",
+            "city_name": "Ambon",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8172,
+            "starter_province_id": 19,
+            "komerce_province_id": 19,
+            "province_name": "Maluku",
+            "type": "Kota",
+            "city_name": "Tual",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8201,
+            "starter_province_id": 20,
+            "komerce_province_id": 20,
+            "province_name": "Maluku Utara",
+            "type": "Kabupaten",
+            "city_name": "Halmahera Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8202,
+            "starter_province_id": 20,
+            "komerce_province_id": 20,
+            "province_name": "Maluku Utara",
+            "type": "Kabupaten",
+            "city_name": "Halmahera Tengah",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8203,
+            "starter_province_id": 20,
+            "komerce_province_id": 20,
+            "province_name": "Maluku Utara",
+            "type": "Kabupaten",
+            "city_name": "Kepulauan Sula",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8204,
+            "starter_province_id": 20,
+            "komerce_province_id": 20,
+            "province_name": "Maluku Utara",
+            "type": "Kabupaten",
+            "city_name": "Halmahera Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8205,
+            "starter_province_id": 20,
+            "komerce_province_id": 20,
+            "province_name": "Maluku Utara",
+            "type": "Kabupaten",
+            "city_name": "Halmahera Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8206,
+            "starter_province_id": 20,
+            "komerce_province_id": 20,
+            "province_name": "Maluku Utara",
+            "type": "Kabupaten",
+            "city_name": "Halmahera Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8207,
+            "starter_province_id": 20,
+            "komerce_province_id": 20,
+            "province_name": "Maluku Utara",
+            "type": "Kabupaten",
+            "city_name": "Pulau Morotai",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8208,
+            "starter_province_id": 20,
+            "komerce_province_id": 20,
+            "province_name": "Maluku Utara",
+            "type": "Kabupaten",
+            "city_name": "Pulau Taliabu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8271,
+            "starter_province_id": 20,
+            "komerce_province_id": 20,
+            "province_name": "Maluku Utara",
+            "type": "Kota",
+            "city_name": "Ternate",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 8272,
+            "starter_province_id": 20,
+            "komerce_province_id": 20,
+            "province_name": "Maluku Utara",
+            "type": "Kota",
+            "city_name": "Tidore Kepulauan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1101,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Simeulue",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1102,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Aceh Singkil",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1103,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Aceh Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1104,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Aceh Tenggara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1105,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Aceh Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1106,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Aceh Tengah",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1107,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Aceh Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1108,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Aceh Besar",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1109,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Pidie",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1110,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Bireuen",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1111,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Aceh Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1112,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Aceh Barat Daya",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1113,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Gayo Lues",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1114,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Aceh Tamiang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1115,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Nagan Raya",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1116,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Aceh Jaya",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1117,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Bener Meriah",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1118,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kabupaten",
+            "city_name": "Pidie Jaya",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1171,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kota",
+            "city_name": "Banda Aceh",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1172,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kota",
+            "city_name": "Sabang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1173,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kota",
+            "city_name": "Langsa",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1174,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kota",
+            "city_name": "Lhokseumawe",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1175,
+            "starter_province_id": 21,
+            "komerce_province_id": 21,
+            "province_name": "Nanggroe Aceh Darussalam (NAD)",
+            "type": "Kota",
+            "city_name": "Subulussalam",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5201,
+            "starter_province_id": 22,
+            "komerce_province_id": 22,
+            "province_name": "Nusa Tenggara Barat (NTB)",
+            "type": "Kabupaten",
+            "city_name": "Lombok Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5202,
+            "starter_province_id": 22,
+            "komerce_province_id": 22,
+            "province_name": "Nusa Tenggara Barat (NTB)",
+            "type": "Kabupaten",
+            "city_name": "Lombok Tengah",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5203,
+            "starter_province_id": 22,
+            "komerce_province_id": 22,
+            "province_name": "Nusa Tenggara Barat (NTB)",
+            "type": "Kabupaten",
+            "city_name": "Lombok Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5204,
+            "starter_province_id": 22,
+            "komerce_province_id": 22,
+            "province_name": "Nusa Tenggara Barat (NTB)",
+            "type": "Kabupaten",
+            "city_name": "Sumbawa",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5205,
+            "starter_province_id": 22,
+            "komerce_province_id": 22,
+            "province_name": "Nusa Tenggara Barat (NTB)",
+            "type": "Kabupaten",
+            "city_name": "Dompu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5206,
+            "starter_province_id": 22,
+            "komerce_province_id": 22,
+            "province_name": "Nusa Tenggara Barat (NTB)",
+            "type": "Kabupaten",
+            "city_name": "Bima",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5207,
+            "starter_province_id": 22,
+            "komerce_province_id": 22,
+            "province_name": "Nusa Tenggara Barat (NTB)",
+            "type": "Kabupaten",
+            "city_name": "Sumbawa Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5208,
+            "starter_province_id": 22,
+            "komerce_province_id": 22,
+            "province_name": "Nusa Tenggara Barat (NTB)",
+            "type": "Kabupaten",
+            "city_name": "Lombok Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5271,
+            "starter_province_id": 22,
+            "komerce_province_id": 22,
+            "province_name": "Nusa Tenggara Barat (NTB)",
+            "type": "Kota",
+            "city_name": "Mataram",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5272,
+            "starter_province_id": 22,
+            "komerce_province_id": 22,
+            "province_name": "Nusa Tenggara Barat (NTB)",
+            "type": "Kota",
+            "city_name": "Bima",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5301,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Sumba Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5302,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Sumba Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5303,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Kupang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5304,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Timor Tengah Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5305,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Timor Tengah Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5306,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Belu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5307,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Alor",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5308,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Lembata",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5309,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Flores Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5310,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Sikka",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5311,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Ende",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5312,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Ngada",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5313,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Manggarai",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5314,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Rote Ndao",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5315,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Manggarai Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5316,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Sumba Tengah",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5317,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Sumba Barat Daya",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5318,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Nagekeo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5319,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Manggarai Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5320,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Sabu Raijua",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5321,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kabupaten",
+            "city_name": "Malaka",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 5371,
+            "starter_province_id": 23,
+            "komerce_province_id": 23,
+            "province_name": "Nusa Tenggara Timur (NTT)",
+            "type": "Kota",
+            "city_name": "Kupang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9401,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Merauke",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9402,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Jayawijaya",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9403,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Jayapura",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9404,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Nabire",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9408,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Kepulauan Yapen",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9409,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Biak Numfor",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9410,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Paniai",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9411,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Puncak Jaya",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9412,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Mimika",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9413,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Boven Digoel",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9414,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Mappi",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9415,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Asmat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9416,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Yahukimo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9417,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Pegunungan Bintang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9418,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Tolikara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9419,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Sarmi",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9420,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Keerom",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9426,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Waropen",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9427,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Supiori",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9428,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Mamberamo Raya",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9429,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Nduga",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9430,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Lanny Jaya",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9431,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Mamberamo Tengah",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9432,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Yalimo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9433,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Puncak",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9434,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Dogiyai",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9435,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Intan Jaya",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9436,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kabupaten",
+            "city_name": "Deiyai",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9471,
+            "starter_province_id": 24,
+            "komerce_province_id": 24,
+            "province_name": "Papua",
+            "type": "Kota",
+            "city_name": "Jayapura",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9101,
+            "starter_province_id": 25,
+            "komerce_province_id": 25,
+            "province_name": "Papua Barat",
+            "type": "Kabupaten",
+            "city_name": "Fakfak",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9102,
+            "starter_province_id": 25,
+            "komerce_province_id": 25,
+            "province_name": "Papua Barat",
+            "type": "Kabupaten",
+            "city_name": "Kaimana",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9103,
+            "starter_province_id": 25,
+            "komerce_province_id": 25,
+            "province_name": "Papua Barat",
+            "type": "Kabupaten",
+            "city_name": "Teluk Wondama",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9104,
+            "starter_province_id": 25,
+            "komerce_province_id": 25,
+            "province_name": "Papua Barat",
+            "type": "Kabupaten",
+            "city_name": "Teluk Bintuni",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9105,
+            "starter_province_id": 25,
+            "komerce_province_id": 25,
+            "province_name": "Papua Barat",
+            "type": "Kabupaten",
+            "city_name": "Manokwari",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9106,
+            "starter_province_id": 25,
+            "komerce_province_id": 25,
+            "province_name": "Papua Barat",
+            "type": "Kabupaten",
+            "city_name": "Sorong Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9107,
+            "starter_province_id": 25,
+            "komerce_province_id": 25,
+            "province_name": "Papua Barat",
+            "type": "Kabupaten",
+            "city_name": "Sorong",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9108,
+            "starter_province_id": 25,
+            "komerce_province_id": 25,
+            "province_name": "Papua Barat",
+            "type": "Kabupaten",
+            "city_name": "Raja Ampat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9109,
+            "starter_province_id": 25,
+            "komerce_province_id": 25,
+            "province_name": "Papua Barat",
+            "type": "Kabupaten",
+            "city_name": "Tambrauw",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9110,
+            "starter_province_id": 25,
+            "komerce_province_id": 25,
+            "province_name": "Papua Barat",
+            "type": "Kabupaten",
+            "city_name": "Maybrat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9111,
+            "starter_province_id": 25,
+            "komerce_province_id": 25,
+            "province_name": "Papua Barat",
+            "type": "Kabupaten",
+            "city_name": "Manokwari Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9112,
+            "starter_province_id": 25,
+            "komerce_province_id": 25,
+            "province_name": "Papua Barat",
+            "type": "Kabupaten",
+            "city_name": "Pegunungan Arfak",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 9171,
+            "starter_province_id": 25,
+            "komerce_province_id": 25,
+            "province_name": "Papua Barat",
+            "type": "Kota",
+            "city_name": "Sorong",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1401,
+            "starter_province_id": 26,
+            "komerce_province_id": 26,
+            "province_name": "Riau",
+            "type": "Kabupaten",
+            "city_name": "Kuantan Singingi",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1402,
+            "starter_province_id": 26,
+            "komerce_province_id": 26,
+            "province_name": "Riau",
+            "type": "Kabupaten",
+            "city_name": "Indragiri Hulu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1403,
+            "starter_province_id": 26,
+            "komerce_province_id": 26,
+            "province_name": "Riau",
+            "type": "Kabupaten",
+            "city_name": "Indragiri Hilir",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1404,
+            "starter_province_id": 26,
+            "komerce_province_id": 26,
+            "province_name": "Riau",
+            "type": "Kabupaten",
+            "city_name": "Pelalawan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1405,
+            "starter_province_id": 26,
+            "komerce_province_id": 26,
+            "province_name": "Riau",
+            "type": "Kabupaten",
+            "city_name": "S I A K",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1406,
+            "starter_province_id": 26,
+            "komerce_province_id": 26,
+            "province_name": "Riau",
+            "type": "Kabupaten",
+            "city_name": "Kampar",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1407,
+            "starter_province_id": 26,
+            "komerce_province_id": 26,
+            "province_name": "Riau",
+            "type": "Kabupaten",
+            "city_name": "Rokan Hulu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1408,
+            "starter_province_id": 26,
+            "komerce_province_id": 26,
+            "province_name": "Riau",
+            "type": "Kabupaten",
+            "city_name": "Bengkalis",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1409,
+            "starter_province_id": 26,
+            "komerce_province_id": 26,
+            "province_name": "Riau",
+            "type": "Kabupaten",
+            "city_name": "Rokan Hilir",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1410,
+            "starter_province_id": 26,
+            "komerce_province_id": 26,
+            "province_name": "Riau",
+            "type": "Kabupaten",
+            "city_name": "Kepulauan Meranti",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1471,
+            "starter_province_id": 26,
+            "komerce_province_id": 26,
+            "province_name": "Riau",
+            "type": "Kota",
+            "city_name": "Pekanbaru",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1473,
+            "starter_province_id": 26,
+            "komerce_province_id": 26,
+            "province_name": "Riau",
+            "type": "Kota",
+            "city_name": "D U M A I",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7601,
+            "starter_province_id": 27,
+            "komerce_province_id": 27,
+            "province_name": "Sulawesi Barat",
+            "type": "Kabupaten",
+            "city_name": "Majene",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7602,
+            "starter_province_id": 27,
+            "komerce_province_id": 27,
+            "province_name": "Sulawesi Barat",
+            "type": "Kabupaten",
+            "city_name": "Polewali Mandar",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7603,
+            "starter_province_id": 27,
+            "komerce_province_id": 27,
+            "province_name": "Sulawesi Barat",
+            "type": "Kabupaten",
+            "city_name": "Mamasa",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7604,
+            "starter_province_id": 27,
+            "komerce_province_id": 27,
+            "province_name": "Sulawesi Barat",
+            "type": "Kabupaten",
+            "city_name": "Mamuju",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7605,
+            "starter_province_id": 27,
+            "komerce_province_id": 27,
+            "province_name": "Sulawesi Barat",
+            "type": "Kabupaten",
+            "city_name": "Mamuju Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7606,
+            "starter_province_id": 27,
+            "komerce_province_id": 27,
+            "province_name": "Sulawesi Barat",
+            "type": "Kabupaten",
+            "city_name": "Mamuju Tengah",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7301,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Kepulauan Selayar",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7302,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Bulukumba",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7303,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Bantaeng",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7304,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Jeneponto",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7305,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Takalar",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7306,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Gowa",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7307,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Sinjai",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7308,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Maros",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7309,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Pangkajene Dan Kepulauan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7310,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Barru",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7311,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Bone",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7312,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Soppeng",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7313,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Wajo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7314,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Sidenreng Rappang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7315,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Pinrang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7316,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Enrekang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7317,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Luwu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7318,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Tana Toraja",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7322,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Luwu Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7325,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Luwu Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7326,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kabupaten",
+            "city_name": "Toraja Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7371,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kota",
+            "city_name": "Makassar",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7372,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kota",
+            "city_name": "Parepare",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7373,
+            "starter_province_id": 28,
+            "komerce_province_id": 28,
+            "province_name": "Sulawesi Selatan",
+            "type": "Kota",
+            "city_name": "Palopo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7201,
+            "starter_province_id": 29,
+            "komerce_province_id": 29,
+            "province_name": "Sulawesi Tengah",
+            "type": "Kabupaten",
+            "city_name": "Banggai Kepulauan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7202,
+            "starter_province_id": 29,
+            "komerce_province_id": 29,
+            "province_name": "Sulawesi Tengah",
+            "type": "Kabupaten",
+            "city_name": "Banggai",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7203,
+            "starter_province_id": 29,
+            "komerce_province_id": 29,
+            "province_name": "Sulawesi Tengah",
+            "type": "Kabupaten",
+            "city_name": "Morowali",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7204,
+            "starter_province_id": 29,
+            "komerce_province_id": 29,
+            "province_name": "Sulawesi Tengah",
+            "type": "Kabupaten",
+            "city_name": "Poso",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7205,
+            "starter_province_id": 29,
+            "komerce_province_id": 29,
+            "province_name": "Sulawesi Tengah",
+            "type": "Kabupaten",
+            "city_name": "Donggala",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7206,
+            "starter_province_id": 29,
+            "komerce_province_id": 29,
+            "province_name": "Sulawesi Tengah",
+            "type": "Kabupaten",
+            "city_name": "Toli-toli",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7207,
+            "starter_province_id": 29,
+            "komerce_province_id": 29,
+            "province_name": "Sulawesi Tengah",
+            "type": "Kabupaten",
+            "city_name": "Buol",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7208,
+            "starter_province_id": 29,
+            "komerce_province_id": 29,
+            "province_name": "Sulawesi Tengah",
+            "type": "Kabupaten",
+            "city_name": "Parigi Moutong",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7209,
+            "starter_province_id": 29,
+            "komerce_province_id": 29,
+            "province_name": "Sulawesi Tengah",
+            "type": "Kabupaten",
+            "city_name": "Tojo Una-una",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7210,
+            "starter_province_id": 29,
+            "komerce_province_id": 29,
+            "province_name": "Sulawesi Tengah",
+            "type": "Kabupaten",
+            "city_name": "Sigi",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7211,
+            "starter_province_id": 29,
+            "komerce_province_id": 29,
+            "province_name": "Sulawesi Tengah",
+            "type": "Kabupaten",
+            "city_name": "Banggai Laut",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7212,
+            "starter_province_id": 29,
+            "komerce_province_id": 29,
+            "province_name": "Sulawesi Tengah",
+            "type": "Kabupaten",
+            "city_name": "Morowali Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7271,
+            "starter_province_id": 29,
+            "komerce_province_id": 29,
+            "province_name": "Sulawesi Tengah",
+            "type": "Kota",
+            "city_name": "Palu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7401,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kabupaten",
+            "city_name": "Buton",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7402,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kabupaten",
+            "city_name": "Muna",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7403,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kabupaten",
+            "city_name": "Konawe",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7404,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kabupaten",
+            "city_name": "Kolaka",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7405,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kabupaten",
+            "city_name": "Konawe Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7406,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kabupaten",
+            "city_name": "Bombana",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7407,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kabupaten",
+            "city_name": "Wakatobi",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7408,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kabupaten",
+            "city_name": "Kolaka Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7409,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kabupaten",
+            "city_name": "Buton Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7410,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kabupaten",
+            "city_name": "Konawe Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7411,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kabupaten",
+            "city_name": "Kolaka Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7412,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kabupaten",
+            "city_name": "Konawe Kepulauan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7413,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kabupaten",
+            "city_name": "Muna Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7414,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kabupaten",
+            "city_name": "Buton Tengah",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7415,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kabupaten",
+            "city_name": "Buton Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7471,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kota",
+            "city_name": "Kendari",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7472,
+            "starter_province_id": 30,
+            "komerce_province_id": 30,
+            "province_name": "Sulawesi Tenggara",
+            "type": "Kota",
+            "city_name": "Baubau",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7101,
+            "starter_province_id": 31,
+            "komerce_province_id": 31,
+            "province_name": "Sulawesi Utara",
+            "type": "Kabupaten",
+            "city_name": "Bolaang Mongondow",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7102,
+            "starter_province_id": 31,
+            "komerce_province_id": 31,
+            "province_name": "Sulawesi Utara",
+            "type": "Kabupaten",
+            "city_name": "Minahasa",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7103,
+            "starter_province_id": 31,
+            "komerce_province_id": 31,
+            "province_name": "Sulawesi Utara",
+            "type": "Kabupaten",
+            "city_name": "Kepulauan Sangihe",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7104,
+            "starter_province_id": 31,
+            "komerce_province_id": 31,
+            "province_name": "Sulawesi Utara",
+            "type": "Kabupaten",
+            "city_name": "Kepulauan Talaud",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7105,
+            "starter_province_id": 31,
+            "komerce_province_id": 31,
+            "province_name": "Sulawesi Utara",
+            "type": "Kabupaten",
+            "city_name": "Minahasa Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7106,
+            "starter_province_id": 31,
+            "komerce_province_id": 31,
+            "province_name": "Sulawesi Utara",
+            "type": "Kabupaten",
+            "city_name": "Minahasa Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7107,
+            "starter_province_id": 31,
+            "komerce_province_id": 31,
+            "province_name": "Sulawesi Utara",
+            "type": "Kabupaten",
+            "city_name": "Bolaang Mongondow Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7108,
+            "starter_province_id": 31,
+            "komerce_province_id": 31,
+            "province_name": "Sulawesi Utara",
+            "type": "Kabupaten",
+            "city_name": "Siau Tagulandang Biaro",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7109,
+            "starter_province_id": 31,
+            "komerce_province_id": 31,
+            "province_name": "Sulawesi Utara",
+            "type": "Kabupaten",
+            "city_name": "Minahasa Tenggara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7110,
+            "starter_province_id": 31,
+            "komerce_province_id": 31,
+            "province_name": "Sulawesi Utara",
+            "type": "Kabupaten",
+            "city_name": "Bolaang Mongondow Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7111,
+            "starter_province_id": 31,
+            "komerce_province_id": 31,
+            "province_name": "Sulawesi Utara",
+            "type": "Kabupaten",
+            "city_name": "Bolaang Mongondow Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7171,
+            "starter_province_id": 31,
+            "komerce_province_id": 31,
+            "province_name": "Sulawesi Utara",
+            "type": "Kota",
+            "city_name": "Manado",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7172,
+            "starter_province_id": 31,
+            "komerce_province_id": 31,
+            "province_name": "Sulawesi Utara",
+            "type": "Kota",
+            "city_name": "Bitung",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7173,
+            "starter_province_id": 31,
+            "komerce_province_id": 31,
+            "province_name": "Sulawesi Utara",
+            "type": "Kota",
+            "city_name": "Tomohon",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 7174,
+            "starter_province_id": 31,
+            "komerce_province_id": 31,
+            "province_name": "Sulawesi Utara",
+            "type": "Kota",
+            "city_name": "Kotamobagu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1301,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kabupaten",
+            "city_name": "Kepulauan Mentawai",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1302,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kabupaten",
+            "city_name": "Pesisir Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1303,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kabupaten",
+            "city_name": "Solok",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1304,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kabupaten",
+            "city_name": "Sijunjung",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1305,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kabupaten",
+            "city_name": "Tanah Datar",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1306,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kabupaten",
+            "city_name": "Padang Pariaman",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1307,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kabupaten",
+            "city_name": "Agam",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1308,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kabupaten",
+            "city_name": "Lima Puluh Kota",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1309,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kabupaten",
+            "city_name": "Pasaman",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1310,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kabupaten",
+            "city_name": "Solok Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1311,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kabupaten",
+            "city_name": "Dharmasraya",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1312,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kabupaten",
+            "city_name": "Pasaman Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1371,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kota",
+            "city_name": "Padang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1372,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kota",
+            "city_name": "Solok",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1373,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kota",
+            "city_name": "Sawah Lunto",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1374,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kota",
+            "city_name": "Padang Panjang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1375,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kota",
+            "city_name": "Bukittinggi",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1376,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kota",
+            "city_name": "Payakumbuh",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1377,
+            "starter_province_id": 32,
+            "komerce_province_id": 32,
+            "province_name": "Sumatera Barat",
+            "type": "Kota",
+            "city_name": "Pariaman",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1601,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kabupaten",
+            "city_name": "Ogan Komering Ulu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1602,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kabupaten",
+            "city_name": "Ogan Komering Ilir",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1603,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kabupaten",
+            "city_name": "Muara Enim",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1604,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kabupaten",
+            "city_name": "Lahat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1605,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kabupaten",
+            "city_name": "Musi Rawas",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1606,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kabupaten",
+            "city_name": "Musi Banyuasin",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1607,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kabupaten",
+            "city_name": "Banyu Asin",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1608,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kabupaten",
+            "city_name": "Ogan Komering Ulu Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1609,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kabupaten",
+            "city_name": "Ogan Komering Ulu Timur",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1610,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kabupaten",
+            "city_name": "Ogan Ilir",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1611,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kabupaten",
+            "city_name": "Empat Lawang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1612,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kabupaten",
+            "city_name": "Penukal Abab Lematang Ilir",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1613,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kabupaten",
+            "city_name": "Musi Rawas Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1671,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kota",
+            "city_name": "Palembang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1672,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kota",
+            "city_name": "Prabumulih",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1673,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kota",
+            "city_name": "Pagar Alam",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1674,
+            "starter_province_id": 33,
+            "komerce_province_id": 33,
+            "province_name": "Sumatera Selatan",
+            "type": "Kota",
+            "city_name": "Lubuklinggau",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1201,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Nias",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1202,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Mandailing Natal",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1203,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Tapanuli Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1204,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Tapanuli Tengah",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1205,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Tapanuli Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1206,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Toba Samosir",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1207,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Labuhan Batu",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1208,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Asahan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1209,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Simalungun",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1210,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Dairi",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1211,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Karo",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1212,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Deli Serdang",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1213,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Langkat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1214,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Nias Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1215,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Humbang Hasundutan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1216,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Pakpak Bharat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1217,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Samosir",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1218,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Serdang Bedagai",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1219,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Batu Bara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1220,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Padang Lawas Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1221,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Padang Lawas",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1222,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Labuhan Batu Selatan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1223,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Labuhan Batu Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1224,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Nias Utara",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1225,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kabupaten",
+            "city_name": "Nias Barat",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1271,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kota",
+            "city_name": "Sibolga",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1272,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kota",
+            "city_name": "Tanjung Balai",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1273,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kota",
+            "city_name": "Pematang Siantar",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1274,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kota",
+            "city_name": "Tebing Tinggi",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1275,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kota",
+            "city_name": "Medan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1276,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kota",
+            "city_name": "Binjai",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1277,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kota",
+            "city_name": "Padangsidimpuan",
+            "postal_code": "",
+            "districts": []
+        },
+        {
+            "city_id": 1278,
+            "starter_province_id": 34,
+            "komerce_province_id": 34,
+            "province_name": "Sumatera Utara",
+            "type": "Kota",
+            "city_name": "Gunungsitoli",
+            "postal_code": "",
+            "districts": []
+        }
+    ]
+}

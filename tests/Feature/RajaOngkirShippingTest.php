@@ -51,6 +51,23 @@ class RajaOngkirShippingTest extends TestCase
         $this->assertNotEmpty($cities);
     }
 
+    public function test_can_fetch_cities_for_bali(): void
+    {
+        // 1 = Bali
+        $response = $this->getJson(route('rajaongkir.cities', ['province_id' => 1]));
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+            ]);
+
+        $cities = $response->json('cities');
+        $this->assertNotEmpty($cities);
+        $cityNames = array_column($cities, 'city_name');
+        $this->assertContains('Denpasar', $cityNames);
+        $this->assertContains('Badung', $cityNames);
+    }
+
     public function test_can_search_destinations(): void
     {
         $response = $this->getJson(route('rajaongkir.destinations', ['search' => 'surakarta']));

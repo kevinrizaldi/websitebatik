@@ -1192,7 +1192,7 @@ class RajaOngkirService
         if (! empty($dataset['provinces'])) {
             $provinces = [];
             foreach ($dataset['provinces'] as $p) {
-                $pId = $this->isKomerce ? $p['komerce_id'] : $p['starter_id'];
+                $pId = $p['starter_id'] ?? $p['province_id'] ?? $p['id'];
                 $provinces[] = [
                     'province_id' => (string) $pId,
                     'province' => $p['name'],
@@ -1258,17 +1258,16 @@ class RajaOngkirService
                 $matches = true;
                 if ($provinceId !== null) {
                     $targetPid = (int) $provinceId;
-                    $matches = $this->isKomerce
-                        ? ($c['komerce_province_id'] === $targetPid)
-                        : ($c['starter_province_id'] === $targetPid);
+                    $matches = ((int) ($c['starter_province_id'] ?? 0) === $targetPid)
+                        || ((int) ($c['province_id'] ?? 0) === $targetPid);
                 }
 
                 if ($matches) {
-                    $effectivePid = $provinceId !== null ? $provinceId : ($this->isKomerce ? $c['komerce_province_id'] : $c['starter_province_id']);
+                    $effectivePid = $provinceId !== null ? $provinceId : ($c['starter_province_id'] ?? $c['province_id'] ?? 0);
                     $cities[] = [
                         'city_id' => (string) $c['city_id'],
                         'province_id' => (string) $effectivePid,
-                        'province' => $c['province_name'],
+                        'province' => $c['province_name'] ?? $c['province'] ?? '',
                         'type' => $c['type'],
                         'city_name' => $c['city_name'],
                         'postal_code' => (string) ($c['postal_code'] ?? ''),
@@ -1276,16 +1275,18 @@ class RajaOngkirService
                 }
             }
 
-            usort($cities, function ($a, $b) {
-                $cmp = strcasecmp($a['city_name'], $b['city_name']);
-                if ($cmp !== 0) {
-                    return $cmp;
-                }
+            if (! empty($cities)) {
+                usort($cities, function ($a, $b) {
+                    $cmp = strcasecmp($a['city_name'], $b['city_name']);
+                    if ($cmp !== 0) {
+                        return $cmp;
+                    }
 
-                return strcasecmp($a['type'], $b['type']);
-            });
+                    return strcasecmp($a['type'], $b['type']);
+                });
 
-            return $cities;
+                return $cities;
+            }
         }
         // When configured with Komerce V2 API, province IDs differ from RajaOngkir Starter V1:
         // In Komerce: DKI Jakarta is 10, Jabar is 5, Banten is 11, Jateng is 12, DIY is 19, Jatim is 18.
@@ -1353,16 +1354,18 @@ class RajaOngkirService
                 ? array_values(array_filter($komerceCities, fn ($city) => (string) $city['province_id'] === (string) $provinceId))
                 : $komerceCities;
 
-            usort($filteredKomerce, function ($a, $b) {
-                $cmp = strcasecmp($a['city_name'], $b['city_name']);
-                if ($cmp !== 0) {
-                    return $cmp;
-                }
+            if (! empty($filteredKomerce)) {
+                usort($filteredKomerce, function ($a, $b) {
+                    $cmp = strcasecmp($a['city_name'], $b['city_name']);
+                    if ($cmp !== 0) {
+                        return $cmp;
+                    }
 
-                return strcasecmp($a['type'], $b['type']);
-            });
+                    return strcasecmp($a['type'], $b['type']);
+                });
 
-            return $filteredKomerce;
+                return $filteredKomerce;
+            }
         }
 
         $all = [
@@ -1437,7 +1440,13 @@ class RajaOngkirService
             // Bali (1)
             ['city_id' => '114', 'province_id' => '1', 'province' => 'Bali', 'type' => 'Kota', 'city_name' => 'Denpasar', 'postal_code' => '80227'],
             ['city_id' => '17', 'province_id' => '1', 'province' => 'Bali', 'type' => 'Kabupaten', 'city_name' => 'Badung', 'postal_code' => '80351'],
+            ['city_id' => '32', 'province_id' => '1', 'province' => 'Bali', 'type' => 'Kabupaten', 'city_name' => 'Bangli', 'postal_code' => '80614'],
+            ['city_id' => '94', 'province_id' => '1', 'province' => 'Bali', 'type' => 'Kabupaten', 'city_name' => 'Buleleng', 'postal_code' => '81111'],
             ['city_id' => '128', 'province_id' => '1', 'province' => 'Bali', 'type' => 'Kabupaten', 'city_name' => 'Gianyar', 'postal_code' => '80511'],
+            ['city_id' => '170', 'province_id' => '1', 'province' => 'Bali', 'type' => 'Kabupaten', 'city_name' => 'Jembrana', 'postal_code' => '82218'],
+            ['city_id' => '197', 'province_id' => '1', 'province' => 'Bali', 'type' => 'Kabupaten', 'city_name' => 'Karangasem', 'postal_code' => '80811'],
+            ['city_id' => '207', 'province_id' => '1', 'province' => 'Bali', 'type' => 'Kabupaten', 'city_name' => 'Klungkung', 'postal_code' => '80711'],
+            ['city_id' => '447', 'province_id' => '1', 'province' => 'Bali', 'type' => 'Kabupaten', 'city_name' => 'Tabanan', 'postal_code' => '82111'],
 
             // Sumatera Utara (34)
             ['city_id' => '278', 'province_id' => '34', 'province' => 'Sumatera Utara', 'type' => 'Kota', 'city_name' => 'Medan', 'postal_code' => '20111'],
