@@ -377,36 +377,12 @@
                                 {{-- AKSI --}}
                                 <td class="py-4 px-4 text-center align-middle">
                                     <div class="flex items-center justify-center gap-1.5">
-                                        {{-- Toggle Produk Utama --}}
-                                        <form action="{{ route('produk.toggle-featured', $p) }}" method="POST">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit"
-                                                    class="p-1.5 rounded-lg transition {{ $p->is_featured ? 'text-emerald-700 bg-emerald-100 hover:bg-emerald-200' : 'text-stone-300 hover:text-emerald-600 hover:bg-emerald-50' }}"
-                                                    title="{{ $p->is_featured ? 'Produk Utama Aktif (Klik untuk Nonaktifkan)' : 'Jadikan Produk Utama (Maks. 8)' }}">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="{{ $p->is_featured ? '2.5' : '1.75' }}" d="M5 13l4 4L19 7" />
-                                                </svg>
-                                            </button>
-                                        </form>
-
                                         {{-- Edit --}}
                                         <a href="{{ route('produk.edit', $p) }}" class="p-1.5 rounded-lg text-stone-500 hover:text-[#8C5E28] hover:bg-[#FAF0E4] transition" title="Edit Produk">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                                             </svg>
                                         </a>
-
-                                        {{-- Arsipkan / Buka Arsip --}}
-                                        <form action="{{ route('produk.toggle-archive', $p) }}" method="POST" onsubmit="return confirm('{{ $isArchived ? "Aktifkan kembali produk {$p->nama}?" : "Arsipkan produk {$p->nama}?" }}')">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit" class="p-1.5 rounded-lg {{ $isArchived ? 'text-amber-600 hover:text-amber-700 bg-amber-50 hover:bg-amber-100' : 'text-stone-500 hover:text-stone-800 hover:bg-[#FAF0E4]' }} transition" title="{{ $isArchived ? 'Buka Arsip (Aktifkan Kembali)' : 'Arsipkan Produk' }}">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                                                </svg>
-                                            </button>
-                                        </form>
 
                                         {{-- Hapus --}}
                                         <form action="{{ route('produk.destroy', $p) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus produk {{ $p->nama }}?')">

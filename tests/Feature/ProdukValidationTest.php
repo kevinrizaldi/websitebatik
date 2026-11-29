@@ -159,20 +159,25 @@ class ProdukValidationTest extends TestCase
         $response->assertSessionHasErrors(['harga_coret']);
     }
 
-    public function test_create_requires_crossed_out_price(): void
+    public function test_create_allows_empty_crossed_out_price(): void
     {
         $response = $this->actingAs($this->admin)->post(route('produk.store'), [
             'nama' => 'Batik Tanpa Harga Coret',
-            'sku' => 'BTK-PRICE-CROSS-REQUIRED',
+            'sku' => 'BTK-PRICE-CROSS-OPTIONAL',
             'kategori' => 'Kain Batik',
             'harga' => 100000,
+            'harga_coret' => '',
             'stok' => 10,
         ]);
 
-        $response->assertSessionHasErrors(['harga_coret']);
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('products', [
+            'sku' => 'BTK-PRICE-CROSS-OPTIONAL',
+            'harga_coret' => null,
+        ]);
     }
 
-    public function test_update_requires_crossed_out_price(): void
+    public function test_update_allows_empty_crossed_out_price(): void
     {
         $product = Product::create([
             'nama' => 'Batik Edit Tanpa Harga Coret',
@@ -189,10 +194,15 @@ class ProdukValidationTest extends TestCase
             'sku' => $product->sku,
             'kategori' => $product->kategori,
             'harga' => $product->harga,
+            'harga_coret' => '',
             'stok' => $product->stok,
         ]);
 
-        $response->assertSessionHasErrors(['harga_coret']);
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('products', [
+            'id' => $product->id,
+            'harga_coret' => null,
+        ]);
     }
 
     public function test_create_fails_when_stock_exceeds_one_hundred_thousand(): void

@@ -316,7 +316,7 @@
 
                             <div>
                                 <label class="block text-xs font-bold text-[#7A7269] mb-1.5">
-                                    Harga Coret (IDR) <span class="text-rose-500">*</span>
+                                    Harga Coret (IDR) <span class="text-stone-400 font-normal">(Opsional)</span>
                                 </label>
                                 <input type="number"
                                        name="harga_coret"
@@ -324,8 +324,8 @@
                                        placeholder="Contoh: 475000"
                                        min="0"
                                        max="100000000"
-                                       required
                                        class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#7A7269] placeholder-[#9C948A] focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
+                                <p class="text-[10px] text-stone-400 mt-1">Hanya ditampilkan bila diisi.</p>
                             </div>
                         </div>
 
@@ -561,23 +561,13 @@
                     <div class="bg-white rounded-2xl border border-[#ECE5D8] p-5 sm:p-6 shadow-xs space-y-3">
                         <h3 class="font-bold text-sm text-[#1E1B18]">Status Tampilan Produk</h3>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 gap-4">
                             <label class="flex items-start gap-3 p-3.5 rounded-xl border border-[#D9D0C5] bg-[#FAF7F2] hover:bg-white cursor-pointer transition">
                                 <input type="radio" name="publish_mode" value="publish" checked class="mt-0.5 text-[#1E1B18] focus:ring-[#8C6D58]">
                                 <div>
                                     <div class="font-bold text-xs text-[#1E1B18]">Langsung Tampilkan di Katalog</div>
                                     <p class="text-[10px] text-[#7A7269] mt-0.5 leading-normal">
                                         Produk langsung dapat dilihat dan dibeli oleh pelanggan di website.
-                                    </p>
-                                </div>
-                            </label>
-
-                            <label class="flex items-start gap-3 p-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] hover:bg-white cursor-pointer transition">
-                                <input type="radio" name="publish_mode" value="draft" class="mt-0.5 text-[#1E1B18] focus:ring-[#8C6D58]">
-                                <div>
-                                    <div class="font-bold text-xs text-[#1E1B18]">Simpan Sebagai Draf</div>
-                                    <p class="text-[10px] text-[#7A7269] mt-0.5 leading-normal">
-                                        Produk tersimpan di sistem admin dan belum ditampilkan ke pembeli.
                                     </p>
                                 </div>
                             </label>
@@ -687,7 +677,7 @@
                         { name: 'XXL', stock: 0 }
                     ];
                 },
-                heroPreview: '{{ $produk->gambar ? $produk->gambar_url : '' }}',
+                heroPreview: @json($produk->gambar ? $produk->gambar_url : ''),
                 dragOverHero: false,
                 dragOverOther: false,
                 handleHeroChange(event) {

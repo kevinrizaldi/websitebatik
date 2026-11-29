@@ -86,6 +86,40 @@ class NotificationController extends Controller
     }
 
     /**
+     * Delete a specific notification.
+     */
+    public function destroy(Request $request, string $id): JsonResponse
+    {
+        $notification = $request->user()->notifications()->where('id', $id)->first();
+
+        if (! $notification) {
+            return response()->json([
+                'message' => 'Notifikasi tidak ditemukan.',
+            ], 404);
+        }
+
+        $notification->delete();
+
+        return response()->json([
+            'message' => 'Notifikasi berhasil dihapus.',
+            'unread_count' => $request->user()->unreadNotifications()->count(),
+        ]);
+    }
+
+    /**
+     * Delete all notifications for the authenticated user.
+     */
+    public function destroyAll(Request $request): JsonResponse
+    {
+        $request->user()->notifications()->delete();
+
+        return response()->json([
+            'message' => 'Semua notifikasi berhasil dihapus.',
+            'unread_count' => 0,
+        ]);
+    }
+
+    /**
      * Register or update the user's FCM device token for push notifications.
      */
     public function registerDeviceToken(Request $request): JsonResponse

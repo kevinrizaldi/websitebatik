@@ -34,8 +34,8 @@
             </div>
         </div>
 
-        {{-- 3 METRIC CARDS --}}
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {{-- 2 METRIC CARDS --}}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             {{-- 1. TOTAL KATEGORI --}}
             <div class="rounded-2xl border border-[#EFECE6] bg-white p-5 shadow-2xs hover:shadow-xs transition">
                 <div class="flex items-center justify-between text-stone-400 mb-2">
@@ -58,10 +58,10 @@
                 </div>
             </div>
 
-            {{-- 2. TOTAL PRODUK & PENJUALAN --}}
+            {{-- 2. TOTAL PRODUK --}}
             <div class="rounded-2xl border border-[#EFECE6] bg-white p-5 shadow-2xs hover:shadow-xs transition">
                 <div class="flex items-center justify-between text-stone-400 mb-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider">TOTAL PRODUK &amp; PENJUALAN</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider">TOTAL PRODUK</span>
                     <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FAF7F2] text-[#1E1B18]">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
@@ -73,28 +73,6 @@
                         {{ $totalProduk ?? 0 }}
                     </p>
                     <span class="text-xs text-[#5A544E] font-medium">Produk Terdaftar</span>
-                </div>
-                <div class="mt-4 flex items-center gap-2 text-[11px] text-stone-500 font-medium">
-                    <strong class="font-bold text-[#1E1B18]">{{ $totalTerjualKeseluruhan ?? 0 }} pcs terjual</strong>
-
-
-                </div>
-            </div>
-
-            {{-- 3. TOTAL NILAI STOK INVENTARIS --}}
-            <div class="rounded-2xl border border-[#EFECE6] bg-white p-5 shadow-2xs hover:shadow-xs transition">
-                <div class="flex items-center justify-between text-stone-400 mb-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider">TOTAL NILAI STOK PRODUK</span>
-                    <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FAF7F2] text-[#A86544]">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                        </svg>
-                    </div>
-                </div>
-                <div class="flex items-baseline gap-2">
-                    <p class="text-2xl sm:text-3xl font-extrabold text-[#1E1B18] truncate">
-                        Rp {{ number_format($totalNilaiAset ?? 0, 0, ',', '.') }}
-                    </p>
                 </div>
             </div>
         </div>
@@ -188,18 +166,10 @@
                                 </p>
 
                                 {{-- Real Stats Row --}}
-                                <div class="mt-3.5 pt-3 border-t border-[#EFECE6] grid grid-cols-3 gap-2 text-xs">
+                                <div class="mt-3.5 pt-3 border-t border-[#EFECE6] grid grid-cols-1 gap-2 text-xs">
                                     <div>
                                         <span class="text-[9px] font-bold uppercase tracking-wider text-stone-400 block">KATALOG AKTIF</span>
                                         <p class="font-extrabold text-[#1E1B18] mt-0.5">{{ $kat->produks_count ?? 0 }} Produk</p>
-                                    </div>
-                                    <div>
-                                        <span class="text-[9px] font-bold uppercase tracking-wider text-stone-400 block">TOTAL TERJUAL</span>
-                                        <p class="font-extrabold text-[#1E1B18] mt-0.5">{{ $kat->real_terjual ?? 0 }} Pcs</p>
-                                    </div>
-                                    <div>
-                                        <span class="text-[9px] font-bold uppercase tracking-wider text-stone-400 block">NILAI STOK</span>
-                                        <p class="font-extrabold text-[#A86544] mt-0.5">Rp {{ number_format($kat->real_nilai_aset ?? 0, 0, ',', '.') }}</p>
                                     </div>
                                 </div>
                             </div>
