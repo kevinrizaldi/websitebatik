@@ -24,6 +24,11 @@ class ShippingController extends Controller
             'address_id' => ['nullable', 'integer'],
             'city_id' => ['nullable', 'integer'],
             'city' => ['nullable', 'string'],
+            'city_name' => ['nullable', 'string'],
+            'province' => ['nullable', 'string'],
+            'province_name' => ['nullable', 'string'],
+            'province_id' => ['nullable', 'integer'],
+            'destination' => ['nullable'],
             'weight' => ['nullable', 'integer', 'min:1'],
             'couriers' => ['nullable', 'string'],
         ]);
@@ -35,10 +40,12 @@ class ShippingController extends Controller
         $provinceName = null;
         $provinceId = null;
 
-        if (! empty($validated['address_id']) && $user) {
-            $address = Address::query()
-                ->where('user_id', $user->id)
-                ->find($validated['address_id']);
+        if (! empty($validated['address_id'])) {
+            $addressQuery = Address::query();
+            if ($user) {
+                $addressQuery->where('user_id', $user->id);
+            }
+            $address = $addressQuery->find($validated['address_id']);
 
             if ($address) {
                 $destinationCityId = $address->city_id;
@@ -54,12 +61,30 @@ class ShippingController extends Controller
             }
         }
 
-        if (! $destinationCityId && ! empty($validated['city_id'])) {
+        // Direct request params override or fallback
+        if (! empty($validated['city_id'])) {
             $destinationCityId = (int) $validated['city_id'];
+        } elseif (! empty($validated['destination'])) {
+            $destinationCityId = (int) $validated['destination'];
         }
 
-        if (! $destinationCityId && ! empty($validated['city'])) {
+        if (! empty($validated['city_name'])) {
+            $cityName = (string) $validated['city_name'];
+        } elseif (! empty($validated['city'])) {
             $cityName = (string) $validated['city'];
+        }
+
+        if (! empty($validated['province_name'])) {
+            $provinceName = (string) $validated['province_name'];
+        } elseif (! empty($validated['province'])) {
+            $provinceName = (string) $validated['province'];
+        }
+
+        if (! empty($validated['province_id'])) {
+            $provinceId = (int) $validated['province_id'];
+        }
+
+        if (! $destinationCityId && $cityName) {
             $destinationCityId = $this->resolveCityId($cityName);
         }
 
@@ -67,7 +92,7 @@ class ShippingController extends Controller
         $destinationCityId ??= (int) config('rajaongkir.origin_city_id', 444);
         $couriers = isset($validated['couriers'])
             ? explode(',', $validated['couriers'])
-            : ['jne', 'sicepat', 'jnt', 'pos', 'tiki'];
+            : ['jne', 'pos', 'tiki'];
 
         $services = $this->rajaOngkirService->calculateCost(
             destinationCityId: $destinationCityId,
