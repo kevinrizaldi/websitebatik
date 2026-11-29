@@ -174,6 +174,30 @@ class AlamatWebTest extends TestCase
             ]);
     }
 
+    public function test_alamat_ip_location_endpoint_returns_approximate_coordinates(): void
+    {
+        Http::fake([
+            'https://ipwho.is*' => Http::response([
+                'success' => true,
+                'latitude' => -8.1445614,
+                'longitude' => 113.7195883,
+                'city' => 'Patrang',
+                'region' => 'Java',
+            ], 200),
+        ]);
+
+        $response = $this->getJson(route('alamat.ip-location'));
+
+        $response->assertOk()
+            ->assertJson([
+                'success' => true,
+                'approximate' => true,
+                'latitude' => -8.1445614,
+                'longitude' => 113.7195883,
+                'city' => 'Patrang',
+            ]);
+    }
+
     public function test_regional_data_is_sorted_alphabetically_and_numerically(): void
     {
         // 1. Test Provinces sorted A-Z

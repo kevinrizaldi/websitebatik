@@ -200,6 +200,7 @@ Route::prefix('rajaongkir')->name('rajaongkir.')->group(function () {
 // Geocoding & Reverse Geocoding Proxy (OpenStreetMap Nominatim)
 Route::get('/alamat/geocode', [AlamatController::class, 'geocode'])->name('alamat.geocode');
 Route::get('/alamat/reverse-geocode', [AlamatController::class, 'reverseGeocode'])->name('alamat.reverse-geocode');
+Route::get('/alamat/ip-location', [AlamatController::class, 'ipLocation'])->name('alamat.ip-location');
 
 Route::get('/pesanan', function () {
     $orders = collect();
