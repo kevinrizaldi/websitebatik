@@ -477,7 +477,10 @@
               }
               this.loadingDistricts = true;
               try {
-                  const res = await fetch('{{ route('rajaongkir.districts') }}?city_id=' + cityId);
+                  const params = new URLSearchParams({ city_id: cityId });
+                  if (this.tempAddress.city) params.append('city_name', this.tempAddress.city);
+                  if (this.tempAddress.province) params.append('province_name', this.tempAddress.province);
+                  const res = await fetch('{{ route('rajaongkir.districts') }}?' + params.toString());
                   const data = await res.json();
                   if (data.success && Array.isArray(data.districts)) {
                       this.districtsList = data.districts;

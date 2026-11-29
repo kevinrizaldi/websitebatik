@@ -111,6 +111,12 @@ class AlamatWebTest extends TestCase
                 'is_live',
                 'districts',
             ]);
+
+        $this->assertNotEmpty($response->json('districts'));
+
+        $jemberRes = $this->getJson(route('rajaongkir.districts', ['city_id' => 256]));
+        $jemberRes->assertOk();
+        $this->assertGreaterThanOrEqual(31, count($jemberRes->json('districts')));
     }
 
     public function test_rajaongkir_postal_codes_endpoint_returns_success(): void
