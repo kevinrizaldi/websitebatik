@@ -185,14 +185,14 @@
                             </div>
                         </div>
                     @else
-                        {{-- Card 1: Lacak Pengiriman (Horizontal Stepper Timeline) --}}
+                        {{-- Card 1: Status Pesanan (Horizontal Stepper Timeline) --}}
                         <div class="rounded-3xl border border-[#ECE4D8] bg-white p-6 shadow-xs sm:p-7">
                         <div class="flex items-center justify-between pb-6 border-b border-stone-100">
                             <div class="flex items-center gap-2.5">
                                 <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FAF7F2] border border-[#ECE4D8] text-stone-800">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.25V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75"/></svg>
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 </div>
-                                <h2 class="text-base font-bold text-stone-900 sm:text-lg">Lacak Pengiriman</h2>
+                                <h2 class="text-base font-bold text-stone-900 sm:text-lg">Status Pesanan</h2>
                             </div>
                             @if($estimasiTiba)
                                 <span class="inline-flex items-center rounded-full bg-[#FAF7F2] border border-[#ECE4D8] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-700">
