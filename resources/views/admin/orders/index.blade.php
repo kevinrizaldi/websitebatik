@@ -174,11 +174,6 @@
 
             {{-- Controls --}}
             <div class="flex items-center gap-2">
-                <div class="inline-flex items-center gap-2 rounded-xl border border-[#E8E4DC] bg-white px-3 py-2 text-xs font-semibold text-stone-700 shadow-2xs">
-                    
-                    <span>{{ now()->translatedFormat('F Y') }}</span>
-                </div>
-
 
                 <a href="{{ route('admin.orders.index') }}" class="p-2 rounded-xl border border-[#E8E4DC] bg-white text-stone-500 hover:bg-[#FAF7F2] transition shadow-2xs" title="Reset filter">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
