@@ -557,35 +557,11 @@
                                   class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">{{ old('deskripsi', $produk->deskripsi) }}</textarea>
                     </div>
 
-                    {{-- Card 4: Status Tampilan Produk --}}
+                    {{-- Card 4: Opsi Produk Utama (Unggulan) --}}
                     <div class="bg-white rounded-2xl border border-[#ECE5D8] p-5 sm:p-6 shadow-xs space-y-3">
-                        <h3 class="font-bold text-sm text-[#1E1B18]">Status Tampilan Produk</h3>
-
-                        <div class="grid grid-cols-1 gap-4">
-                            <label class="flex items-start gap-3 p-3.5 rounded-xl border border-[#D9D0C5] bg-[#FAF7F2] hover:bg-white cursor-pointer transition">
-                                <input type="radio" name="publish_mode" value="publish" checked class="mt-0.5 text-[#1E1B18] focus:ring-[#8C6D58]">
-                                <div>
-                                    <div class="font-bold text-xs text-[#1E1B18]">Langsung Tampilkan di Katalog</div>
-                                    <p class="text-[10px] text-[#7A7269] mt-0.5 leading-normal">
-                                        Produk langsung dapat dilihat dan dibeli oleh pelanggan di website.
-                                    </p>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-
-                    {{-- Card 5: Opsi Produk Utama (Unggulan) --}}
-                    <div class="bg-white rounded-2xl border border-[#ECE5D8] p-5 sm:p-6 shadow-xs space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="font-bold text-sm text-[#1E1B18]">Produk Utama</h3>
-                                <p class="text-[11px] text-[#8C827A] mt-0.5">Tampilkan produk ini di section Produk Utama pada halaman beranda (maksimal 8 produk).</p>
-                            </div>
-                            <span class="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                                </svg>
-                            </span>
+                        <div>
+                            <h3 class="font-bold text-sm text-[#1E1B18]">Produk Utama</h3>
+                            <p class="text-[11px] text-[#8C827A] mt-0.5">Tampilkan produk ini di section Produk Utama pada halaman beranda (maksimal 8 produk).</p>
                         </div>
 
                         <label class="flex items-start gap-3 p-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] hover:bg-white cursor-pointer transition">

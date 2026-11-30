@@ -14,7 +14,7 @@ class UlasanController extends Controller
     /**
      * Menampilkan daftar kelola ulasan pelanggan
      */
-    public function index(Request $request): View|\Symfony\Component\HttpFoundation\StreamedResponse
+    public function index(Request $request): View
     {
         $query = Review::with('produk')->latest();
 
@@ -28,48 +28,18 @@ class UlasanController extends Controller
             $query->where('rating', $request->rating);
         }
 
-        // Pencarian nama pelanggan, komentar, atau nama produk
+        // Pencarian nama pelanggan, komentar, nama produk, atau SKU produk
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('customer_name', 'like', "%{$search}%")
                     ->orWhere('comment', 'like', "%{$search}%")
                     ->orWhereHas('produk', function ($p) use ($search) {
-                        $p->where('nama', 'like', "%{$search}%");
+                        $p->where('name', 'like', "%{$search}%")
+                            ->orWhere('nama', 'like', "%{$search}%")
+                            ->orWhere('sku', 'like', "%{$search}%");
                     });
             });
-        }
-
-        // Filter hanya ada foto
-        if ($request->boolean('has_photo') || $request->input('has_photo') == '1') {
-            $query->whereNotNull('image_path')->where('image_path', '!=', '');
-        }
-
-        if ($request->input('export') === 'csv') {
-            $exportReviews = $query->get();
-            $headers = [
-                'Content-Type' => 'text/csv; charset=UTF-8',
-                'Content-Disposition' => 'attachment; filename="laporan-ulasan-'.date('YmdHis').'.csv"',
-            ];
-
-            return response()->stream(function () use ($exportReviews) {
-                $handle = fopen('php://output', 'w');
-                fputs($handle, "\xEF\xBB\xBF");
-                fputcsv($handle, ['ID', 'Tanggal', 'Nama Pelanggan', 'Produk', 'Rating', 'Komentar', 'Status Moderasi']);
-
-                foreach ($exportReviews as $rev) {
-                    fputcsv($handle, [
-                        $rev->id,
-                        $rev->created_at ? $rev->created_at->format('d/m/Y H:i') : '-',
-                        $rev->customer_name,
-                        $rev->produk->nama ?? 'Produk Dihapus',
-                        $rev->rating,
-                        $rev->comment,
-                        $rev->status,
-                    ]);
-                }
-                fclose($handle);
-            }, 200, $headers);
         }
 
         $ulasans = $query->paginate(10)->withQueryString();
@@ -77,7 +47,7 @@ class UlasanController extends Controller
         // Hitungan ringkasan statistik
         $allCount = Review::count();
         $avgRating = $allCount > 0 ? round(Review::avg('rating'), 1) : 5.0;
-        $mediaCount = Review::whereNotNull('image_path')->where('image_path', '!=', '')->count();
+        $mediaCount = $this->applyHasPhotoFilter(Review::query())->count();
         $verifiedCount = Review::where(function ($q) {
             $q->whereNotNull('user_id')->orWhereNotNull('order_id');
         })->count();
@@ -137,5 +107,18 @@ class UlasanController extends Controller
         } catch (\Throwable $e) {
             return back()->withErrors(['error' => 'Gagal menghapus ulasan: '.$e->getMessage()]);
         }
+    }
+
+    private function applyHasPhotoFilter($query)
+    {
+        return $query->where(function ($q) {
+            $q->where(function ($sub) {
+                $sub->whereNotNull('image_path')->where('image_path', '!=', '');
+            })->orWhere(function ($sub) {
+                $sub->whereNotNull('photos')
+                    ->where('photos', '!=', '')
+                    ->where('photos', '!=', '[]');
+            });
+        });
     }
 }

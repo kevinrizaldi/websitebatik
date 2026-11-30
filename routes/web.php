@@ -374,6 +374,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
         // Kelola Laporan
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::delete('/laporan/{laporan}', [LaporanController::class, 'destroy'])->name('laporan.destroy');
         Route::get('/laporan/export/{format}', [LaporanController::class, 'export'])
             ->whereIn('format', ['pdf', 'excel', 'csv'])
             ->name('laporan.export');

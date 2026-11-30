@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements MustVerifyEmail
@@ -33,6 +34,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'tanggal_lahir',
         'fcm_token',
         'password',
+        'customer_code',
     ];
 
     /**
@@ -56,6 +58,19 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Generate a unique customer_code for this user.
+     * Format: CST-{Ymd}-{6 random chars}
+     */
+    public static function generateCustomerCode(): string
+    {
+        do {
+            $code = 'CST-' . date('Ymd') . '-' . strtoupper(Str::random(6));
+        } while (self::where('customer_code', $code)->exists());
+
+        return $code;
     }
 
     public function getInitialsAttribute(): string

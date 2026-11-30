@@ -28,7 +28,8 @@ class PelangganController extends Controller
             $query->where(function ($q) use ($search): void {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('customer_code', 'like', "%{$search}%");
             });
         }
 
@@ -46,7 +47,6 @@ class PelangganController extends Controller
             $totalSpent = (float) $orders->where('status', '!=', 'Dibatalkan')->sum('total_price');
             $primaryAddress = $user->alamats->first();
             $city = $primaryAddress ? ($primaryAddress->kota.', '.$primaryAddress->provinsi) : 'Indonesia';
-            $cityCode = $primaryAddress ? strtoupper(substr($primaryAddress->kota, 0, 3)) : 'IDN';
 
             // Derive customer status
             if ($ordersCount >= 2) {
@@ -65,7 +65,7 @@ class PelangganController extends Controller
 
             return (object) [
                 'id' => $user->id,
-                'patron_code' => '#CST-'.$cityCode.'-'.str_pad((string) $user->id, 5, '0', STR_PAD_LEFT),
+                'patron_code' => $user->customer_code ? '#'.$user->customer_code : '#CST-'.str_pad((string) $user->id, 5, '0', STR_PAD_LEFT),
                 'name' => $user->name,
                 'initials' => strtoupper(substr($user->name, 0, 2)),
                 'email' => $user->email,
