@@ -171,31 +171,6 @@
                     </select>
                 </div>
 
-                {{-- Status Filter --}}
-                <div class="w-full md:w-48">
-                    <select name="status" onchange="this.form.submit()" class="w-full py-2.5 px-3 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] font-medium focus:outline-none focus:ring-2 focus:ring-[#8C6D58]">
-                        <option value="">Semua Status Moderasi</option>
-                        <option value="Disetujui" {{ request('status') == 'Disetujui' ? 'selected' : '' }}>Disetujui (Publik)</option>
-                        <option value="Menunggu" {{ request('status') == 'Menunggu' ? 'selected' : '' }}>Menunggu Verifikasi</option>
-                        <option value="Ditolak" {{ request('status') == 'Ditolak' ? 'selected' : '' }}>Ditolak / Sembunyi</option>
-                    </select>
-                </div>
-
-                {{-- Hanya Ada Foto Toggle --}}
-                <div class="flex items-center">
-                    <a href="{{ route('admin.ulasans.index', array_merge(request()->query(), ['has_photo' => request('has_photo') ? null : '1'])) }}"
-                       @class([
-                           'inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-semibold whitespace-nowrap transition',
-                           'bg-[#1E1B18] text-white border-[#1E1B18]' => request('has_photo'),
-                           'border-[#ECE5D8] bg-[#FAF7F2] text-[#5A544E] hover:bg-white' => ! request('has_photo'),
-                       ])>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        <span>Hanya Ada Foto</span>
-                    </a>
-                </div>
             </form>
         </div>
 

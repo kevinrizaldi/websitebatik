@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Laporan;
 use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -42,6 +45,10 @@ class LaporanTest extends TestCase
             'sales_weekly' => 'Penjualan Mingguan',
             'sales_monthly' => 'Penjualan Bulanan',
             'sales_yearly' => 'Penjualan Tahunan',
+            'transactions_detail' => 'Detail Transaksi',
+            'products_best_selling' => 'Produk Terlaris',
+            'payment_methods' => 'Metode Pembayaran',
+            'stock_inventory' => 'Stok & Inventori',
         ];
 
         $this->actingAs($this->admin());
@@ -130,16 +137,98 @@ class LaporanTest extends TestCase
             ->assertSee('Tanggal Akhir');
     }
 
-    public function test_product_and_customer_report_types_are_rejected(): void
+    public function test_invalid_report_types_are_rejected(): void
     {
         $this->actingAs($this->admin());
 
-        foreach (['products_best_selling', 'customers_new'] as $report) {
-            $this->from(route('admin.laporan.index'))
-                ->get(route('admin.laporan.index', ['report' => $report]))
-                ->assertRedirect(route('admin.laporan.index'))
-                ->assertSessionHasErrors('report');
-        }
+        $this->from(route('admin.laporan.index'))
+            ->get(route('admin.laporan.index', ['report' => 'invalid_report_type']))
+            ->assertRedirect(route('admin.laporan.index'))
+            ->assertSessionHasErrors('report');
+    }
+
+    public function test_detailed_reports_and_kpi_summary_work_correctly(): void
+    {
+        $admin = $this->admin();
+        $customer = $this->customer('Siti Batik');
+
+        $product = Product::create([
+            'admin_id' => $admin->id,
+            'name' => 'Batik Parang Klasik',
+            'sku' => 'BTK-PRG-01',
+            'category' => 'Batik Tulis',
+            'price' => 250000,
+            'stock' => 8,
+            'status' => 'Tersedia',
+        ]);
+
+        $validOrder = $this->order($customer, 'ORD-DTL-001', 'Selesai', 500000);
+        OrderItem::create([
+            'order_id' => $validOrder->id,
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'price' => 250000,
+            'quantity' => 2,
+            'subtotal' => 500000,
+        ]);
+
+        $this->order($customer, 'ORD-DTL-002', 'Batal', 150000);
+
+        $this->actingAs($admin);
+
+        $detailResponse = $this->get(route('admin.laporan.index', ['report' => 'transactions_detail']));
+        $detailResponse->assertOk()
+            ->assertSee('ORD-DTL-001')
+            ->assertSee('Siti Batik')
+            ->assertDontSee('ORD-DTL-002');
+        $summary = $detailResponse->viewData('summary');
+        $this->assertSame(1, $summary['total_orders']);
+        $this->assertSame(2, $summary['items_sold']);
+        $this->assertSame(500000.0, $summary['total_revenue']);
+
+        $this->get(route('admin.laporan.index', ['report' => 'products_best_selling']))
+            ->assertOk()
+            ->assertSee('Batik Parang Klasik')
+            ->assertSee('BTK-PRG-01');
+
+        $this->get(route('admin.laporan.index', ['report' => 'payment_methods']))
+            ->assertOk()
+            ->assertSee('Transfer Bank');
+
+        $this->get(route('admin.laporan.index', ['report' => 'stock_inventory']))
+            ->assertOk()
+            ->assertSee('Batik Parang Klasik')
+            ->assertSee('Menipis');
+    }
+
+    public function test_exporting_or_printing_report_records_history_in_database_and_can_be_deleted(): void
+    {
+        $admin = $this->admin();
+        $customer = $this->customer();
+        $this->order($customer, 'ORD-SNAP-001', 'Selesai', 200000);
+
+        $this->actingAs($admin);
+
+        $this->get(route('admin.laporan.export', [
+            'format' => 'excel',
+            'report' => 'sales_daily',
+            'start_date' => now()->toDateString(),
+            'end_date' => now()->toDateString(),
+        ]))->assertOk();
+
+        $this->assertDatabaseHas('laporans', [
+            'user_id' => $admin->id,
+            'jenis_laporan' => 'sales_daily',
+            'format' => 'excel',
+            'total_pesanan' => 1,
+        ]);
+
+        $laporan = Laporan::firstOrFail();
+
+        $this->delete(route('admin.laporan.destroy', $laporan))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('laporans', ['id' => $laporan->id]);
     }
 
     public function test_admin_can_export_reports_as_csv_excel_and_printable_pdf(): void

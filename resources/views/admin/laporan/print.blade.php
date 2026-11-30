@@ -7,7 +7,11 @@
     <style>
         body { color: #111827; font: 12px Arial, sans-serif; margin: 32px; }
         h1 { font-size: 22px; margin-bottom: 6px; text-align: center; }
-        .meta { color: #4b5563; margin-bottom: 24px; text-align: center; }
+        .meta { color: #4b5563; margin-bottom: 20px; text-align: center; }
+        .summary-grid { display: table; width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .summary-cell { display: table-cell; width: 25%; border: 1px solid #d1d5db; padding: 8px 10px; background: #f9fafb; }
+        .summary-label { font-size: 10px; color: #6b7280; text-transform: uppercase; }
+        .summary-value { font-size: 14px; font-weight: bold; margin-top: 3px; }
         table { border-collapse: collapse; margin-bottom: 28px; width: 100%; }
         th, td { border-bottom: 1px solid #d1d5db; padding: 9px 7px; text-align: left; }
         th { background: #f3f4f6; border-top: 1px solid #d1d5db; }
@@ -37,11 +41,33 @@
         <br>Dibuat pada {{ now()->format('d/m/Y H:i') }}
     </p>
 
+    @if (! empty($summary))
+        <div class="summary-grid">
+            <div class="summary-cell">
+                <div class="summary-label">Pendapatan Bersih</div>
+                <div class="summary-value">Rp {{ number_format((float) ($summary['total_revenue'] ?? 0), 0, ',', '.') }}</div>
+            </div>
+            <div class="summary-cell">
+                <div class="summary-label">Total Pesanan</div>
+                <div class="summary-value">{{ number_format((int) ($summary['total_orders'] ?? 0), 0, ',', '.') }}</div>
+            </div>
+            <div class="summary-cell">
+                <div class="summary-label">Item Terjual</div>
+                <div class="summary-value">{{ number_format((int) ($summary['items_sold'] ?? 0), 0, ',', '.') }}</div>
+            </div>
+            <div class="summary-cell">
+                <div class="summary-label">Rata-rata Order</div>
+                <div class="summary-value">Rp {{ number_format((float) ($summary['average_order_value'] ?? 0), 0, ',', '.') }}</div>
+            </div>
+        </div>
+    @endif
+
     <table>
         <thead>
             <tr>
                 @foreach ($columns as $column)
-                    <th>{{ $column['label'] }}</th>
+                    @php($colType = $column['type'] ?? 'text')
+                    <th @class(['number' => in_array($colType, ['currency', 'number'], true)])>{{ $column['label'] }}</th>
                 @endforeach
             </tr>
         </thead>
@@ -50,9 +76,12 @@
                 <tr>
                     @foreach ($columns as $column)
                         @php($value = $row[$column['key']] ?? '')
-                        <td @class(['number' => ($column['type'] ?? '') === 'currency'])>
-                            @if (($column['type'] ?? '') === 'currency')
+                        @php($colType = $column['type'] ?? 'text')
+                        <td @class(['number' => in_array($colType, ['currency', 'number'], true)])>
+                            @if ($colType === 'currency')
                                 Rp {{ number_format((float) $value, 0, ',', '.') }}
+                            @elseif ($colType === 'number')
+                                {{ number_format((int) $value, 0, ',', '.') }}
                             @else
                                 {{ $value }}
                             @endif
