@@ -26,7 +26,7 @@
         </div>
 
         {{-- 5 KARTU METRIK UTAMA --}}
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
+        <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
             {{-- 1. KATALOG --}}
             <a href="{{ route('produk.index') }}"
                class="rounded-2xl border border-[#EFECE6] bg-white p-4 sm:p-5 shadow-2xs hover:shadow-md hover:border-[#D9A694] transition">
@@ -99,22 +99,6 @@
                     {{ number_format($lowStockProducts, 0, ',', '.') }} Produk
                 </p>
             </a>
-
-            {{-- 5. OMZET --}}
-            <div class="rounded-2xl border border-[#EFECE6] bg-white p-4 sm:p-5 shadow-2xs hover:shadow-xs transition col-span-2 md:col-span-1">
-                <div class="flex items-center gap-2 text-stone-400 mb-2">
-                    <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FAF7F2] text-[#1E1B18]">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                        </svg>
-                    </div>
-                    <span class="text-[14px] font-bold uppercase tracking-wider">OMZET</span>
-                </div>
-                <p class="mt-1 text-xl sm:text-2xl font-extrabold text-[#1E1B18] truncate">
-                    Rp {{ number_format($salesThisMonth, 0, ',', '.') }}
-                </p>
-
-            </div>
         </div>
 
         {{-- TREN PENJUALAN PER KATEGORI --}}

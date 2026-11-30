@@ -49,7 +49,7 @@
         @endif
 
         {{-- 4 Metric Cards --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {{-- Card 1: Rerata Kepuasan Produk --}}
             <div class="bg-white rounded-2xl border border-[#ECE5D8] p-5 shadow-xs relative overflow-hidden">
                 <div class="flex items-start justify-between">
@@ -122,27 +122,7 @@
                 </div>
             </div>
 
-            {{-- Card 4: Media Pembeli Riil --}}
-            <div class="bg-white rounded-2xl border border-[#ECE5D8] p-5 shadow-xs relative overflow-hidden">
-                <div class="flex items-start justify-between">
-                    <div>
-                        <p class="text-[10px] font-bold tracking-wider uppercase text-[#8C827A]">Media Pembeli Riil</p>
-                        <h3 class="text-2xl sm:text-3xl font-bold text-[#1E1B18] mt-2 font-serif">
-                            {{ $counts['media_count'] }} <span class="text-base font-sans font-normal text-[#7A7269]">Berkas Foto</span>
-                        </h3>
-                        <div class="flex items-center gap-2 mt-3 text-xs">
-                            <span class="px-2 py-0.5 rounded-full bg-[#F3EDE6] text-[#8C6D58] font-semibold text-[10px]">Siap Kurasi</span>
-                            <span class="text-[#5A544E] text-[11px]">Galeri etalase web</span>
-                        </div>
-                        <p class="text-[10px] text-[#8C827A] mt-2">Otorisasi Hak Cipta Publikasi</p>
-                    </div>
-                    <div class="w-10 h-10 rounded-xl bg-[#F6F1EA] flex items-center justify-center text-[#8C6D58] shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                    </div>
-                </div>
-            </div>
+
         </div>
 
         {{-- Filter & Search Bar --}}
