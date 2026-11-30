@@ -43,6 +43,7 @@ class GoogleAuthService
                 'email' => strtolower($payload['email']),
                 'google_id' => $payload['sub'],
                 'avatar' => $payload['picture'] ?? null,
+                'customer_code' => User::generateCustomerCode(),
             ]);
 
             $user->markEmailAsVerified();
