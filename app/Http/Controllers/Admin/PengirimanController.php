@@ -13,7 +13,7 @@ class PengirimanController extends Controller
     /**
      * Display eco-logistics and shipping management console.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|\Symfony\Component\HttpFoundation\StreamedResponse
     {
         $search = trim((string) $request->input('search', ''));
         $ekspedisiFilter = $request->input('ekspedisi', 'all');
@@ -62,6 +62,35 @@ class PengirimanController extends Controller
             $query->where('status', 'Dikirim');
         } elseif ($statusFilter === 'diterima') {
             $query->where('status', 'Selesai');
+        }
+
+        if ($request->input('export') === 'csv') {
+            $exportOrders = $query->get();
+            $headers = [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="manifest-pengiriman-'.date('YmdHis').'.csv"',
+            ];
+
+            return response()->stream(function () use ($exportOrders) {
+                $handle = fopen('php://output', 'w');
+                fputs($handle, "\xEF\xBB\xBF");
+                fputcsv($handle, ['No Pesanan', 'Tanggal', 'Penerima', 'Alamat', 'Ekspedisi / Kurir', 'No Resi', 'Status']);
+
+                foreach ($exportOrders as $ord) {
+                    $courier = $ord->shipment->courier ?? $ord->payment_method ?? 'Ekspedisi';
+                    $resi = $ord->tracking_number ?? $ord->shipment->tracking_number ?? $ord->shipment->no_resi ?? '-';
+                    fputcsv($handle, [
+                        $ord->code,
+                        $ord->created_at ? $ord->created_at->format('d/m/Y H:i') : '-',
+                        $ord->customer_name,
+                        $ord->address,
+                        $courier,
+                        $resi,
+                        $ord->status,
+                    ]);
+                }
+                fclose($handle);
+            }, 200, $headers);
         }
 
         $perPage = (int) $request->input('per_page', 5);

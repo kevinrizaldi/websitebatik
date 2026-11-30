@@ -12,17 +12,17 @@
                 </p>
             </div>
             <div class="flex items-center gap-3">
-                <button type="button" onclick="alert('Laporan sentimen ulasan sedang diunduh dalam format CSV.')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D9D0C5] bg-white hover:bg-[#FAF7F2] text-xs font-semibold text-[#1E1B18] transition shadow-xs">
+                <a href="{{ route('admin.ulasans.index', array_merge(request()->query(), ['export' => 'csv'])) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D9D0C5] bg-white hover:bg-[#FAF7F2] text-xs font-semibold text-[#1E1B18] transition shadow-xs">
                     <svg class="w-4 h-4 text-[#7A7269]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                     </svg>
-                    <span>Unduh Sentimen (CSV)</span>
-                </button>
-                <button type="button" onclick="alert('Testimoni terverifikasi telah diekspor ke format modul web storefront.')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E1B18] hover:bg-black text-xs font-semibold text-white transition shadow-sm">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    <span>Unduh Laporan (CSV)</span>
+                </a>
+                <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E1B18] hover:bg-black text-xs font-semibold text-white transition shadow-sm">
+                    <svg class="w-4 h-4 text-[#C59A53]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                     </svg>
-                    <span>Ekspor Testimoni Web</span>
+                    <span>Cetak Laporan</span>
                 </button>
             </div>
         </div>
@@ -213,14 +213,18 @@
                                     {{-- Product info tag --}}
                                     <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
                                         <span class="font-semibold text-[#1E1B18]">
-                                            {{ $ulasan->produk->nama ?? 'Kemeja Batik Parang Seling Premium' }}
+                                            {{ $ulasan->produk->nama ?? 'Produk Dihapus' }}
                                         </span>
-                                        <span class="px-1.5 py-0.5 rounded bg-[#FAF7F2] border border-[#ECE5D8] text-[10px] font-mono text-[#7A7269]">
-                                            SKU: {{ $ulasan->produk->sku ?? 'HSO-BJK-001' }}
-                                        </span>
-                                        <span class="text-[11px] text-[#8C827A]">
-                                            Size: {{ $ulasan->produk->ukuran ? explode(',', $ulasan->produk->ukuran)[0] : 'XL Slim' }}
-                                        </span>
+                                        @if (!empty($ulasan->produk?->sku))
+                                            <span class="px-1.5 py-0.5 rounded bg-[#FAF7F2] border border-[#ECE5D8] text-[10px] font-mono text-[#7A7269]">
+                                                SKU: {{ $ulasan->produk->sku }}
+                                            </span>
+                                        @endif
+                                        @if (!empty($ulasan->produk?->ukuran))
+                                            <span class="text-[11px] text-[#8C827A]">
+                                                Size: {{ explode(',', $ulasan->produk->ukuran)[0] }}
+                                            </span>
+                                        @endif
                                     </div>
                                 </div>
                             </div>

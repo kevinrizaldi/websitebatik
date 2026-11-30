@@ -46,17 +46,17 @@
                 </p>
             </div>
             <div class="flex items-center gap-3 shrink-0">
-                <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D9D2C7] bg-white text-xs font-semibold text-[#1E1B18] hover:bg-[#FAF7F2] transition shadow-xs">
+                <a href="{{ route('admin.pengiriman.index', array_merge(request()->query(), ['export' => 'csv'])) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D9D2C7] bg-white text-xs font-semibold text-[#1E1B18] hover:bg-[#FAF7F2] transition shadow-xs">
                     <svg class="w-4 h-4 text-[#736B63]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Ekspor Manifest (CSV)</span>
+                </a>
+                <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E1B18] text-xs font-semibold text-white hover:bg-black transition shadow-xs">
+                    <svg class="w-4 h-4 text-[#C59A53]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                     </svg>
                     <span>Cetak Label Massal</span>
-                </button>
-                <button type="button" onclick="alert('Permintaan pick-up berhasil dikirim ke armada kurir RajaOngkir (JNE, POS Indonesia & TIKI)!')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E1B18] text-xs font-semibold text-white hover:bg-black transition shadow-xs">
-                    <svg class="w-4 h-4 text-[#C59A53]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 17a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4zM3 9h11v8H3V9zm11 3h4l3 3v2h-7v-5z" />
-                    </svg>
-                    <span>Request Pick-up Kurir RajaOngkir</span>
                 </button>
             </div>
         </div>
@@ -181,11 +181,11 @@
                         <option value="TIKI" {{ $ekspedisiFilter === 'TIKI' ? 'selected' : '' }}>TIKI (Reguler, ONS)</option>
                     </select>
 
-                    <button type="button" onclick="alert('Mengekspor daftar manifest pengiriman ke CSV...')" title="Ekspor CSV" class="p-2 rounded-xl border border-[#EBE4D8] bg-white text-[#736B63] hover:text-[#1E1B18] transition">
+                    <a href="{{ route('admin.pengiriman.index', array_merge(request()->query(), ['export' => 'csv'])) }}" title="Ekspor Manifest CSV" class="p-2 rounded-xl border border-[#EBE4D8] bg-white text-[#736B63] hover:text-[#1E1B18] transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                         </svg>
-                    </button>
+                    </a>
 
                     <a href="{{ route('admin.pengiriman.index') }}" title="Refresh" class="p-2 rounded-xl border border-[#EBE4D8] bg-white text-[#736B63] hover:text-[#1E1B18] transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -500,12 +500,9 @@
 
                     <div class="mt-4 pt-3 border-t border-[#EBE4D8] flex items-center justify-between text-xs text-[#736B63]">
                         <div class="flex items-center gap-1.5">
-                            
-                            <span>Armada logistik ekspedisi menjemput paket secara berkala</span>
+                            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span>Penjemputan paket oleh pihak ekspedisi dilakukan berkala sesuai jadwal operasional.</span>
                         </div>
-                        <a href="javascript:void(0)" onclick="alert('Membuka telemetri armada real-time...')" class="font-bold text-[#A86544] hover:underline">
-                            Buka Peta Satelit Telemetri →
-                        </a>
                     </div>
                 </div>
 

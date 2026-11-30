@@ -162,4 +162,21 @@ class AdminPagesSanityTest extends TestCase
             'weight' => 420,
         ]);
     }
+
+    public function test_admin_csv_exports_stream_valid_csv(): void
+    {
+        $exportRoutes = [
+            'admin.pelanggan.index',
+            'admin.pembayaran.index',
+            'admin.pengiriman.index',
+            'admin.stok.index',
+            'admin.ulasans.index',
+        ];
+
+        foreach ($exportRoutes as $routeName) {
+            $response = $this->actingAs($this->admin)->get(route($routeName, ['export' => 'csv']));
+            $response->assertOk();
+            $this->assertStringContainsString('text/csv', (string) $response->headers->get('Content-Type'));
+        }
+    }
 }

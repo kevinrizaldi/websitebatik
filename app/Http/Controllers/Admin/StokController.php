@@ -14,7 +14,7 @@ class StokController extends Controller
     /**
      * Tampilkan halaman Manajemen Stok & Inventaris Sirkular
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|\Symfony\Component\HttpFoundation\StreamedResponse
     {
         $search = $request->input('search');
         $kategoriFilter = $request->input('kategori');
@@ -41,6 +41,34 @@ class StokController extends Controller
             $query->whereBetween('stok', [1, 5]);
         } elseif ($statusFilter === 'habis') {
             $query->where('stok', '<=', 0);
+        }
+
+        if ($request->input('export') === 'csv') {
+            $exportProducts = $query->latest()->get();
+            $headers = [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="laporan-stok-'.date('YmdHis').'.csv"',
+            ];
+
+            return response()->stream(function () use ($exportProducts) {
+                $handle = fopen('php://output', 'w');
+                fputs($handle, "\xEF\xBB\xBF");
+                fputcsv($handle, ['ID', 'SKU', 'Nama Produk', 'Kategori', 'Harga (Rp)', 'Stok', 'Status Stok']);
+
+                foreach ($exportProducts as $p) {
+                    $statusStok = $p->stok > 5 ? 'Aman' : ($p->stok > 0 ? 'Menipis' : 'Habis');
+                    fputcsv($handle, [
+                        $p->id,
+                        $p->sku ?? '-',
+                        $p->nama,
+                        $p->kategori ?? '-',
+                        $p->harga,
+                        $p->stok,
+                        $statusStok,
+                    ]);
+                }
+                fclose($handle);
+            }, 200, $headers);
         }
 
         $produks = $query->latest()->paginate(10)->withQueryString();

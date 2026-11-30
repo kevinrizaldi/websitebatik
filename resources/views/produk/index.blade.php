@@ -22,7 +22,7 @@
                 </div>
                 <div class="flex items-baseline gap-2">
                     <p class="text-2xl sm:text-3xl font-extrabold text-[#1E1B18]">
-                        {{ $totalProduk > 0 ? $totalProduk : 48 }} Produk
+                        {{ $totalProduk ?? 0 }} Produk
                     </p>
                 </div>
 
@@ -93,7 +93,7 @@
                 </div>
                 <div class="flex items-baseline gap-2">
                     <p class="text-xl sm:text-2xl font-extrabold text-[#1E1B18] truncate">
-                        Rp {{ number_format($totalValuasi > 0 ? $totalValuasi : 128400000, 0, ',', '.') }}
+                        Rp {{ number_format($totalValuasi ?? 0, 0, ',', '.') }}
                     </p>
                 </div>
                 <div class="mt-4 flex items-center justify-between text-[11px] text-stone-500 font-medium">

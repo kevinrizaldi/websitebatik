@@ -417,7 +417,7 @@
                         {{-- Step 4 --}}
                         <div class="relative">
                             <span class="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full {{ in_array($order->status, ['Diproses', 'Dikirim', 'Selesai']) ? 'bg-[#1E1B18]' : 'bg-stone-300' }} ring-4 ring-white"></span>
-                            <p class="text-xs font-bold {{ in_array($order->status, ['Diproses', 'Dikirim', 'Selesai']) ? 'text-[#1E1B18]' : 'text-stone-400' }}">Pengemasan Pesanan &amp; Input Resi RajaOngkir</p>
+                            <p class="text-xs font-bold {{ in_array($order->status, ['Diproses', 'Dikirim', 'Selesai']) ? 'text-[#1E1B18]' : 'text-stone-400' }}">Pengemasan Pesanan &amp; Input Resi</p>
                             <p class="text-[11px] text-stone-400 mt-0.5">Kemas pesanan dengan rapi dan input nomor resi pengiriman.</p>
                         </div>
 
@@ -425,7 +425,7 @@
                         <div class="relative">
                             <span class="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full {{ in_array($order->status, ['Dikirim', 'Selesai']) ? 'bg-emerald-600' : 'bg-stone-300' }} ring-4 ring-white"></span>
                             <p class="text-xs font-bold {{ in_array($order->status, ['Dikirim', 'Selesai']) ? 'text-[#1E1B18]' : 'text-stone-400' }}">Serah Terima Logistik &amp; Pengiriman</p>
-                            <p class="text-[11px] text-stone-400 mt-0.5">Paket diserahkan ke kurir ekspedisi RajaOngkir ({{ $order->pengiriman->ekspedisi ?? 'JNE/POS/TIKI' }}).</p>
+                            <p class="text-[11px] text-stone-400 mt-0.5">Paket diserahkan ke pihak ekspedisi ({{ $order->pengiriman->ekspedisi ?? 'JNE/POS/TIKI' }}).</p>
                         </div>
                     </div>
                 </div>
@@ -516,13 +516,13 @@
                     @endif
                 </div>
 
-                {{-- 3. LOGISTIK & EKSPEDISI RAJAONGKIR --}}
+                {{-- 3. LOGISTIK & EKSPEDISI PENGIRIMAN --}}
                 <div class="rounded-2xl border border-[#EFECE6] bg-white p-5 sm:p-6 shadow-2xs space-y-4">
                     <div class="flex items-center justify-between pb-3 border-b border-[#EFECE6]">
                         <div class="flex items-center gap-2">
-                            <h3 class="text-sm font-bold text-[#1E1B18]">Logistik &amp; Ekspedisi RajaOngkir</h3>
+                            <h3 class="text-sm font-bold text-[#1E1B18]">Logistik &amp; Ekspedisi Pengiriman</h3>
                             <span class="rounded bg-[#FAF0E4] px-2 py-0.5 text-[9px] font-extrabold uppercase text-[#8C5E28]">
-                                RajaOngkir API
+                                Layanan Pengiriman
                             </span>
                         </div>
                         <span class="rounded bg-[#FAF7F2] px-2 py-0.5 text-[10px] font-bold text-stone-600 border border-[#EFECE6]">
@@ -567,7 +567,7 @@
 
                         <div>
                             <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
-                                PILIHAN EKSPEDISI RAJAONGKIR
+                                PILIHAN EKSPEDISI / KURIR
                             </label>
                             <select name="ekspedisi" class="w-full rounded-xl border border-[#E8E4DC] bg-[#FAF7F2]/40 px-3.5 py-2.5 text-xs font-semibold text-[#1E1B18] focus:border-[#C59A53] focus:outline-none shadow-2xs">
                                 <option value="JNE Reguler" {{ str_contains(strtolower($order->pengiriman->ekspedisi ?? ''), 'jne') ? 'selected' : '' }}>JNE Express (Reguler / OKE / YES)</option>
@@ -579,23 +579,18 @@
 
                         <div>
                             <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
-                                NOMOR RESI / AWB EKSPEDISI RAJAONGKIR
+                                NOMOR RESI / AWB PENGIRIMAN
                             </label>
                             <input type="text" name="no_resi" value="{{ old('no_resi', $order->tracking_number) }}"
-                                   placeholder="Masukkan nomor resi resmi ekspedisi RajaOngkir..."
+                                   placeholder="Masukkan nomor resi resmi pengiriman..."
                                    class="w-full rounded-xl border border-[#E8E4DC] bg-[#FAF7F2]/40 px-3.5 py-2.5 text-xs font-mono font-bold text-[#1E1B18] placeholder:text-stone-400 focus:border-[#C59A53] focus:outline-none focus:ring-1 focus:ring-[#C59A53]/30 shadow-2xs">
                         </div>
-
-                        <label class="flex items-center gap-2 text-xs text-stone-600 cursor-pointer">
-                            <input type="checkbox" name="notify_wa" value="1" checked class="rounded border-[#E8E4DC] text-[#1E1B18] focus:ring-0">
-                            <span>Kirim notifikasi nomor resi RajaOngkir otomatis ke WhatsApp pembeli</span>
-                        </label>
 
                         <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E1B18] py-3 text-xs font-bold text-white shadow-xs hover:bg-black transition">
                             <svg class="w-4 h-4 text-[#C59A53]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 17a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4zM3 9h11v8H3V9zm11 3h4l3 3v2h-7v-5z" />
                             </svg>
-                            <span>Simpan Resi RajaOngkir &amp; Tandai Dikirim</span>
+                            <span>Simpan Resi &amp; Tandai Dikirim</span>
                         </button>
                     </form>
                 </div>

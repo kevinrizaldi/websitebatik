@@ -29,12 +29,12 @@
 
             {{-- Action Buttons --}}
             <div class="flex items-center gap-2.5 shrink-0">
-                <button type="button" onclick="alert('Mempersiapkan unduhan rekap kas masuk CSV...')" class="inline-flex items-center gap-2 rounded-xl border border-[#E8E4DC] bg-white px-3.5 py-2 text-xs font-semibold text-[#1E1B18] shadow-2xs hover:bg-[#FAF7F2] transition">
+                <a href="{{ route('admin.pembayaran.index', array_merge(request()->query(), ['export' => 'csv'])) }}" class="inline-flex items-center gap-2 rounded-xl border border-[#E8E4DC] bg-white px-3.5 py-2 text-xs font-semibold text-[#1E1B18] shadow-2xs hover:bg-[#FAF7F2] transition">
                     <svg class="h-4 w-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                     </svg>
                     <span>Unduh Rekap (CSV)</span>
-                </button>
+                </a>
 
                 <form method="POST" action="{{ route('admin.pembayaran.sync') }}">
                     @csrf
@@ -370,10 +370,10 @@
                 </div>
             </div>
 
-            <button type="button" onclick="alert('Membuka Panduan Finansial & Gateway Midtrans...')" class="text-xs font-bold text-[#8C5E28] hover:text-[#1E1B18] shrink-0 flex items-center gap-1">
+            <a href="https://docs.midtrans.com/en/after-payment/overview" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-[#8C5E28] hover:text-[#1E1B18] shrink-0 flex items-center gap-1">
                 <span>Buka Panduan Pembayaran</span>
                 <span>→</span>
-            </button>
+            </a>
         </div>
     </div>
 </x-app-layout>

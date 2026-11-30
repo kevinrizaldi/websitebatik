@@ -18,17 +18,17 @@
                 </p>
             </div>
             <div class="flex items-center gap-3">
-                <button type="button" onclick="alert('Laporan inventaris stok sedang diunduh dalam format CSV.')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D9D0C5] bg-white hover:bg-[#FAF7F2] text-xs font-semibold text-[#1E1B18] transition shadow-xs">
+                <a href="{{ route('admin.stok.index', array_merge(request()->query(), ['export' => 'csv'])) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D9D0C5] bg-white hover:bg-[#FAF7F2] text-xs font-semibold text-[#1E1B18] transition shadow-xs">
                     <svg class="w-4 h-4 text-[#7A7269]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                     </svg>
                     <span>Unduh Laporan CSV</span>
-                </button>
+                </a>
                 <a href="{{ route('produk.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E1B18] hover:bg-black text-xs font-semibold text-white transition shadow-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                     </svg>
-                    <span>Sesuaikan Stok Massal</span>
+                    <span>Tambah Produk Baru</span>
                 </a>
             </div>
         </div>
@@ -41,11 +41,10 @@
                     <div>
                         <p class="text-[10px] font-bold tracking-wider uppercase text-[#8C827A]">Total Item Fisik</p>
                         <h3 class="text-2xl sm:text-3xl font-bold text-[#1E1B18] mt-2 font-serif">
-                            {{ number_format($totalItemFisik ?: 342, 0, ',', '.') }} <span class="text-base font-sans font-normal text-[#7A7269]">Pcs</span>
+                            {{ number_format($totalItemFisik ?? 0, 0, ',', '.') }} <span class="text-base font-sans font-normal text-[#7A7269]">Pcs</span>
                         </h3>
                         <div class="flex items-center gap-2 mt-3 text-xs">
-                            <span class="text-[#5A544E] font-medium">{{ $totalSku ?: 48 }} SKU Terdaftar</span>
-                            <span class="px-2 py-0.5 rounded-full bg-[#F3EDE6] text-[#8C6D58] font-semibold text-[10px]">94% Akurasi Fisik</span>
+                            <span class="text-[#5A544E] font-medium">{{ $totalSku ?? 0 }} SKU Terdaftar</span>
                         </div>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-[#F6F1EA] flex items-center justify-center text-[#8C6D58] shrink-0">
@@ -62,12 +61,11 @@
                     <div>
                         <p class="text-[10px] font-bold tracking-wider uppercase text-[#8C827A]">Stok Aman</p>
                         <h3 class="text-2xl sm:text-3xl font-bold text-[#1E1B18] mt-2 font-serif">
-                            {{ $stokAmanCount ?: 38 }} <span class="text-base font-sans font-normal text-[#7A7269]">SKU</span>
+                            {{ $stokAmanCount ?? 0 }} <span class="text-base font-sans font-normal text-[#7A7269]">SKU</span>
                         </h3>
                         <div class="flex items-center gap-2 mt-3 text-xs">
                             <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <span class="text-[#5A544E] font-medium">Status Stabil (&gt;10 pcs)</span>
-                            <span class="text-[#8C827A] text-[11px] font-semibold">79% SKU</span>
+                            <span class="text-[#5A544E] font-medium">Status Stabil (&gt;5 pcs)</span>
                         </div>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
@@ -84,7 +82,7 @@
                     <div>
                         <p class="text-[10px] font-bold tracking-wider uppercase text-[#D9A694]">Peringatan Menipis</p>
                         <h3 class="text-2xl sm:text-3xl font-bold text-white mt-2 font-serif">
-                            {{ $stokMenipisCount ?: 7 }} <span class="text-base font-sans font-normal text-[#D9A694]">SKU</span>
+                            {{ $stokMenipisCount ?? 0 }} <span class="text-base font-sans font-normal text-[#D9A694]">SKU</span>
                         </h3>
                         <div class="flex items-center gap-2 mt-3 text-xs">
                             <span class="px-2 py-0.5 rounded-full bg-[#5A291E] text-[#FFC4B2] font-semibold text-[10px]">Perlu Restock Segera</span>
@@ -105,7 +103,7 @@
                     <div>
                         <p class="text-[10px] font-bold tracking-wider uppercase text-[#8C827A]">Stok Habis (0 Pcs)</p>
                         <h3 class="text-2xl sm:text-3xl font-bold text-[#B83A2E] mt-2 font-serif">
-                            {{ $stokHabisCount ?: 3 }} <span class="text-base font-sans font-normal text-[#7A7269]">SKU</span>
+                            {{ $stokHabisCount ?? 0 }} <span class="text-base font-sans font-normal text-[#7A7269]">SKU</span>
                         </h3>
                         <div class="flex items-center gap-2 mt-3 text-xs">
                             <span class="text-[#B83A2E] font-semibold">Perlu Konfirmasi Penjahit</span>
@@ -178,27 +176,27 @@
                                'bg-[#FAF4ED] text-[#1E1B18] border border-[#D9D0C5]' => $statusFilter === 'semua' || empty($statusFilter),
                                'text-[#7A7269] hover:bg-[#F7F2EB]' => $statusFilter !== 'semua' && ! empty($statusFilter),
                            ])>
-                            Semua ({{ $totalSku ?: 48 }})
+                            Semua ({{ $totalSku ?? 0 }})
                         </a>
 
-                        {{-- Tersedia > 10 --}}
+                        {{-- Tersedia > 5 --}}
                         <a href="{{ route('admin.stok.index', array_merge(request()->query(), ['status' => 'aman'])) }}"
                            @class([
                                'px-3 py-1 rounded-md text-xs font-semibold transition',
                                'bg-[#FAF4ED] text-[#1E1B18] border border-[#D9D0C5]' => $statusFilter === 'aman',
                                'text-[#7A7269] hover:bg-[#F7F2EB]' => $statusFilter !== 'aman',
                            ])>
-                            Tersedia &gt;10 ({{ $stokAmanCount ?: 38 }})
+                            Tersedia &gt;5 ({{ $stokAmanCount ?? 0 }})
                         </a>
 
-                        {{-- Stok Menipis < 5 --}}
+                        {{-- Stok Menipis 1-5 --}}
                         <a href="{{ route('admin.stok.index', array_merge(request()->query(), ['status' => 'menipis'])) }}"
                            @class([
                                'px-3 py-1 rounded-md text-xs font-semibold transition',
                                'bg-[#3D1E16] text-white shadow-xs' => $statusFilter === 'menipis',
                                'text-[#B85D3B] hover:bg-[#F7F2EB]' => $statusFilter !== 'menipis',
                            ])>
-                            Stok Menipis &lt;5 ({{ $stokMenipisCount ?: 7 }})
+                            Stok Menipis ({{ $stokMenipisCount ?? 0 }})
                         </a>
 
                         {{-- Habis = 0 --}}
@@ -208,7 +206,7 @@
                                'bg-rose-100 text-rose-700 font-bold border border-rose-300' => $statusFilter === 'habis',
                                'text-rose-600 hover:bg-rose-50' => $statusFilter !== 'habis',
                            ])>
-                            Habis = 0 ({{ $stokHabisCount ?: 3 }})
+                            Habis = 0 ({{ $stokHabisCount ?? 0 }})
                         </a>
                     </div>
 
@@ -378,21 +376,21 @@
                     <div class="flex items-center gap-2">
                         <h4 class="font-bold text-[#1E1B18] text-sm">Peringatan Stok Menipis</h4>
                         <span class="px-2 py-0.5 rounded-full bg-[#3D1E16] text-white font-bold text-[10px]">
-                            {{ $stokMenipisCount ?: 7 }} SKU Perlu Tindakan
+                            {{ $stokMenipisCount ?? 0 }} SKU Perlu Tindakan
                         </span>
                     </div>
                     <p class="text-xs text-[#7A7269] mt-1 max-w-2xl leading-relaxed">
-                        {{ $stokMenipisCount ?: 7 }} produk berada di bawah batas minimum stok. Segera lakukan penambahan stok agar ketersediaan produk di toko Hamzah Style tetap terjaga.
+                        {{ $stokMenipisCount ?? 0 }} produk berada di bawah batas minimum stok. Segera lakukan penambahan stok agar ketersediaan produk di toko Hamzah Style tetap terjaga.
                     </p>
                 </div>
             </div>
             <div class="flex items-center gap-3 shrink-0">
-                <button type="button" onclick="alert('Draf penambahan stok telah dibuka.')" class="px-4 py-2 rounded-xl border border-[#D9D0C5] bg-[#FAF7F2] hover:bg-white text-xs font-semibold text-[#1E1B18] transition">
-                    Lihat Draf Stok
-                </button>
-                <button type="button" onclick="alert('Peringatan stok menipis berhasil dikirim.')" class="px-4 py-2 rounded-xl bg-[#3D1E16] hover:bg-[#2A150F] text-xs font-semibold text-white transition shadow-sm">
-                    Kirim Peringatan Stok
-                </button>
+                <a href="{{ route('admin.stok.index', ['status' => 'menipis']) }}" class="px-4 py-2 rounded-xl border border-[#D9D0C5] bg-[#FAF7F2] hover:bg-white text-xs font-semibold text-[#1E1B18] transition">
+                    Lihat Produk Menipis
+                </a>
+                <a href="{{ route('produk.index') }}" class="px-4 py-2 rounded-xl bg-[#3D1E16] hover:bg-[#2A150F] text-xs font-semibold text-white transition shadow-sm">
+                    Kelola Semua Produk
+                </a>
             </div>
         </div>
 

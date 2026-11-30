@@ -14,7 +14,7 @@ class PembayaranController extends Controller
     /**
      * Display payments & bank mutation reconciliation page.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|\Symfony\Component\HttpFoundation\StreamedResponse
     {
         $search = trim((string) $request->input('search', ''));
         $statusFilter = $request->input('status', 'all');
@@ -36,6 +36,32 @@ class PembayaranController extends Controller
             $query->whereIn('status', ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai']);
         } elseif ($statusFilter === 'failed') {
             $query->whereIn('status', ['Batal', 'Dibatalkan']);
+        }
+
+        if ($request->input('export') === 'csv') {
+            $exportOrders = $query->get();
+            $headers = [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="rekap-pembayaran-'.date('YmdHis').'.csv"',
+            ];
+
+            return response()->stream(function () use ($exportOrders) {
+                $handle = fopen('php://output', 'w');
+                fputs($handle, "\xEF\xBB\xBF");
+                fputcsv($handle, ['No Pesanan', 'Tanggal', 'Pelanggan', 'Metode Pembayaran', 'Total Tagihan (Rp)', 'Status']);
+
+                foreach ($exportOrders as $ord) {
+                    fputcsv($handle, [
+                        $ord->code,
+                        $ord->created_at ? $ord->created_at->format('d/m/Y H:i') : '-',
+                        $ord->customer_name,
+                        $ord->payment_method ?? 'Midtrans Gateway',
+                        $ord->total_price,
+                        $ord->status,
+                    ]);
+                }
+                fclose($handle);
+            }, 200, $headers);
         }
 
         $orders = $query->paginate(10)->withQueryString();

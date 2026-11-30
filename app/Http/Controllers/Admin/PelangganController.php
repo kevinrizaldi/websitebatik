@@ -12,7 +12,7 @@ class PelangganController extends Controller
     /**
      * Display customer & patron directory.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|\Symfony\Component\HttpFoundation\StreamedResponse
     {
         $search = trim((string) $request->input('search', ''));
         $tier = $request->input('tier', 'all');
@@ -101,6 +101,35 @@ class PelangganController extends Controller
             $patrons = $patrons->filter(fn ($p) => $p->tier_name === 'Pelanggan Terverifikasi');
         } elseif ($tier === 'new') {
             $patrons = $patrons->filter(fn ($p) => $p->tier_name === 'Pembeli Baru');
+        }
+
+        // Handle CSV Export
+        if ($request->input('export') === 'csv') {
+            $headers = [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="data-pelanggan-'.date('YmdHis').'.csv"',
+            ];
+
+            return response()->stream(function () use ($patrons) {
+                $handle = fopen('php://output', 'w');
+                fputs($handle, "\xEF\xBB\xBF"); // UTF-8 BOM
+                fputcsv($handle, ['ID', 'Kode Pelanggan', 'Nama', 'Email', 'No Telepon', 'Kota / Provinsi', 'Total Pesanan', 'Total Belanja (Rp)', 'Status']);
+
+                foreach ($patrons as $p) {
+                    fputcsv($handle, [
+                        $p->id,
+                        $p->patron_code,
+                        $p->name,
+                        $p->email,
+                        $p->phone,
+                        $p->city,
+                        $p->orders_count,
+                        $p->total_spent,
+                        $p->tier_name,
+                    ]);
+                }
+                fclose($handle);
+            }, 200, $headers);
         }
 
         // Customer growth calculation

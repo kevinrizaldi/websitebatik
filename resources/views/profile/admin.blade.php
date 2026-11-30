@@ -23,12 +23,6 @@
                 </p>
             </div>
             <div class="flex items-center gap-3">
-                <button type="button" onclick="alert('Log audit aktivitas kurasi & akses studio tercatat rapi.')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D9D0C5] bg-white hover:bg-[#FAF7F2] text-xs font-semibold text-[#1E1B18] transition shadow-xs">
-                    <svg class="w-4 h-4 text-[#7A7269]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    <span>Log Aktivitas Keamanan</span>
-                </button>
                 <button type="button" onclick="document.getElementById('profileUpdateForm').submit()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E1B18] hover:bg-black text-xs font-semibold text-white transition shadow-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
@@ -242,11 +236,8 @@
                         <span>Keamanan Studio 100%</span>
                     </div>
                     <p class="text-[#7A7269] text-[11px] leading-relaxed">
-                        Perangkat Anda terlindungi enkripsi end-to-end dengan otentikasi biometri di klaster private cloud Hamzah Style.
+                        Sesi login administrator terhubung dengan kredensial terenkripsi pada sistem Hamzah Style.
                     </p>
-                    <a href="javascript:void(0)" onclick="alert('Kebijakan Privasi & Enkripsi Hamzah Style')" class="inline-block text-[11px] font-bold text-[#B85D3B] hover:underline pt-1">
-                        Baca Kebijakan Privasi &amp; Arsip &rarr;
-                    </a>
                 </div>
 
             </div>
@@ -444,10 +435,10 @@
                                     </div>
                                     <div class="text-xs">
                                         <div class="flex items-center gap-2">
-                                            <span class="font-bold text-[#1E1B18]">MacBook Pro M3 Max (Surakarta)</span>
-                                            <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-[#1E1B18] text-white">UTAMA</span>
+                                            <span class="font-bold text-[#1E1B18]">Perangkat Saat Ini</span>
+                                            <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-[#1E1B18] text-white">AKTIF</span>
                                         </div>
-                                        <p class="text-[10px] text-[#8C827A] mt-0.5">Surakarta, Indonesia • IP: 180.253.18.64 • Chrome Desktop 124</p>
+                                        <p class="text-[10px] text-[#8C827A] mt-0.5">Sesi peramban aktif administrator</p>
                                     </div>
                                 </div>
                                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
@@ -455,34 +446,7 @@
                                     Sedang Aktif
                                 </span>
                             </div>
-
-                            {{-- Device 2 --}}
-                            <div class="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#ECE5D8] flex items-center justify-between">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-lg bg-white border border-[#ECE5D8] flex items-center justify-center text-[#8C6D58]">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                                        </svg>
-                                    </div>
-                                    <div class="text-xs">
-                                        <span class="font-bold text-[#1E1B18]">iPad Pro Kurasi Gudang &amp; Stok</span>
-                                        <p class="text-[10px] text-[#8C827A] mt-0.5">Surakarta, Indonesia • IP: 180.245.92.10 • Safari Mobile</p>
-                                    </div>
-                                </div>
-                                <div class="flex items-center gap-3">
-                                    <span class="text-[11px] text-[#8C827A]">Aktif 3 jam lalu</span>
-                                    <button type="button" onclick="alert('Sesi perangkat iPad telah dihentikan.')" class="text-xs text-rose-600 hover:underline font-semibold">
-                                        Keluar
-                                    </button>
-                                </div>
-                            </div>
                         </div>
-                    </div>
-
-                    <div class="pt-2">
-                        <button type="button" onclick="alert('Semua sesi perangkat lain berhasil dikeluarkan.')" class="px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 transition">
-                            Keluar Dari Semua Perangkat Lain
-                        </button>
                     </div>
                 </div>
 
@@ -493,12 +457,6 @@
                             <span class="text-[10px] font-bold uppercase tracking-wider text-[#8C827A]">BAGIAN 04</span>
                             <h3 class="font-bold text-sm text-[#1E1B18]">Akses Delegasi Kurator Studio (Tim Terdaftar)</h3>
                         </div>
-                        <button type="button" onclick="alert('Modal undang staf kurator baru dibuka.')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D9D0C5] bg-[#FAF7F2] hover:bg-white text-xs font-semibold text-[#1E1B18] transition">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                            </svg>
-                            <span>Undang Staf Baru</span>
-                        </button>
                     </div>
 
                     <div class="overflow-x-auto">

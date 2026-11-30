@@ -14,7 +14,7 @@ class UlasanController extends Controller
     /**
      * Menampilkan daftar kelola ulasan pelanggan
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|\Symfony\Component\HttpFoundation\StreamedResponse
     {
         $query = Review::with('produk')->latest();
 
@@ -43,6 +43,33 @@ class UlasanController extends Controller
         // Filter hanya ada foto
         if ($request->boolean('has_photo') || $request->input('has_photo') == '1') {
             $query->whereNotNull('image_path')->where('image_path', '!=', '');
+        }
+
+        if ($request->input('export') === 'csv') {
+            $exportReviews = $query->get();
+            $headers = [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="laporan-ulasan-'.date('YmdHis').'.csv"',
+            ];
+
+            return response()->stream(function () use ($exportReviews) {
+                $handle = fopen('php://output', 'w');
+                fputs($handle, "\xEF\xBB\xBF");
+                fputcsv($handle, ['ID', 'Tanggal', 'Nama Pelanggan', 'Produk', 'Rating', 'Komentar', 'Status Moderasi']);
+
+                foreach ($exportReviews as $rev) {
+                    fputcsv($handle, [
+                        $rev->id,
+                        $rev->created_at ? $rev->created_at->format('d/m/Y H:i') : '-',
+                        $rev->customer_name,
+                        $rev->produk->nama ?? 'Produk Dihapus',
+                        $rev->rating,
+                        $rev->comment,
+                        $rev->status,
+                    ]);
+                }
+                fclose($handle);
+            }, 200, $headers);
         }
 
         $ulasans = $query->paginate(10)->withQueryString();
