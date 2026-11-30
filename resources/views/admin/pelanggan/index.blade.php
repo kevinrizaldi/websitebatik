@@ -12,20 +12,7 @@
                 </p>
             </div>
 
-            {{-- Action Buttons --}}
-            <div class="flex items-center gap-2.5 shrink-0">
-                <button type="button" onclick="alert('Mempersiapkan unduhan berkas CSV data pelanggan...')" class="inline-flex items-center gap-2 rounded-xl border border-[#E8E4DC] bg-white px-3.5 py-2 text-xs font-semibold text-[#1E1B18] shadow-2xs hover:bg-[#FAF7F2] transition">
-                    <svg class="h-4 w-4 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                    <span>Unduh Data (CSV)</span>
-                </button>
 
-                <button type="button" onclick="alert('Fitur tambah pelanggan baru.')" class="inline-flex items-center gap-2 rounded-xl bg-[#1E1B18] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-black">
-                    <span>+</span>
-                    <span>Tambah Pelanggan Baru</span>
-                </button>
-            </div>
         </div>
 
 
@@ -49,28 +36,6 @@
 
                 {{-- Status & Sorting Dropdowns --}}
                 <div class="flex items-center gap-2.5">
-                    {{-- Status Dropdown --}}
-                    <form action="{{ route('admin.pelanggan.index') }}" method="GET" id="filterForm" class="flex items-center gap-2">
-                        <input type="hidden" name="search" value="{{ $search }}">
-                        <select name="tier" onchange="document.getElementById('filterForm').submit()" class="rounded-xl border border-[#E8E4DC] bg-white pl-3 pr-9 py-2 text-xs font-semibold text-stone-700 shadow-2xs focus:border-[#C59A53] focus:ring-0">
-                            <option value="all" {{ $tier === 'all' ? 'selected' : '' }}>Status: Semua Pelanggan</option>
-                            <option value="verified" {{ $tier === 'verified' ? 'selected' : '' }}>Status: Pelanggan Terverifikasi</option>
-                            <option value="new" {{ $tier === 'new' ? 'selected' : '' }}>Status: Pembeli Baru</option>
-                        </select>
-
-                        <select name="sort" onchange="document.getElementById('filterForm').submit()" class="rounded-xl border border-[#E8E4DC] bg-white pl-3 pr-9 py-2 text-xs font-semibold text-stone-700 shadow-2xs focus:border-[#C59A53] focus:ring-0">
-                            <option value="spend_desc" {{ $sort === 'spend_desc' ? 'selected' : '' }}>Urutkan: Total Belanja Tertinggi</option>
-                            <option value="spend_asc" {{ $sort === 'spend_asc' ? 'selected' : '' }}>Urutkan: Total Belanja Terendah</option>
-                            <option value="orders_desc" {{ $sort === 'orders_desc' ? 'selected' : '' }}>Urutkan: Pesanan Terbanyak</option>
-                            <option value="name_asc" {{ $sort === 'name_asc' ? 'selected' : '' }}>Urutkan: Nama A-Z</option>
-                        </select>
-
-                        <a href="{{ route('admin.pelanggan.index') }}" class="p-2 rounded-xl border border-[#E8E4DC] bg-white text-stone-500 hover:bg-[#FAF7F2] transition shadow-2xs" title="Reset filter">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                            </svg>
-                        </a>
-                    </form>
                 </div>
             </div>
 
