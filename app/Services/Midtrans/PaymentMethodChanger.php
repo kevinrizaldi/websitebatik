@@ -63,8 +63,8 @@ class PaymentMethodChanger
 
             // 2. Find the latest pending attempt, locked AFTER the order lock.
             /** @var Payment|null $active */
-            $active = Payment::where('order_id', $lockedOrder->id)
-                ->where('status', Payment::STATUS_PENDING)
+            $active = Payment::where('pesanan_id', $lockedOrder->id)
+                ->where('status_pembayaran', Payment::STATUS_PENDING)
                 ->lockForUpdate()
                 ->latest('id')
                 ->first();

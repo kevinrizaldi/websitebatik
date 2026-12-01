@@ -12,15 +12,12 @@ class Category extends Model
 {
     use HasFactory;
 
-    protected $table = 'categories';
+    protected $table = 'kategori';
 
     protected $fillable = [
-        'name',
         'nama_kategori',
         'slug',
-        'description',
         'deskripsi',
-        'image',
         'gambar',
     ];
 
@@ -34,17 +31,7 @@ class Category extends Model
     protected static function booted(): void
     {
         static::saving(function (Category $category): void {
-            $name = $category->attributes['name'] ?? $category->attributes['nama_kategori'] ?? '';
-            $category->attributes['name'] = $name;
-            $category->attributes['nama_kategori'] = $name;
-
-            $desc = $category->attributes['description'] ?? $category->attributes['deskripsi'] ?? null;
-            $category->attributes['description'] = $desc;
-            $category->attributes['deskripsi'] = $desc;
-
-            $img = $category->attributes['image'] ?? $category->attributes['gambar'] ?? null;
-            $category->attributes['image'] = $img;
-            $category->attributes['gambar'] = $img;
+            $name = $category->attributes['nama_kategori'] ?? '';
 
             if (empty($category->slug) && ! empty($name)) {
                 $category->slug = Str::slug($name);
@@ -52,55 +39,47 @@ class Category extends Model
         });
     }
 
-    // ── English Relations ───────────────────────────────────────────────────────
+    // ── Relations ──────────────────────────────────────────────────────────────
 
     public function products(): HasMany
     {
-        return $this->hasMany(Product::class, 'category_id');
+        return $this->hasMany(Product::class, 'kategori_id');
     }
-
-    // ── Indonesian Compatibility Relations ─────────────────────────────────────
 
     public function produks(): HasMany
     {
         return $this->products();
     }
 
-    // ── Mutators ───────────────────────────────────────────────────────────────
+    // ── Accessors & Mutators (English Compatibility) ───────────────────────────
 
-    public function setNamaKategoriAttribute(mixed $value): void
+    public function getNameAttribute(): ?string
     {
-        $this->attributes['nama_kategori'] = $value;
-        $this->attributes['name'] = $value;
+        return $this->attributes['nama_kategori'] ?? null;
     }
 
     public function setNameAttribute(mixed $value): void
     {
-        $this->attributes['name'] = $value;
         $this->attributes['nama_kategori'] = $value;
     }
 
-    public function setDeskripsiAttribute(mixed $value): void
+    public function getDescriptionAttribute(): ?string
     {
-        $this->attributes['deskripsi'] = $value;
-        $this->attributes['description'] = $value;
+        return $this->attributes['deskripsi'] ?? null;
     }
 
     public function setDescriptionAttribute(mixed $value): void
     {
-        $this->attributes['description'] = $value;
         $this->attributes['deskripsi'] = $value;
     }
 
-    public function setGambarAttribute(mixed $value): void
+    public function getImageAttribute(): ?string
     {
-        $this->attributes['gambar'] = $value;
-        $this->attributes['image'] = $value;
+        return $this->attributes['gambar'] ?? null;
     }
 
     public function setImageAttribute(mixed $value): void
     {
-        $this->attributes['image'] = $value;
         $this->attributes['gambar'] = $value;
     }
 

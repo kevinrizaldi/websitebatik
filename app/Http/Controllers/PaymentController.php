@@ -74,7 +74,7 @@ class PaymentController extends Controller
     public function show(string $id): View|RedirectResponse
     {
         $order = Order::with(['items.produk', 'pembayaran', 'pengiriman', 'user'])
-            ->where('code', $id)
+            ->where('kode_pesanan', $id)
             ->first();
 
         if (! $order) {
@@ -127,7 +127,7 @@ class PaymentController extends Controller
      */
     public function getSnapToken(Request $request, string $id): JsonResponse
     {
-        $order = Order::where('code', $id)->first();
+        $order = Order::where('kode_pesanan', $id)->first();
 
         if (! $order) {
             return response()->json(['success' => false, 'message' => 'Pesanan tidak ditemukan.'], 404);
@@ -170,7 +170,7 @@ class PaymentController extends Controller
             if ($payment && $payment->order && $request->user() && $payment->order->user_id === $request->user()->id) {
                 $order = $payment->order;
             } elseif (! $payment) {
-                $foundOrder = Order::where('code', $midtransOrderId)->first();
+                $foundOrder = Order::where('kode_pesanan', $midtransOrderId)->first();
                 if ($foundOrder && $request->user() && $foundOrder->user_id === $request->user()->id) {
                     $order = $foundOrder;
                 }

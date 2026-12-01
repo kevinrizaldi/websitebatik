@@ -38,8 +38,8 @@ class UlasanController extends Controller
     public function store(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
-            'produk_id' => 'required|exists:products,id',
-            'order_code' => 'nullable|string|exists:orders,code',
+            'produk_id' => 'required|exists:produk,id',
+            'order_code' => 'nullable|string|exists:pesanan,kode_pesanan',
             'rating' => 'required|integer|min:1|max:5',
             'comment' => 'required|string|min:3|max:1000',
             'tags' => 'nullable|array',
@@ -76,7 +76,7 @@ class UlasanController extends Controller
         $targetOrder = null;
 
         if (! empty($validated['order_code'])) {
-            $order = Order::with('items')->where('code', $validated['order_code'])->first();
+            $order = Order::with('items')->where('kode_pesanan', $validated['order_code'])->first();
 
             if (! $order || (int) $order->user_id !== (int) $user->id) {
                 abort(403, 'Akses tidak diizinkan.');
@@ -92,7 +92,7 @@ class UlasanController extends Controller
 
             $targetOrder = $order;
         } else {
-            $targetOrder = Order::where('user_id', $user->id)
+            $targetOrder = Order::where('pengguna_id', $user->id)
                 ->where('status', 'Selesai')
                 ->whereHas('items', function ($query) use ($validated): void {
                     $query->where('produk_id', $validated['produk_id']);
@@ -107,9 +107,9 @@ class UlasanController extends Controller
 
         // Satu pembelian (order × produk) hanya boleh diulas satu kali.
         // Beli lagi produk yang sama pada order lain = boleh ulas lagi.
-        $alreadyReviewed = Review::where('user_id', $user->id)
+        $alreadyReviewed = Review::where('pengguna_id', $user->id)
             ->where('produk_id', $validated['produk_id'])
-            ->where('order_id', $targetOrder->id)
+            ->where('pesanan_id', $targetOrder->id)
             ->exists();
 
         if ($alreadyReviewed) {

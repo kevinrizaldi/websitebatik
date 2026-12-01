@@ -36,9 +36,9 @@ class StokController extends Controller
         }
 
         if ($statusFilter === 'aman') {
-            $query->where('stok', '>', 5);
+            $query->where('stok', '>', Product::LOW_STOCK_THRESHOLD);
         } elseif ($statusFilter === 'menipis') {
-            $query->whereBetween('stok', [1, 5]);
+            $query->whereBetween('stok', [1, Product::LOW_STOCK_THRESHOLD]);
         } elseif ($statusFilter === 'habis') {
             $query->where('stok', '<=', 0);
         }
@@ -56,7 +56,7 @@ class StokController extends Controller
                 fputcsv($handle, ['ID', 'SKU', 'Nama Produk', 'Kategori', 'Harga (Rp)', 'Stok', 'Status Stok']);
 
                 foreach ($exportProducts as $p) {
-                    $statusStok = $p->stok > 5 ? 'Aman' : ($p->stok > 0 ? 'Menipis' : 'Habis');
+                    $statusStok = $p->stok > Product::LOW_STOCK_THRESHOLD ? 'Aman' : ($p->stok > 0 ? 'Menipis' : 'Habis');
                     fputcsv($handle, [
                         $p->id,
                         $p->sku ?? '-',
@@ -77,12 +77,12 @@ class StokController extends Controller
         $allProducts = Product::all();
         $totalItemFisik = (int) $allProducts->sum('stok');
         $totalSku = $allProducts->count();
-        $stokAmanCount = $allProducts->where('stok', '>', 5)->count();
-        $stokMenipisCount = $allProducts->whereBetween('stok', [1, 5])->count();
+        $stokAmanCount = $allProducts->where('stok', '>', Product::LOW_STOCK_THRESHOLD)->count();
+        $stokMenipisCount = $allProducts->whereBetween('stok', [1, Product::LOW_STOCK_THRESHOLD])->count();
         $stokHabisCount = $allProducts->where('stok', '<=', 0)->count();
 
         // Kategori list
-        $kategorisList = Schema::hasTable('categories')
+        $kategorisList = Schema::hasTable('kategori')
             ? Category::orderBy('nama_kategori')->get()
             : collect();
 

@@ -25,7 +25,7 @@ class ProfileController extends Controller
                 'lowercase',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')->ignore($user->id),
+                Rule::unique('pengguna', 'email')->ignore($user->id),
             ],
             'phone' => ['nullable', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             'jenis_kelamin' => ['nullable', 'string', 'in:Laki-laki,Perempuan'],
@@ -70,7 +70,7 @@ class ProfileController extends Controller
     {
         $addresses = $request->user()
             ->addresses()
-            ->orderByDesc('is_primary')
+            ->orderByDesc('is_utama')
             ->latest()
             ->get()
             ->map(fn (Address $addr): array => $this->formatAddress($addr))

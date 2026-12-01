@@ -26,14 +26,14 @@ class StoreSettingController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_toko' => 'required|string|max:255',
-            'kota_asal' => 'required|string|max:255',
-            'provinsi_asal' => 'required|string|max:255',
-            'kode_pos_asal' => 'nullable|string|max:20',
-            'alamat_asal' => 'required|string|max:1000',
-            'no_telepon_toko' => 'nullable|string|max:30',
-            'email_toko' => 'nullable|email|max:255',
-            'deskripsi_toko' => 'nullable|string|max:1000',
+            'nama_toko' => 'required|string|max:100',
+            'kota_asal' => 'required|string|max:100',
+            'provinsi_asal' => 'required|string|max:100',
+            'kode_pos_asal' => 'nullable|string|max:5',
+            'alamat_asal' => 'required|string|max:500',
+            'no_telepon_toko' => 'nullable|string|max:15',
+            'email_toko' => 'nullable|email|max:100',
+            'deskripsi_toko' => 'nullable|string|max:500',
         ]);
 
         $setting = StoreSetting::current();

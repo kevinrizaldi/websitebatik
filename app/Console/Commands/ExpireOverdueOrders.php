@@ -32,10 +32,10 @@ class ExpireOverdueOrders extends Command
 
         // 1. Cancel orders with an explicit payment_deadline that has passed.
         Order::query()
-            ->where('payment_status', Order::PAYMENT_PENDING)
+            ->where('status_pembayaran', Order::PAYMENT_PENDING)
             ->whereIn('status', [Order::STATUS_UNPAID, 'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi'])
-            ->whereNotNull('payment_deadline')
-            ->where('payment_deadline', '<', now())
+            ->whereNotNull('batas_pembayaran')
+            ->where('batas_pembayaran', '<', now())
             ->chunkById(50, function ($orders) {
                 foreach ($orders as $order) {
                     $this->cancelOrder($order, requireNonNullDeadline: true);
@@ -46,9 +46,9 @@ class ExpireOverdueOrders extends Command
         //    and whose created_at is older than the configured deadline hours.
         //    Without this, orders that never reach getOrCreateSnapToken stay open forever.
         Order::query()
-            ->where('payment_status', Order::PAYMENT_PENDING)
+            ->where('status_pembayaran', Order::PAYMENT_PENDING)
             ->whereIn('status', [Order::STATUS_UNPAID, 'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi'])
-            ->whereNull('payment_deadline')
+            ->whereNull('batas_pembayaran')
             ->where('created_at', '<', now()->subHours($deadlineHours))
             ->chunkById(50, function ($orders) use ($deadlineHours) {
                 foreach ($orders as $order) {

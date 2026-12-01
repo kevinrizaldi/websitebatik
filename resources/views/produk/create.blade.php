@@ -226,6 +226,7 @@
                                    name="nama"
                                    value="{{ old('nama') }}"
                                    placeholder="Contoh: Kemeja Batik Parang Lengan Panjang"
+                                   maxlength="100"
                                    required
                                    class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] placeholder-[#9C948A] focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                         </div>
@@ -260,6 +261,7 @@
                                        name="sku"
                                        value="{{ old('sku') }}"
                                        placeholder="# HSO-BJK-024"
+                                       maxlength="30"
                                        required
                                        class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] placeholder-[#9C948A] font-mono focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                             </div>
@@ -276,7 +278,9 @@
                                        value="{{ old('harga') }}"
                                        placeholder="385000"
                                        min="0"
-                                       max="100000000"
+                                       max="10000000"
+                                       onkeydown="if(['e','E','+','-','.'].includes(event.key)) event.preventDefault();"
+                                       oninput="this.value = this.value.replace(/[^0-9]/g, ''); if (this.value !== '' && Number(this.value) > Number(this.max)) this.value = this.max;"
                                        required
                                        class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] placeholder-[#9C948A] font-semibold focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                             </div>
@@ -290,7 +294,9 @@
                                        value="{{ old('harga_coret') }}"
                                        placeholder="Contoh: 475000"
                                        min="0"
-                                       max="100000000"
+                                       max="10000000"
+                                       onkeydown="if(['e','E','+','-','.'].includes(event.key)) event.preventDefault();"
+                                       oninput="this.value = this.value.replace(/[^0-9]/g, ''); if (this.value !== '' && Number(this.value) > Number(this.max)) this.value = this.max;"
                                        class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#7A7269] placeholder-[#9C948A] focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                                 <p class="text-[10px] text-stone-400 mt-1">Hanya ditampilkan bila diisi.</p>
                             </div>
@@ -308,7 +314,9 @@
                                            value="{{ old('berat') }}"
                                            placeholder="300"
                                            min="1"
-                                           max="50000"
+                                           max="10000"
+                                           onkeydown="if(['e','E','+','-','.'].includes(event.key)) event.preventDefault();"
+                                           oninput="this.value = this.value.replace(/[^0-9]/g, ''); if (this.value !== '' && Number(this.value) > Number(this.max)) this.value = this.max;"
                                            required
                                            class="w-full py-2.5 px-3.5 pr-14 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] placeholder-[#9C948A] font-semibold focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                                     <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-stone-400 pointer-events-none">
@@ -331,7 +339,9 @@
                                            :disabled="!isKain"
                                            placeholder="0"
                                            min="0"
-                                           max="100000"
+                                           max="1000"
+                                           onkeydown="if(['e','E','+','-','.'].includes(event.key)) event.preventDefault();"
+                                           oninput="this.value = this.value.replace(/[^0-9]/g, ''); if (this.value !== '' && Number(this.value) > Number(this.max)) this.value = this.max;"
                                            class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] font-bold focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                                 </div>
                                 {{-- Jika Bukan Kain (Busana): Dihitung otomatis dari alokasi stok per ukuran --}}
@@ -394,6 +404,7 @@
                                         <input type="text"
                                                x-model="newSizeInput"
                                                @keydown.enter.prevent="addSize()"
+                                               maxlength="30"
                                                placeholder="Tambah ukuran lain (misal: 5XL, Anak, Custom, LD 110)..."
                                                class="w-full py-2.5 px-3.5 rounded-xl border border-[#D9D0C5] bg-white text-xs text-[#1E1B18] placeholder-[#9C948A] focus:outline-none focus:ring-2 focus:ring-[#8C6D58] transition">
                                     </div>
@@ -423,6 +434,9 @@
                                         <input type="number"
                                                x-model.number="bulkStockInput"
                                                min="0"
+                                               max="1000"
+                                               onkeydown="if(['e','E','+','-','.'].includes(event.key)) event.preventDefault();"
+                                               oninput="this.value = this.value.replace(/[^0-9]/g, ''); if (this.value !== '' && Number(this.value) > Number(this.max)) this.value = this.max;"
                                                placeholder="Qty"
                                                class="w-16 py-1 px-2 text-center rounded-lg border border-[#D9D0C5] bg-white text-xs font-bold text-[#1E1B18] focus:outline-none focus:ring-1 focus:ring-[#8C6D58]">
                                         <button type="button"
@@ -455,7 +469,9 @@
                                                        x-model.number="s.stock"
                                                        :disabled="isKain"
                                                        min="0"
-                                                       max="100000"
+                                                       max="1000"
+                                                       onkeydown="if(['e','E','+','-','.'].includes(event.key)) event.preventDefault();"
+                                                       oninput="this.value = this.value.replace(/[^0-9]/g, ''); if (this.value !== '' && Number(this.value) > Number(this.max)) this.value = this.max;"
                                                        placeholder="0"
                                                        class="w-full text-center py-1.5 px-2 rounded-lg border border-[#D9D0C5] bg-white text-xs font-extrabold text-[#1E1B18] focus:outline-none focus:ring-2 focus:ring-[#8C6D58]">
                                             </div>
@@ -501,6 +517,7 @@
                             </div>
                             <textarea name="panduan_ukuran"
                                       rows="3"
+                                      maxlength="1000"
                                       placeholder="Contoh rincian dimensi (lingkar dada, panjang baju, panjang lengan):&#10;S: LD 104 cm, PB 72 cm, PL 60 cm&#10;M: LD 108 cm, PB 74 cm, PL 61 cm&#10;L: LD 112 cm, PB 76 cm, PL 62 cm&#10;XL: LD 116 cm, PB 78 cm, PL 63 cm&#10;XXL: LD 120 cm, PB 80 cm, PL 64 cm"
                                       class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] placeholder-[#9C948A] focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition leading-relaxed">{{ old('panduan_ukuran') }}</textarea>
                             <p class="text-[10px] text-stone-400 mt-1">Panduan ini akan ditampilkan saat pembeli menekan tombol &ldquo;Panduan Ukuran&rdquo; di etalase toko.</p>

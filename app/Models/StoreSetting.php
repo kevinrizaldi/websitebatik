@@ -9,7 +9,7 @@ class StoreSetting extends Model
 {
     use HasFactory;
 
-    protected $table = 'store_settings';
+    protected $table = 'pengaturan_toko';
 
     protected $fillable = [
         'nama_toko',

@@ -36,7 +36,7 @@ class PasswordResetLinkController extends Controller
 
         if ($user) {
             // Cek cooldown 60 detik untuk kirim ulang OTP
-            $existing = DB::table('password_reset_otps')
+            $existing = DB::table('otp_reset_sandi')
                 ->where('email', $user->email)
                 ->where('used', false)
                 ->where('created_at', '>=', now()->subSeconds(60))
@@ -48,14 +48,14 @@ class PasswordResetLinkController extends Controller
             }
 
             // Hapus OTP lama yang belum terpakai untuk email ini
-            DB::table('password_reset_otps')
+            DB::table('otp_reset_sandi')
                 ->where('email', $user->email)
                 ->delete();
 
             // Generate 6 digit OTP baru
             $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
-            DB::table('password_reset_otps')->insert([
+            DB::table('otp_reset_sandi')->insert([
                 'email'      => $user->email,
                 'otp'        => $otp,
                 'expires_at' => now()->addMinutes(10),
@@ -110,7 +110,7 @@ class PasswordResetLinkController extends Controller
                 ->withErrors(['email' => 'Sesi reset password berakhir. Silakan masukkan email kembali.']);
         }
 
-        $record = DB::table('password_reset_otps')
+        $record = DB::table('otp_reset_sandi')
             ->where('email', $email)
             ->where('otp', $request->otp)
             ->where('used', false)
@@ -124,7 +124,7 @@ class PasswordResetLinkController extends Controller
         }
 
         // Tandai OTP telah digunakan
-        DB::table('password_reset_otps')
+        DB::table('otp_reset_sandi')
             ->where('email', $email)
             ->update([
                 'used'       => true,

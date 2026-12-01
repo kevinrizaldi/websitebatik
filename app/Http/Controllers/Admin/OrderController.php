@@ -60,10 +60,10 @@ class OrderController extends Controller
 
         // Metrik Keuangan & Pembayaran Midtrans Gateway
         $pendingCount = Order::whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi'])->count();
-        $pendingAmount = (float) Order::whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi'])->sum('total_price');
+        $pendingAmount = (float) Order::whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi'])->sum('total_harga');
         $successCount = Order::whereIn('status', ['Sudah Dibayar', 'Menunggu Diproses', 'Diproses', 'Dikirim', 'Selesai'])->count();
-        $successAmount = (float) Order::whereIn('status', ['Sudah Dibayar', 'Menunggu Diproses', 'Diproses', 'Dikirim', 'Selesai'])->sum('total_price');
-        $gatewayAmount = (float) Payment::whereIn('status', [Payment::STATUS_PAID, 'settlement', 'capture'])->sum('gross_amount');
+        $successAmount = (float) Order::whereIn('status', ['Sudah Dibayar', 'Menunggu Diproses', 'Diproses', 'Dikirim', 'Selesai'])->sum('total_harga');
+        $gatewayAmount = (float) Payment::whereIn('status_pembayaran', [Payment::STATUS_PAID, 'settlement', 'capture'])->sum('jumlah_bayar');
         if ($gatewayAmount <= 0) {
             $gatewayAmount = $successAmount;
         }
@@ -109,9 +109,9 @@ class OrderController extends Controller
             if ($pembayaran === 'pending') {
                 $query->whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi']);
             } elseif ($pembayaran === 'settlement' || $pembayaran === 'success') {
-                $query->whereIn('status', ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai']);
+                $query->whereIn('status', ['Sudah Dibayar', 'Menunggu Diproses', 'Diproses', 'Dikirim', 'Selesai']);
             } elseif ($pembayaran === 'failed') {
-                $query->whereIn('status', ['Batal', 'Dibatalkan']);
+                $query->whereIn('status', ['Batal', 'Dibatalkan', 'batal', 'dibatalkan', 'cancel', 'cancelled', 'expire', 'expired']);
             }
         }
 
@@ -119,12 +119,12 @@ class OrderController extends Controller
         if ($request->filled('search')) {
             $search = trim((string) $request->search);
             $query->where(function ($q) use ($search): void {
-                $q->where('code', 'like', "%{$search}%")
-                    ->orWhere('customer_name', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%")
-                    ->orWhere('address', 'like', "%{$search}%")
-                    ->orWhere('tracking_number', 'like', "%{$search}%")
-                    ->orWhere('payment_method', 'like', "%{$search}%")
+                $q->where('kode_pesanan', 'like', "%{$search}%")
+                    ->orWhere('nama_pelanggan', 'like', "%{$search}%")
+                    ->orWhere('no_telepon', 'like', "%{$search}%")
+                    ->orWhere('alamat', 'like', "%{$search}%")
+                    ->orWhere('no_resi', 'like', "%{$search}%")
+                    ->orWhere('metode_pembayaran', 'like', "%{$search}%")
                     ->orWhereHas('pengiriman', function ($sq) use ($search): void {
                         $sq->where('no_resi', 'like', "%{$search}%")
                             ->orWhere('ekspedisi', 'like', "%{$search}%");
@@ -173,9 +173,9 @@ class OrderController extends Controller
                     'string',
                     'max:30',
                     'regex:/^[A-Za-z0-9\-]+$/',
-                    Rule::unique('orders', 'tracking_number')
+                    Rule::unique('pesanan', 'no_resi')
                         ->ignore($order->id)
-                        ->whereNotNull('tracking_number'),
+                        ->whereNotNull('no_resi'),
                 ],
             ], [
                 'tracking_number.regex' => 'Nomor resi hanya boleh berisi huruf dan angka tanpa simbol khusus.',
@@ -298,9 +298,9 @@ class OrderController extends Controller
                 'string',
                 'max:30',
                 'regex:/^[A-Za-z0-9\-]+$/',
-                Rule::unique('orders', 'tracking_number')
+                Rule::unique('pesanan', 'no_resi')
                     ->ignore($order->id)
-                    ->whereNotNull('tracking_number'),
+                    ->whereNotNull('no_resi'),
             ],
             'tanggal_kirim' => 'nullable|date',
             'status_pengiriman' => 'required|string|in:Menunggu Pengiriman,Diproses,Dikirim,Diterima',
@@ -332,9 +332,9 @@ class OrderController extends Controller
             ]
         );
 
-        if ($order->user && $order->status === 'Dikirim') {
+        if ($order->user && in_array($order->status, ['Dikirim', 'Selesai'], true)) {
             try {
-                $order->user->notify(new \App\Notifications\OrderStatusNotification($order, 'Dikirim'));
+                $order->user->notify(new \App\Notifications\OrderStatusNotification($order, $order->status));
             } catch (\Throwable $e) {
                 // Silently ignore
             }
@@ -376,7 +376,7 @@ class OrderController extends Controller
                 ]);
 
                 // Cancel pending payment attempts locally and on Midtrans
-                $pendingPayments = $order->payments()->where('status', Payment::STATUS_PENDING)->get();
+                $pendingPayments = $order->payments()->where('status_pembayaran', Payment::STATUS_PENDING)->get();
                 foreach ($pendingPayments as $p) {
                     $p->status = Payment::STATUS_CANCELLED;
                     $p->save();

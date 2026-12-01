@@ -19,22 +19,25 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
+    protected $table = 'pengguna';
+
     /**
      * The attributes that are mass assignable.
      *
      * @var list<string>
      */
     protected $fillable = [
-        'name',
+        'nama',
         'email',
         'google_id',
         'avatar',
-        'phone',
+        'no_telepon',
         'jenis_kelamin',
         'tanggal_lahir',
         'fcm_token',
         'password',
-        'customer_code',
+        'kode_pelanggan',
+        'peran',
     ];
 
     /**
@@ -68,7 +71,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         do {
             $code = 'CST-' . date('Ymd') . '-' . strtoupper(Str::random(6));
-        } while (self::where('customer_code', $code)->exists());
+        } while (self::where('kode_pelanggan', $code)->exists());
 
         return $code;
     }
@@ -106,22 +109,22 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return $this->peran === 'admin';
     }
 
     public function cartItems(): HasMany
     {
-        return $this->hasMany(CartItem::class);
+        return $this->hasMany(CartItem::class, 'pengguna_id');
     }
 
     public function orders(): HasMany
     {
-        return $this->hasMany(Order::class);
+        return $this->hasMany(Order::class, 'pengguna_id');
     }
 
     public function addresses(): HasMany
     {
-        return $this->hasMany(Address::class);
+        return $this->hasMany(Address::class, 'pengguna_id');
     }
 
     public function alamats(): HasMany
@@ -131,12 +134,54 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function reviews(): HasMany
     {
-        return $this->hasMany(Review::class);
+        return $this->hasMany(Review::class, 'pengguna_id');
     }
 
     public function ulasans(): HasMany
     {
         return $this->reviews();
+    }
+
+    // ── English Compatibility Accessors & Mutators ─────────────────────────────
+
+    public function getNameAttribute(): string
+    {
+        return (string) ($this->attributes['nama'] ?? '');
+    }
+
+    public function setNameAttribute(mixed $value): void
+    {
+        $this->attributes['nama'] = $value;
+    }
+
+    public function getPhoneAttribute(): ?string
+    {
+        return $this->attributes['no_telepon'] ?? null;
+    }
+
+    public function setPhoneAttribute(mixed $value): void
+    {
+        $this->attributes['no_telepon'] = $value;
+    }
+
+    public function getRoleAttribute(): string
+    {
+        return (string) ($this->attributes['peran'] ?? 'customer');
+    }
+
+    public function setRoleAttribute(mixed $value): void
+    {
+        $this->attributes['peran'] = $value;
+    }
+
+    public function getCustomerCodeAttribute(): ?string
+    {
+        return $this->attributes['kode_pelanggan'] ?? null;
+    }
+
+    public function setCustomerCodeAttribute(mixed $value): void
+    {
+        $this->attributes['kode_pelanggan'] = $value;
     }
 
     /**

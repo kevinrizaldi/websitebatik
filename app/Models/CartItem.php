@@ -36,25 +36,19 @@ class CartItem extends Model
 {
     use HasFactory;
 
-    protected $table = 'cart_items';
+    protected $table = 'item_keranjang';
 
     protected $fillable = [
-        'user_id',
+        'pengguna_id',
         'session_id',
-        'product_id',
-        'size',
-        'variant',
-        'quantity',
-        'selected',
-        // Compatibility:
         'produk_id',
         'ukuran',
         'varian',
         'qty',
+        'selected',
     ];
 
     protected $casts = [
-        'quantity' => 'integer',
         'qty' => 'integer',
         'selected' => 'boolean',
     ];
@@ -62,34 +56,28 @@ class CartItem extends Model
     protected static function booted(): void
     {
         static::saving(function (CartItem $item): void {
-            $pid = $item->attributes['product_id'] ?? $item->attributes['produk_id'] ?? null;
-            if ($pid !== null) {
-                $item->attributes['product_id'] = $pid;
-                $item->attributes['produk_id'] = $pid;
-            }
-
-            $size = $item->attributes['size'] ?? $item->attributes['ukuran'] ?? null;
-            $item->attributes['size'] = $size;
-            $item->attributes['ukuran'] = $size;
-
-            $variant = $item->attributes['variant'] ?? $item->attributes['varian'] ?? null;
-            $item->attributes['variant'] = $variant;
-            $item->attributes['varian'] = $variant;
-
-            $qty = (int) ($item->attributes['quantity'] ?? $item->attributes['qty'] ?? 1);
-            $item->attributes['quantity'] = $qty;
-            $item->attributes['qty'] = $qty;
+            $item->attributes['qty'] = (int) ($item->attributes['qty'] ?? 1);
         });
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'pengguna_id');
+    }
+
+    public function getUserIdAttribute(): mixed
+    {
+        return $this->attributes['pengguna_id'] ?? null;
+    }
+
+    public function setUserIdAttribute(mixed $value): void
+    {
+        $this->attributes['pengguna_id'] = $value;
     }
 
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class, 'product_id');
+        return $this->belongsTo(Product::class, 'produk_id');
     }
 
     public function produk(): BelongsTo
@@ -97,44 +85,44 @@ class CartItem extends Model
         return $this->product();
     }
 
-    public function getProdukIdAttribute(): mixed
+    public function getProductIdAttribute(): mixed
     {
-        return $this->attributes['product_id'] ?? $this->attributes['produk_id'] ?? null;
+        return $this->attributes['produk_id'] ?? null;
     }
 
-    public function setProdukIdAttribute(mixed $value): void
+    public function setProductIdAttribute(mixed $value): void
     {
-        $this->attributes['product_id'] = $value;
+        $this->attributes['produk_id'] = $value;
     }
 
-    public function getUkuranAttribute(): ?string
+    public function getSizeAttribute(): ?string
     {
-        return $this->attributes['size'] ?? $this->attributes['ukuran'] ?? null;
+        return $this->attributes['ukuran'] ?? null;
     }
 
-    public function setUkuranAttribute(mixed $value): void
+    public function setSizeAttribute(mixed $value): void
     {
-        $this->attributes['size'] = $value;
+        $this->attributes['ukuran'] = $value;
     }
 
-    public function getVarianAttribute(): ?string
+    public function getVariantAttribute(): ?string
     {
-        return $this->attributes['variant'] ?? $this->attributes['varian'] ?? null;
+        return $this->attributes['varian'] ?? null;
     }
 
-    public function setVarianAttribute(mixed $value): void
+    public function setVariantAttribute(mixed $value): void
     {
-        $this->attributes['variant'] = $value;
+        $this->attributes['varian'] = $value;
     }
 
-    public function getQtyAttribute(): int
+    public function getQuantityAttribute(): int
     {
-        return (int) ($this->attributes['quantity'] ?? $this->attributes['qty'] ?? 1);
+        return (int) ($this->attributes['qty'] ?? 1);
     }
 
-    public function setQtyAttribute(mixed $value): void
+    public function setQuantityAttribute(mixed $value): void
     {
-        $this->attributes['quantity'] = (int) $value;
+        $this->attributes['qty'] = (int) $value;
     }
 
     /**
@@ -146,7 +134,7 @@ class CartItem extends Model
             $sessionId = session()->getId();
 
             return $query->where(function ($q) use ($sessionId) {
-                $q->where('user_id', Auth::id())
+                $q->where('pengguna_id', Auth::id())
                     ->orWhere('session_id', $sessionId);
             });
         }

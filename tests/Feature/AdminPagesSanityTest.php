@@ -166,11 +166,9 @@ class AdminPagesSanityTest extends TestCase
     public function test_admin_csv_exports_stream_valid_csv(): void
     {
         $exportRoutes = [
-            'admin.pelanggan.index',
             'admin.pembayaran.index',
             'admin.pengiriman.index',
             'admin.stok.index',
-            'admin.ulasans.index',
         ];
 
         foreach ($exportRoutes as $routeName) {

@@ -87,7 +87,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
                     </div>
-                    <input type="search" name="search" value="{{ $search }}"
+                    <input type="search" name="search" value="{{ $search }}" maxlength="100"
                            placeholder="Cari kategori, filosofi motif, atau wastra..."
                            class="w-full rounded-2xl border border-[#E8E4DC] bg-[#FAF0E4]/30 py-2.5 pl-10 pr-4 text-xs placeholder:text-stone-400 focus:border-[#C59A53] focus:outline-none focus:ring-1 focus:ring-[#C59A53]/30 shadow-2xs">
                 </div>
@@ -230,7 +230,7 @@
                             <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-600 mb-1.5">
                                 DESKRIPSI KATEGORI
                             </label>
-                            <textarea name="deskripsi" rows="3"
+                            <textarea name="deskripsi" rows="3" maxlength="500"
                                       placeholder="Tuliskan keterangan mengenai kategori ini..."
                                       class="w-full rounded-xl border border-[#E8E4DC] bg-[#FAF0E4]/30 px-3.5 py-2.5 text-xs text-[#1E1B18] placeholder:text-stone-400 focus:border-[#C59A53] focus:outline-none focus:ring-1 focus:ring-[#C59A53]/30 shadow-2xs">{{ old('deskripsi') }}</textarea>
                         </div>
@@ -292,6 +292,8 @@
                         Nama Kategori <span class="text-rose-500">*</span>
                     </label>
                     <input type="text" name="nama_kategori" id="editNamaInput" required maxlength="30"
+                           pattern="[a-zA-Z\s]+" title="Nama kategori hanya boleh berupa huruf dan spasi"
+                           oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')"
                            class="w-full rounded-xl border border-[#E8E4DC] px-3.5 py-2.5 text-xs text-[#1E1B18] focus:border-[#C59A53] focus:ring-0">
                 </div>
 
@@ -299,7 +301,7 @@
                     <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-600 mb-1">
                         Deskripsi Kategori
                     </label>
-                    <textarea name="deskripsi" id="editDeskripsiInput" rows="3"
+                    <textarea name="deskripsi" id="editDeskripsiInput" rows="3" maxlength="500"
                               class="w-full rounded-xl border border-[#E8E4DC] px-3.5 py-2.5 text-xs text-[#1E1B18] focus:border-[#C59A53] focus:ring-0"></textarea>
                 </div>
 

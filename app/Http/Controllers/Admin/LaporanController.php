@@ -59,8 +59,8 @@ class LaporanController extends Controller
     public function index(Request $request): View
     {
         $report = $this->buildReport($request);
-        $report['riwayatLaporan'] = Schema::hasTable('laporans')
-            ? Laporan::with('user:id,name')->latest()->take(10)->get()
+        $report['riwayatLaporan'] = Schema::hasTable('laporan')
+            ? Laporan::with('user:id,nama')->latest()->take(10)->get()
             : collect();
 
         return view('admin.laporan.index', $report);
@@ -178,8 +178,8 @@ class LaporanController extends Controller
     private function buildSummary(?string $startDate, ?string $endDate, ?string $status): array
     {
         $orders = $this->applyOrderFilters(Order::query(), $startDate, $endDate, $status)
-            ->withSum('items as total_items_qty', 'quantity')
-            ->get(['orders.id', 'orders.total_price']);
+            ->withSum('items as total_items_qty', 'jumlah')
+            ->get(['pesanan.id', 'pesanan.total_harga']);
 
         $totalOrders = $orders->count();
         $totalRevenue = (float) $orders->sum(fn (Order $order): float => (float) $order->total_price);
@@ -196,9 +196,9 @@ class LaporanController extends Controller
     private function salesReport(string $reportType, ?string $startDate, ?string $endDate, ?string $status): array
     {
         $orders = $this->applyOrderFilters(Order::query(), $startDate, $endDate, $status)
-            ->withSum('items as total_items_qty', 'quantity')
-            ->orderBy('orders.created_at')
-            ->get(['orders.id', 'orders.total_price', 'orders.created_at']);
+            ->withSum('items as total_items_qty', 'jumlah')
+            ->orderBy('pesanan.created_at')
+            ->get(['pesanan.id', 'pesanan.total_harga', 'pesanan.created_at']);
 
         $rows = $orders->groupBy(function (Order $order) use ($reportType): string {
             $date = $order->created_at;
@@ -244,17 +244,17 @@ class LaporanController extends Controller
     private function transactionsDetailReport(?string $startDate, ?string $endDate, ?string $status): array
     {
         $orders = $this->applyOrderFilters(Order::query(), $startDate, $endDate, $status)
-            ->withSum('items as total_items_qty', 'quantity')
-            ->latest('orders.created_at')
+            ->withSum('items as total_items_qty', 'jumlah')
+            ->latest('pesanan.created_at')
             ->get([
-                'orders.id',
-                'orders.code',
-                'orders.customer_name',
-                'orders.payment_method',
-                'orders.payment_type',
-                'orders.status',
-                'orders.total_price',
-                'orders.created_at',
+                'pesanan.id',
+                'pesanan.kode_pesanan',
+                'pesanan.nama_pelanggan',
+                'pesanan.metode_pembayaran',
+                'pesanan.tipe_pembayaran',
+                'pesanan.status',
+                'pesanan.total_harga',
+                'pesanan.created_at',
             ]);
 
         $rows = $orders->map(function (Order $order): array {
@@ -291,21 +291,21 @@ class LaporanController extends Controller
     private function productsBestSellingReport(?string $startDate, ?string $endDate, ?string $status): array
     {
         $items = OrderItem::query()
-            ->join('orders', 'order_items.order_id', '=', 'orders.id')
-            ->leftJoin('products', 'order_items.product_id', '=', 'products.id')
-            ->when($startDate, fn ($query) => $query->whereDate('orders.created_at', '>=', $startDate))
-            ->when($endDate, fn ($query) => $query->whereDate('orders.created_at', '<=', $endDate))
-            ->when($status, fn ($query) => $query->where('orders.status', $status))
-            ->whereNotIn('orders.status', self::CANCELLED_STATUSES)
+            ->join('pesanan', 'item_pesanan.pesanan_id', '=', 'pesanan.id')
+            ->leftJoin('produk', 'item_pesanan.produk_id', '=', 'produk.id')
+            ->when($startDate, fn ($query) => $query->whereDate('pesanan.created_at', '>=', $startDate))
+            ->when($endDate, fn ($query) => $query->whereDate('pesanan.created_at', '<=', $endDate))
+            ->when($status, fn ($query) => $query->where('pesanan.status', $status))
+            ->whereNotIn('pesanan.status', self::CANCELLED_STATUSES)
             ->get([
-                'order_items.product_id',
-                'order_items.product_name',
-                'order_items.price',
-                'order_items.quantity',
-                'order_items.subtotal',
-                'products.sku as product_sku',
-                'products.category as product_category',
-                'products.stock as product_stock',
+                'item_pesanan.produk_id',
+                'item_pesanan.nama_produk',
+                'item_pesanan.harga',
+                'item_pesanan.jumlah',
+                'item_pesanan.subtotal',
+                'produk.sku as product_sku',
+                'produk.kategori as product_category',
+                'produk.stok as product_stock',
             ]);
 
         $rows = $items->groupBy(function ($item): string {
@@ -348,7 +348,7 @@ class LaporanController extends Controller
     private function paymentMethodsReport(?string $startDate, ?string $endDate, ?string $status): array
     {
         $orders = $this->applyOrderFilters(Order::query(), $startDate, $endDate, $status)
-            ->get(['orders.payment_method', 'orders.payment_type', 'orders.total_price']);
+            ->get(['pesanan.metode_pembayaran', 'pesanan.tipe_pembayaran', 'pesanan.total_harga']);
 
         $rows = $orders->groupBy(function (Order $order): string {
             $method = $order->payment_type ?: $order->payment_method ?: 'Lainnya';
@@ -376,9 +376,9 @@ class LaporanController extends Controller
     private function stockInventoryReport(): array
     {
         $products = Product::query()
-            ->orderBy('stock')
-            ->orderBy('name')
-            ->get(['sku', 'name', 'category', 'price', 'stock', 'status']);
+            ->orderBy('stok')
+            ->orderBy('nama')
+            ->get(['sku', 'nama', 'kategori', 'harga', 'stok', 'status']);
 
         $rows = $products->map(function (Product $product): array {
             $stock = (int) $product->stock;
@@ -414,12 +414,12 @@ class LaporanController extends Controller
 
     private function recordLaporan(array $report, string $format, ?string $catatan = null): ?Laporan
     {
-        if (! Schema::hasTable('laporans')) {
+        if (! Schema::hasTable('laporan')) {
             return null;
         }
 
         return Laporan::create([
-            'user_id' => auth()->id(),
+            'pengguna_id' => auth()->id(),
             'kode_laporan' => 'LAP-'.now()->format('YmdHis').'-'.Str::upper(Str::random(4)),
             'jenis_laporan' => $report['reportType'],
             'judul' => $report['title'],
@@ -437,9 +437,9 @@ class LaporanController extends Controller
 
     private function applyOrderFilters(Builder $query, ?string $startDate, ?string $endDate, ?string $status): Builder
     {
-        return $this->applyDateFilters($query, 'orders.created_at', $startDate, $endDate)
-            ->whereNotIn('orders.status', self::CANCELLED_STATUSES)
-            ->when($status, fn ($q) => $q->where('orders.status', $status));
+        return $this->applyDateFilters($query, 'pesanan.created_at', $startDate, $endDate)
+            ->whereNotIn('pesanan.status', self::CANCELLED_STATUSES)
+            ->when($status, fn ($q) => $q->where('pesanan.status', $status));
     }
 
     private function applyDateFilters(Builder $query, string $column, ?string $startDate, ?string $endDate): Builder

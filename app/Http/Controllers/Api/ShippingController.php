@@ -43,7 +43,7 @@ class ShippingController extends Controller
         if (! empty($validated['address_id'])) {
             $addressQuery = Address::query();
             if ($user) {
-                $addressQuery->where('user_id', $user->id);
+                $addressQuery->where('pengguna_id', $user->id);
             }
             $address = $addressQuery->find($validated['address_id']);
 

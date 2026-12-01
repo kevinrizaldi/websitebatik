@@ -184,7 +184,7 @@ class MidtransService
             return null;
         }
 
-        $order = Order::where('code', $orderId)->first();
+        $order = Order::where('kode_pesanan', $orderId)->first();
         if (! $order) {
             return null;
         }

@@ -32,6 +32,8 @@ class Order extends Model
 {
     use HasFactory;
 
+    protected $table = 'pesanan';
+
     // ── Order status constants ────────────────────────────────────────────────
     const STATUS_UNPAID = 'Belum Dibayar';
 
@@ -70,36 +72,36 @@ class Order extends Model
     const PAID_STATUSES = ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai'];
 
     protected $fillable = [
-        'user_id',
-        'code',
-        'customer_name',
-        'address',
-        'phone',
-        'total_price',
-        'shipping_cost',
-        'payment_method',
-        'payment_proof',
+        'pengguna_id',
+        'kode_pesanan',
+        'nama_pelanggan',
+        'alamat',
+        'no_telepon',
+        'total_harga',
+        'ongkos_kirim',
+        'metode_pembayaran',
+        'bukti_pembayaran',
         'status',
-        'tracking_number',
+        'no_resi',
         // Midtrans columns set by server code only:
         'midtrans_order_id',
         'snap_token',
-        'payment_status',
-        'payment_type',
+        'status_pembayaran',
+        'tipe_pembayaran',
         'transaction_id',
-        'paid_at',
-        'payment_deadline',
-        'cancel_requested_at',
-        'raw_notification',
+        'tanggal_bayar',
+        'batas_pembayaran',
+        'tanggal_pengajuan_batal',
+        'notifikasi_mentah',
     ];
 
     protected $casts = [
-        'total_price' => 'decimal:2',
-        'shipping_cost' => 'decimal:2',
-        'paid_at' => 'datetime',
-        'payment_deadline' => 'datetime',
-        'cancel_requested_at' => 'datetime',
-        'raw_notification' => 'array',
+        'total_harga' => 'decimal:2',
+        'ongkos_kirim' => 'decimal:2',
+        'tanggal_bayar' => 'datetime',
+        'batas_pembayaran' => 'datetime',
+        'tanggal_pengajuan_batal' => 'datetime',
+        'notifikasi_mentah' => 'array',
     ];
 
     /**
@@ -124,8 +126,8 @@ class Order extends Model
     public function scopePaid(Builder $query): Builder
     {
         return $query->where(function ($query): void {
-            $query->where('orders.payment_status', self::PAYMENT_PAID)
-                ->orWhereIn('orders.status', self::PAID_STATUSES);
+            $query->where('pesanan.status_pembayaran', self::PAYMENT_PAID)
+                ->orWhereIn('pesanan.status', self::PAID_STATUSES);
         });
     }
 
@@ -151,7 +153,7 @@ class Order extends Model
     public function getEffectivePaymentDeadline(): Carbon
     {
         $activePayment = $this->payments()
-            ->whereNotNull('expires_at')
+            ->whereNotNull('kedaluwarsa_pada')
             ->latest('id')
             ->first();
 
@@ -203,7 +205,7 @@ class Order extends Model
 
         // Expire pending payments locally and on Midtrans to prevent phantom payments
         $pendingPayments = $this->payments()
-            ->where('status', Payment::STATUS_PENDING)
+            ->where('status_pembayaran', Payment::STATUS_PENDING)
             ->get();
 
         foreach ($pendingPayments as $p) {
@@ -247,7 +249,7 @@ class Order extends Model
     public function activePayment(): ?Payment
     {
         return $this->payments()
-            ->where('status', Payment::STATUS_PENDING)
+            ->where('status_pembayaran', Payment::STATUS_PENDING)
             ->whereNotNull('snap_token')
             ->where('snap_token', '!=', '')
             ->latest('id')
@@ -258,12 +260,12 @@ class Order extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'pengguna_id');
     }
 
     public function items(): HasMany
     {
-        return $this->hasMany(OrderItem::class);
+        return $this->hasMany(OrderItem::class, 'pesanan_id');
     }
 
     public function pembayaran(): HasOne
@@ -273,7 +275,7 @@ class Order extends Model
 
     public function payment(): HasOne
     {
-        return $this->hasOne(Payment::class, 'order_id')->latestOfMany();
+        return $this->hasOne(Payment::class, 'pesanan_id')->latestOfMany();
     }
 
     public function pengiriman(): HasOne
@@ -283,7 +285,7 @@ class Order extends Model
 
     public function shipment(): HasOne
     {
-        return $this->hasOne(Shipment::class, 'order_id');
+        return $this->hasOne(Shipment::class, 'pesanan_id');
     }
 
     /**
@@ -301,12 +303,62 @@ class Order extends Model
     /** @return HasMany<Payment> */
     public function payments(): HasMany
     {
-        return $this->hasMany(Payment::class);
+        return $this->hasMany(Payment::class, 'pesanan_id');
     }
 
     /** @return HasMany<Review> */
     public function reviews(): HasMany
     {
-        return $this->hasMany(Review::class, 'order_id');
+        return $this->hasMany(Review::class, 'pesanan_id');
     }
+
+    // ── English Compatibility Accessors & Mutators ─────────────────────────────
+
+    public function getUserIdAttribute(): mixed { return $this->attributes['pengguna_id'] ?? null; }
+    public function setUserIdAttribute(mixed $v): void { $this->attributes['pengguna_id'] = $v; }
+
+    public function getCodeAttribute(): string { return (string) ($this->attributes['kode_pesanan'] ?? ''); }
+    public function setCodeAttribute(mixed $v): void { $this->attributes['kode_pesanan'] = $v; }
+
+    public function getCustomerNameAttribute(): string { return (string) ($this->attributes['nama_pelanggan'] ?? ''); }
+    public function setCustomerNameAttribute(mixed $v): void { $this->attributes['nama_pelanggan'] = $v; }
+
+    public function getAddressAttribute(): string { return (string) ($this->attributes['alamat'] ?? ''); }
+    public function setAddressAttribute(mixed $v): void { $this->attributes['alamat'] = $v; }
+
+    public function getPhoneAttribute(): string { return (string) ($this->attributes['no_telepon'] ?? ''); }
+    public function setPhoneAttribute(mixed $v): void { $this->attributes['no_telepon'] = $v; }
+
+    public function getTotalPriceAttribute(): mixed { return $this->attributes['total_harga'] ?? 0; }
+    public function setTotalPriceAttribute(mixed $v): void { $this->attributes['total_harga'] = $v; }
+
+    public function getShippingCostAttribute(): mixed { return $this->attributes['ongkos_kirim'] ?? 0; }
+    public function setShippingCostAttribute(mixed $v): void { $this->attributes['ongkos_kirim'] = $v; }
+
+    public function getPaymentStatusAttribute(): ?string { return $this->attributes['status_pembayaran'] ?? null; }
+    public function setPaymentStatusAttribute(mixed $v): void { $this->attributes['status_pembayaran'] = $v; }
+
+    public function getPaymentTypeAttribute(): ?string { return $this->attributes['tipe_pembayaran'] ?? null; }
+    public function setPaymentTypeAttribute(mixed $v): void { $this->attributes['tipe_pembayaran'] = $v; }
+
+    public function getPaidAtAttribute(): mixed { return $this->tanggal_bayar; }
+    public function setPaidAtAttribute(mixed $v): void { $this->tanggal_bayar = $v; }
+
+    public function getPaymentDeadlineAttribute(): mixed { return $this->batas_pembayaran; }
+    public function setPaymentDeadlineAttribute(mixed $v): void { $this->batas_pembayaran = $v; }
+
+    public function getCancelRequestedAtAttribute(): mixed { return $this->tanggal_pengajuan_batal; }
+    public function setCancelRequestedAtAttribute(mixed $v): void { $this->tanggal_pengajuan_batal = $v; }
+
+    public function getRawNotificationAttribute(): mixed { return $this->notifikasi_mentah; }
+    public function setRawNotificationAttribute(mixed $v): void { $this->notifikasi_mentah = $v; }
+
+    public function getPaymentMethodAttribute(): ?string { return $this->attributes['metode_pembayaran'] ?? null; }
+    public function setPaymentMethodAttribute(mixed $v): void { $this->attributes['metode_pembayaran'] = $v; }
+
+    public function getPaymentProofAttribute(): ?string { return $this->attributes['bukti_pembayaran'] ?? null; }
+    public function setPaymentProofAttribute(mixed $v): void { $this->attributes['bukti_pembayaran'] = $v; }
+
+    public function getTrackingNumberAttribute(): ?string { return $this->attributes['no_resi'] ?? null; }
+    public function setTrackingNumberAttribute(mixed $v): void { $this->attributes['no_resi'] = $v; }
 }

@@ -11,20 +11,6 @@
                     Kelola testimoni dan kepuasan pelanggan serta moderasi tampilan ulasan di toko Hamzah Style.
                 </p>
             </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('admin.ulasans.index', array_merge(request()->query(), ['export' => 'csv'])) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D9D0C5] bg-white hover:bg-[#FAF7F2] text-xs font-semibold text-[#1E1B18] transition shadow-xs">
-                    <svg class="w-4 h-4 text-[#7A7269]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                    <span>Unduh Laporan (CSV)</span>
-                </a>
-                <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E1B18] hover:bg-black text-xs font-semibold text-white transition shadow-sm">
-                    <svg class="w-4 h-4 text-[#C59A53]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                    </svg>
-                    <span>Cetak Laporan</span>
-                </button>
-            </div>
         </div>
 
         {{-- Alerts --}}
@@ -135,6 +121,7 @@
                     <input type="text"
                            name="search"
                            value="{{ request('search') }}"
+                           maxlength="100"
                            placeholder="Cari ulasan berdasarkan nama pelanggan, kode SKU produk, atau teks ulasan..."
                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] placeholder-[#9C948A] focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                 </div>

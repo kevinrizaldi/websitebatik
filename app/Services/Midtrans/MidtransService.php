@@ -182,11 +182,11 @@ class MidtransService
             }
 
             /** @var Payment|null $reusable */
-            $reusable = Payment::where('order_id', $locked->id)
-                ->where('status', Payment::STATUS_PENDING)
+            $reusable = Payment::where('pesanan_id', $locked->id)
+                ->where('status_pembayaran', Payment::STATUS_PENDING)
                 ->whereNotNull('snap_token')
                 ->where('snap_token', '!=', '')
-                ->where('expires_at', '>', now())
+                ->where('kedaluwarsa_pada', '>', now())
                 ->latest('id')
                 ->first();
 

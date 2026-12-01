@@ -44,10 +44,10 @@ Route::get('/', function () {
     try {
         $approvedReviews = static fn ($query) => $query->where('status', 'Disetujui');
 
-        if (Schema::hasTable('products') || Schema::hasTable('produks')) {
+        if (Schema::hasTable('produk')) {
             $produks = Product::query()
                 ->where('status', '!=', 'Diarsipkan')
-                ->where('is_featured', true)
+                ->where('unggulan', true)
                 ->withAvg(['reviews as avg_rating' => $approvedReviews], 'rating')
                 ->withCount(['reviews as approved_reviews_count' => $approvedReviews])
                 ->withTerjual()
@@ -55,11 +55,11 @@ Route::get('/', function () {
                 ->take(8)
                 ->get();
         }
-        if (Schema::hasTable('products')) {
-            // Prioritaskan produk utama (is_featured) pilihan admin untuk carousel banner
+        if (Schema::hasTable('produk')) {
+            // Prioritaskan produk utama (unggulan) pilihan admin untuk carousel banner
             $featuredProduk = Product::query()
                 ->where('status', '!=', 'Diarsipkan')
-                ->where('is_featured', true)
+                ->where('unggulan', true)
                 ->withAvg(['reviews as avg_rating' => $approvedReviews], 'rating')
                 ->latest()
                 ->take(4)
@@ -83,7 +83,7 @@ Route::get('/', function () {
                     ->values();
             }
         }
-        if (Schema::hasTable('categories') || Schema::hasTable('kategoris')) {
+        if (Schema::hasTable('kategori')) {
             $kategoris = Category::withCount('produks')->orderBy('nama_kategori')->get();
         }
     } catch (Throwable $e) {
@@ -102,7 +102,7 @@ $catalogHandler = function () {
     $produks = collect();
     $kategoris = collect();
     try {
-        if (Schema::hasTable('products') || Schema::hasTable('produks')) {
+        if (Schema::hasTable('produk')) {
             $approvedReviews = static fn ($query) => $query->where('status', 'Disetujui');
             $produks = Product::query()
                 ->where('status', '!=', 'Diarsipkan')
@@ -112,7 +112,7 @@ $catalogHandler = function () {
                 ->latest()
                 ->get();
         }
-        if (Schema::hasTable('categories') || Schema::hasTable('kategoris')) {
+        if (Schema::hasTable('kategori')) {
             $kategoris = Category::withCount('produks')->orderBy('nama_kategori')->get();
         }
     } catch (Throwable $e) {
@@ -146,7 +146,7 @@ Route::get('/produk-detail/{id?}', function ($id = null) {
     try {
         $produksTerkait = Product::where('id', '!=', $produk->id)->latest()->take(4)->get();
 
-        if (Schema::hasTable('reviews') || Schema::hasTable('ulasans')) {
+        if (Schema::hasTable('ulasan')) {
             $approved = Review::where('produk_id', $produk->id)->where('status', 'Disetujui');
             $ulasans = (clone $approved)->latest()->take(6)->get();
             $ratingCount = (clone $approved)->count();
@@ -203,10 +203,10 @@ Route::get('/pesanan', function () {
     $reviewedPairs = [];
     $reviewMap = [];
     try {
-        if (Schema::hasTable('orders')) {
+        if (Schema::hasTable('pesanan')) {
             if (Auth::check()) {
                 $orders = Order::with(['items.produk', 'payments'])
-                    ->where('user_id', Auth::id())
+                    ->where('pengguna_id', Auth::id())
                     ->latest()
                     ->get();
 
@@ -216,16 +216,16 @@ Route::get('/pesanan', function () {
                     }
                 }
 
-                $pesananAktif = Order::where('user_id', Auth::id())
+                $pesananAktif = Order::where('pengguna_id', Auth::id())
                     ->whereIn('status', [
                         'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi', 'Menunggu Diproses',
                         'Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi', 'Dikirim', 'sedang dikirim', 'sedang diproses',
                     ])->count();
 
-                if (Schema::hasTable('reviews') || Schema::hasTable('ulasans')) {
-                    $myReviews = Review::where('user_id', Auth::id())->get(['id', 'order_id', 'produk_id', 'rating', 'comment']);
+                if (Schema::hasTable('ulasan')) {
+                    $myReviews = Review::where('pengguna_id', Auth::id())->get(['id', 'pesanan_id', 'produk_id', 'rating', 'komentar']);
                     $reviewedIds = $myReviews->pluck('produk_id')->all();
-                    $reviewedPairs = $myReviews->whereNotNull('order_id')->groupBy('order_id')
+                    $reviewedPairs = $myReviews->whereNotNull('pesanan_id')->groupBy('pesanan_id')
                         ->map(fn ($rows) => $rows->pluck('produk_id')->all())
                         ->all();
                     foreach ($myReviews as $review) {
@@ -259,10 +259,10 @@ Route::get('/pesanan/{order}', function ($orderParam) {
     $cleanParam = trim(ltrim((string) $orderParam, '#'));
 
     $order = Order::with(['items.produk', 'shipment', 'payments', 'user'])
-        ->where('user_id', Auth::id())
+        ->where('pengguna_id', Auth::id())
         ->where(function ($q) use ($cleanParam, $orderParam) {
-            $q->where('code', $orderParam)
-                ->orWhere('code', $cleanParam)
+            $q->where('kode_pesanan', $orderParam)
+                ->orWhere('kode_pesanan', $cleanParam)
                 ->orWhere('id', is_numeric($cleanParam) ? (int) $cleanParam : 0);
         })
         ->firstOrFail();
@@ -271,7 +271,7 @@ Route::get('/pesanan/{order}', function ($orderParam) {
         $order->markAsExpired();
     }
 
-    $pesananAktif = Order::where('user_id', Auth::id())
+    $pesananAktif = Order::where('pengguna_id', Auth::id())
         ->whereIn('status', [
             'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi',
             'Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi', 'Dikirim', 'sedang dikirim', 'sedang diproses',

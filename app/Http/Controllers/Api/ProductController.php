@@ -18,7 +18,7 @@ class ProductController extends Controller
     public function categories(): JsonResponse
     {
         $categories = Category::query()
-            ->orderBy('name')
+            ->orderBy('nama_kategori')
             ->get()
             ->map(function (Category $cat): array {
                 $image = MediaUrl::resolve(
@@ -52,39 +52,36 @@ class ProductController extends Controller
         $perPage = max(1, min((int) $request->query('per_page', 20), 50));
 
         $query = Product::query()
-            ->with('category:id,name')
+            ->with('category:id,nama_kategori')
             ->withTerjual()
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
             ->where('status', '!=', 'Diarsipkan')
             ->when($request->boolean('featured') || $request->query('featured') === '1', function (Builder $q): void {
-                $q->where('is_featured', true);
+                $q->where('unggulan', true);
             })
             ->when($search !== '', function (Builder $q) use ($search): void {
                 $q->where(function (Builder $inner) use ($search): void {
-                    $inner->where('name', 'like', "%{$search}%")
-                        ->orWhere('nama', 'like', "%{$search}%")
-                        ->orWhere('category', 'like', "%{$search}%")
+                    $inner->where('nama', 'like', "%{$search}%")
                         ->orWhere('kategori', 'like', "%{$search}%")
-                        ->orWhere('description', 'like', "%{$search}%");
+                        ->orWhere('deskripsi', 'like', "%{$search}%");
                 });
             })
             ->when($category !== '' && strtolower($category) !== 'semua', function (Builder $q) use ($category): void {
                 $q->where(function (Builder $inner) use ($category): void {
-                    $inner->where('category', $category)
-                        ->orWhere('kategori', $category);
+                    $inner->where('kategori', $category);
 
                     if (ctype_digit($category)) {
-                        $inner->orWhere('category_id', (int) $category);
+                        $inner->orWhere('kategori_id', (int) $category);
                     }
                 });
             });
 
         match ($sort) {
-            'price_asc', 'price_low' => $query->orderBy('price'),
-            'price_desc', 'price_high' => $query->orderByDesc('price'),
+            'price_asc', 'price_low' => $query->orderBy('harga'),
+            'price_desc', 'price_high' => $query->orderByDesc('harga'),
             'oldest' => $query->oldest(),
-            default => $query->orderByDesc('is_featured')->latest(),
+            default => $query->orderByDesc('unggulan')->latest(),
         };
 
         $paginator = $query->paginate($perPage);
@@ -111,20 +108,20 @@ class ProductController extends Controller
      */
     public function show(Product $product): JsonResponse
     {
-        $product->load(['reviews.user:id,name,avatar', 'category:id,name'])
+        $product->load(['reviews.user:id,nama,avatar', 'category:id,nama_kategori'])
             ->loadAvg('reviews', 'rating')
             ->loadCount('reviews');
 
         $data = $this->formatProduct($product, includeReviews: true);
 
-        $catId = $product->category_id ?? $product->kategori_id ?? null;
+        $catId = $product->kategori_id ?? null;
         $relatedQuery = Product::where('id', '!=', $product->id)
-            ->with(['category:id,name'])
+            ->with(['category:id,nama_kategori'])
             ->withTerjual()
             ->latest();
 
         $related = (clone $relatedQuery)
-            ->when($catId, fn ($q) => $q->where(fn ($sub) => $sub->where('category_id', $catId)->orWhere('kategori_id', $catId)))
+            ->when($catId, fn ($q) => $q->where('kategori_id', $catId))
             ->take(4)
             ->get();
 

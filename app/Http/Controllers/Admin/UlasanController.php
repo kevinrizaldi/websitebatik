@@ -32,11 +32,10 @@ class UlasanController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('customer_name', 'like', "%{$search}%")
-                    ->orWhere('comment', 'like', "%{$search}%")
+                $q->where('nama_pelanggan', 'like', "%{$search}%")
+                    ->orWhere('komentar', 'like', "%{$search}%")
                     ->orWhereHas('produk', function ($p) use ($search) {
-                        $p->where('name', 'like', "%{$search}%")
-                            ->orWhere('nama', 'like', "%{$search}%")
+                        $p->where('nama', 'like', "%{$search}%")
                             ->orWhere('sku', 'like', "%{$search}%");
                     });
             });
@@ -49,7 +48,7 @@ class UlasanController extends Controller
         $avgRating = $allCount > 0 ? round(Review::avg('rating'), 1) : 5.0;
         $mediaCount = $this->applyHasPhotoFilter(Review::query())->count();
         $verifiedCount = Review::where(function ($q) {
-            $q->whereNotNull('user_id')->orWhereNotNull('order_id');
+            $q->whereNotNull('pengguna_id')->orWhereNotNull('pesanan_id');
         })->count();
         $bintang5Count = Review::where('rating', 5)->count();
 
@@ -111,14 +110,8 @@ class UlasanController extends Controller
 
     private function applyHasPhotoFilter($query)
     {
-        return $query->where(function ($q) {
-            $q->where(function ($sub) {
-                $sub->whereNotNull('image_path')->where('image_path', '!=', '');
-            })->orWhere(function ($sub) {
-                $sub->whereNotNull('photos')
-                    ->where('photos', '!=', '')
-                    ->where('photos', '!=', '[]');
-            });
-        });
+        return $query->whereNotNull('foto')
+            ->where('foto', '!=', '')
+            ->where('foto', '!=', '[]');
     }
 }

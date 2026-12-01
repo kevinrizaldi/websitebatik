@@ -17,8 +17,8 @@ class CartService
         if (Auth::check()) {
             $sessionId = session()->getId();
             CartItem::where('session_id', $sessionId)
-                ->whereNull('user_id')
-                ->update(['user_id' => Auth::id()]);
+                ->whereNull('pengguna_id')
+                ->update(['pengguna_id' => Auth::id()]);
         }
     }
 
@@ -135,7 +135,7 @@ class CartService
             ->where('ukuran', $ukuran)
             ->where(function ($query) use ($userId, $sessionId) {
                 if ($userId) {
-                    $query->where('user_id', $userId)->orWhere('session_id', $sessionId);
+                    $query->where('pengguna_id', $userId)->orWhere('session_id', $sessionId);
                 } else {
                     $query->where('session_id', $sessionId);
                 }

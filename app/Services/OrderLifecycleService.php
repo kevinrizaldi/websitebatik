@@ -126,7 +126,7 @@ class OrderLifecycleService
             }
 
             // Cancel pending payment attempts locally and on Midtrans to prevent phantom payments.
-            $pendingPayments = $order->payments()->where('status', Payment::STATUS_PENDING)->get();
+            $pendingPayments = $order->payments()->where('status_pembayaran', Payment::STATUS_PENDING)->get();
             foreach ($pendingPayments as $pendingPayment) {
                 $pendingPayment->status = Payment::STATUS_CANCELLED;
                 $pendingPayment->save();

@@ -64,6 +64,7 @@
                                    name="nama_toko"
                                    value="{{ old('nama_toko', $setting->nama_toko) }}"
                                    required
+                                   maxlength="100"
                                    class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] font-medium focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                         </div>
 
@@ -74,6 +75,8 @@
                             <input type="text"
                                    name="no_telepon_toko"
                                    value="{{ old('no_telepon_toko', $setting->no_telepon_toko) }}"
+                                   maxlength="15"
+                                   oninput="this.value = this.value.replace(/[^0-9+\-\s()]/g, '')"
                                    placeholder="Contoh: +62 811-2501-4789"
                                    class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] font-mono focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                         </div>
@@ -94,6 +97,7 @@
                                    name="kota_asal"
                                    value="{{ old('kota_asal', $setting->kota_asal) }}"
                                    required
+                                   maxlength="100"
                                    placeholder="Contoh: Kota Surakarta (Solo)"
                                    class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] font-medium focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                         </div>
@@ -106,6 +110,7 @@
                                    name="provinsi_asal"
                                    value="{{ old('provinsi_asal', $setting->provinsi_asal) }}"
                                    required
+                                   maxlength="100"
                                    placeholder="Contoh: Jawa Tengah"
                                    class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] font-medium focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                         </div>
@@ -117,9 +122,23 @@
                             <input type="text"
                                    name="kode_pos_asal"
                                    value="{{ old('kode_pos_asal', $setting->kode_pos_asal) }}"
+                                   maxlength="5"
+                                   oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                                    placeholder="Contoh: 57141"
                                    class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] font-mono focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                         </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-[#1E1B18] mb-1.5">
+                            Alamat Lengkap Asal Pengiriman <span class="text-rose-500">*</span>
+                        </label>
+                        <textarea name="alamat_asal"
+                                  rows="2"
+                                  required
+                                  maxlength="500"
+                                  placeholder="Contoh: Jl. Slamet Riyadi No. 120, Laweyan, Surakarta, Jawa Tengah"
+                                  class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] font-medium focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">{{ old('alamat_asal', $setting->alamat_asal) }}</textarea>
                     </div>
 
                     <div class="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#ECE5D8] text-xs text-[#7A7269] flex items-center gap-2.5">

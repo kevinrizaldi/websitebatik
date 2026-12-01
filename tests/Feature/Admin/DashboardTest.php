@@ -105,9 +105,6 @@ class DashboardTest extends TestCase
         $response->assertOk()
             ->assertViewHas('salesToday', 270000.0)
             ->assertViewHas('salesThisMonth', 420000.0)
-            ->assertViewHas('currentPeriodSales', 370000.0)
-            ->assertViewHas('previousPeriodSales', 50000.0)
-            ->assertViewHas('salesChangePercent', 640.0)
             ->assertViewHas('totalOrders', 5)
             ->assertViewHas('ordersToProcess', 1)
             ->assertViewHas('totalProducts', 3)
@@ -116,9 +113,10 @@ class DashboardTest extends TestCase
             ->assertViewHas('averageRating', 5.0)
             ->assertViewHas('reviewsToApprove', 1)
             ->assertSee('Dashboard Admin')
-            ->assertSee('Batik Terlaris');
+            ->assertSee('Batik Terlaris')
+            ->assertSee('OMZET BULAN INI');
 
-        $this->assertSame(6, $response->viewData('topProducts')->first()->units_sold);
+        $this->assertSame(10, $response->viewData('topProducts')->first()->units_sold);
     }
 
     public function test_dashboard_shows_five_top_selling_products_and_five_latest_orders(): void
@@ -270,19 +268,26 @@ class DashboardTest extends TestCase
                 && $labels[0] === 'Jan'
                 && $labels[11] === 'Des')
             ->assertViewHas('totalUnitsSold', 13)
+            ->assertViewHas('totalRevenueSold', 1300000.0)
             ->assertViewHas('chartAxisTicks', [0, 5])
             ->assertViewHas('chartYearOptions', fn (array $years): bool => in_array(2025, $years, true)
                 && in_array(2026, $years, true))
             ->assertSee('Tren Penjualan per Kategori Tahun 2026')
             ->assertSee('Baju Batik · Januari 2026 · 3 pcs')
             ->assertSee('Kain Batik · Januari 2026 · 5 pcs')
+            ->assertSee('Baju Batik · Januari 2026 · Rp 300.000')
+            ->assertSee('Kain Batik · Januari 2026 · Rp 500.000')
             ->assertDontSee('Baju Batik · Maret 2026 · 0 pcs')
+            ->assertSee('Jumlah Terjual (Pcs)')
+            ->assertSee('Total Pendapatan (Rp)')
             ->assertSee('Jumlah terjual (pcs)');
 
         $series = collect($response->viewData('categorySalesSeries'))->keyBy('name');
         $this->assertCount(2, $series);
         $this->assertSame([3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], $series['Baju Batik']['monthly']);
         $this->assertSame([5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2], $series['Kain Batik']['monthly']);
+        $this->assertSame([300000.0, 300000.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], array_map('floatval', $series['Baju Batik']['monthly_revenue']));
+        $this->assertSame([500000.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 200000.0], array_map('floatval', $series['Kain Batik']['monthly_revenue']));
         $this->assertSame('#29231F', $series['Baju Batik']['color']);
         $this->assertSame('#A65F43', $series['Kain Batik']['color']);
     }

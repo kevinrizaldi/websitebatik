@@ -33,7 +33,7 @@ class DashboardController extends Controller
             'year' => ['nullable', 'integer', Rule::in($chartYearOptions)],
         ]);
         $chartYear = (int) ($validated['year'] ?? $today->year);
-        $categories = Category::query()->orderBy('name')->get(['id', 'name', 'nama_kategori']);
+        $categories = Category::query()->orderBy('nama_kategori')->get(['id', 'nama_kategori']);
         $categorySalesSeries = $this->categorySalesByMonth($chartYear, $categories);
         $maxCategoryUnits = collect($categorySalesSeries)
             ->flatMap(fn (array $series): array => $series['monthly'])
@@ -42,6 +42,14 @@ class DashboardController extends Controller
         $chartAxisTicks = range(0, $chartMaxUnits, 5);
         $totalUnitsSold = collect($categorySalesSeries)
             ->sum(fn (array $series): int => array_sum($series['monthly']));
+
+        $totalRevenueSold = collect($categorySalesSeries)
+            ->sum(fn (array $series): float => (float) array_sum($series['monthly_revenue']));
+        $maxCategoryRevenue = collect($categorySalesSeries)
+            ->flatMap(fn (array $series): array => $series['monthly_revenue'])
+            ->max() ?? 0;
+        $chartMaxRevenue = $this->calculateMaxRevenueAxis((float) $maxCategoryRevenue);
+        $chartRevenueAxisTicks = $this->calculateRevenueTicks($chartMaxRevenue);
         $chartMonths = [
             'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
             'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
@@ -70,10 +78,10 @@ class DashboardController extends Controller
             : ($ordersThisMonth > 0 ? 100 : 0);
 
         // Real repeat buyers percentage
-        $buyersCount = Order::distinct('user_id')->whereNotNull('user_id')->count('user_id');
-        $repeatBuyersCount = Order::select('user_id')
-            ->whereNotNull('user_id')
-            ->groupBy('user_id')
+        $buyersCount = Order::distinct('pengguna_id')->whereNotNull('pengguna_id')->count('pengguna_id');
+        $repeatBuyersCount = Order::select('pengguna_id')
+            ->whereNotNull('pengguna_id')
+            ->groupBy('pengguna_id')
             ->havingRaw('COUNT(*) > 1')
             ->get()
             ->count();
@@ -83,21 +91,19 @@ class DashboardController extends Controller
         $monthlySalesTarget = 50000000;
         $targetPercentage = $monthlySalesTarget > 0 ? min(100, round(($salesThisMonth / $monthlySalesTarget) * 100, 1)) : 0;
 
-        $productIdExpression = 'COALESCE(products.id, 0)';
-        $productNameExpression = "COALESCE(NULLIF(products.nama, ''), NULLIF(products.name, ''), NULLIF(order_items.produk_name, ''), NULLIF(order_items.product_name, ''), 'Produk dihapus')";
-        $topProductRows = DB::table('order_items')
-            ->join('orders', 'orders.id', '=', 'order_items.order_id')
-            ->leftJoin('products', function ($join): void {
-                $join->on('products.id', '=', DB::raw('COALESCE(order_items.product_id, order_items.produk_id)'));
-            })
+        $productIdExpression = 'COALESCE(produk.id, 0)';
+        $productNameExpression = "COALESCE(NULLIF(produk.nama, ''), NULLIF(item_pesanan.nama_produk, ''), 'Produk dihapus')";
+        $topProductRows = DB::table('item_pesanan')
+            ->join('pesanan', 'pesanan.id', '=', 'item_pesanan.pesanan_id')
+            ->leftJoin('produk', 'produk.id', '=', 'item_pesanan.produk_id')
             ->where(function ($q): void {
-                $q->where('orders.payment_status', Order::PAYMENT_PAID)
-                    ->orWhereIn('orders.status', Order::PAID_STATUSES);
+                $q->where('pesanan.status_pembayaran', Order::PAYMENT_PAID)
+                    ->orWhereIn('pesanan.status', Order::PAID_STATUSES);
             })
-            ->whereNotIn('orders.status', self::CANCELLED_STATUSES)
+            ->whereNotIn('pesanan.status', self::CANCELLED_STATUSES)
             ->where(function ($query): void {
-                $query->whereNull('orders.payment_status')
-                    ->orWhereNotIn('orders.payment_status', [
+                $query->whereNull('pesanan.status_pembayaran')
+                    ->orWhereNotIn('pesanan.status_pembayaran', [
                         Order::PAYMENT_FAILED,
                         Order::PAYMENT_CANCELLED,
                         Order::PAYMENT_EXPIRED,
@@ -105,8 +111,8 @@ class DashboardController extends Controller
             })
             ->selectRaw("{$productIdExpression} as product_id")
             ->selectRaw("{$productNameExpression} as produk_name")
-            ->selectRaw('SUM(order_items.quantity) as units_sold')
-            ->selectRaw('SUM(order_items.subtotal) as sales_total')
+            ->selectRaw('SUM(item_pesanan.jumlah) as units_sold')
+            ->selectRaw('SUM(item_pesanan.subtotal) as sales_total')
             ->groupByRaw($productIdExpression)
             ->groupByRaw($productNameExpression)
             ->orderByDesc('units_sold')
@@ -133,7 +139,7 @@ class DashboardController extends Controller
         });
 
         $recentOrders = Order::query()
-            ->select(['id', 'code', 'customer_name', 'created_at', 'total_price', 'status'])
+            ->select(['id', 'kode_pesanan', 'nama_pelanggan', 'created_at', 'total_harga', 'status'])
             ->withCount('items')
             ->orderByDesc('created_at')
             ->orderByDesc('id')
@@ -143,11 +149,16 @@ class DashboardController extends Controller
         return view('dashboard', [
             'isAdminDashboard' => true,
             'salesThisMonth' => $salesThisMonth,
+            'salesToday' => $salesToday,
             'totalOrders' => $totalOrders,
             'ordersToProcess' => $ordersToProcess,
             'totalProducts' => $totalProducts,
             'newProductsThisMonth' => $newProductsThisMonth,
             'lowStockProducts' => $lowStockProducts,
+            'outOfStockProducts' => $outOfStockProducts,
+            'averageRating' => $averageRating,
+            'reviewsToApprove' => $reviewsToApprove,
+            'orderGrowthPercent' => $orderGrowthPercent,
             'topProducts' => $topProducts,
             'recentOrders' => $recentOrders,
             'categorySalesSeries' => $categorySalesSeries,
@@ -159,32 +170,35 @@ class DashboardController extends Controller
             'chartYear' => $chartYear,
             'chartYearOptions' => $chartYearOptions,
             'totalUnitsSold' => $totalUnitsSold,
+            'totalRevenueSold' => $totalRevenueSold,
+            'chartMaxRevenue' => $chartMaxRevenue,
+            'chartRevenueAxisTicks' => $chartRevenueAxisTicks,
         ]);
     }
 
     private function salesYears(int $currentYear): array
     {
         $yearExpression = match (DB::connection()->getDriverName()) {
-            'sqlite' => "CAST(strftime('%Y', orders.created_at) AS INTEGER)",
-            'pgsql' => 'EXTRACT(YEAR FROM orders.created_at)',
-            default => 'YEAR(orders.created_at)',
+            'sqlite' => "CAST(strftime('%Y', pesanan.created_at) AS INTEGER)",
+            'pgsql' => 'EXTRACT(YEAR FROM pesanan.created_at)',
+            default => 'YEAR(pesanan.created_at)',
         };
 
-        $years = DB::table('orders')
+        $years = DB::table('pesanan')
             ->where(function ($query): void {
-                $query->where('orders.payment_status', Order::PAYMENT_PAID)
-                    ->orWhereIn('orders.status', Order::PAID_STATUSES);
+                $query->where('pesanan.status_pembayaran', Order::PAYMENT_PAID)
+                    ->orWhereIn('pesanan.status', Order::PAID_STATUSES);
             })
-            ->whereNotIn('orders.status', self::CANCELLED_STATUSES)
+            ->whereNotIn('pesanan.status', self::CANCELLED_STATUSES)
             ->where(function ($query): void {
-                $query->whereNull('orders.payment_status')
-                    ->orWhereNotIn('orders.payment_status', [
+                $query->whereNull('pesanan.status_pembayaran')
+                    ->orWhereNotIn('pesanan.status_pembayaran', [
                         Order::PAYMENT_FAILED,
                         Order::PAYMENT_CANCELLED,
                         Order::PAYMENT_EXPIRED,
                     ]);
             })
-            ->whereNotNull('orders.created_at')
+            ->whereNotNull('pesanan.created_at')
             ->selectRaw("{$yearExpression} as sales_year")
             ->distinct()
             ->pluck('sales_year')
@@ -216,48 +230,46 @@ class DashboardController extends Controller
                 'name' => $name,
                 'color' => $palette[$index % count($palette)],
                 'monthly' => array_fill(0, 12, 0),
+                'monthly_revenue' => array_fill(0, 12, 0),
             ];
             $categoryIdsByName[strtolower(trim($name))] = $categoryId;
         }
 
         $driver = DB::connection()->getDriverName();
         $monthExpression = match ($driver) {
-            'sqlite' => "CAST(strftime('%m', orders.created_at) AS INTEGER)",
-            'pgsql' => 'EXTRACT(MONTH FROM orders.created_at)',
-            default => 'MONTH(orders.created_at)',
+            'sqlite' => "CAST(strftime('%m', pesanan.created_at) AS INTEGER)",
+            'pgsql' => 'EXTRACT(MONTH FROM pesanan.created_at)',
+            default => 'MONTH(pesanan.created_at)',
         };
-        $categoryNameExpression = "COALESCE(NULLIF(categories.nama_kategori, ''), NULLIF(categories.name, ''), NULLIF(products.kategori, ''), NULLIF(products.category, ''), '')";
+        $categoryNameExpression = "COALESCE(NULLIF(kategori.nama_kategori, ''), NULLIF(produk.kategori, ''), '')";
 
-        $items = DB::table('order_items')
-            ->join('orders', 'orders.id', '=', 'order_items.order_id')
-            ->leftJoin('products', function ($join): void {
-                $join->on('products.id', '=', DB::raw('COALESCE(order_items.product_id, order_items.produk_id)'));
-            })
-            ->leftJoin('categories', function ($join): void {
-                $join->on('categories.id', '=', DB::raw('COALESCE(products.category_id, products.kategori_id)'));
-            })
+        $items = DB::table('item_pesanan')
+            ->join('pesanan', 'pesanan.id', '=', 'item_pesanan.pesanan_id')
+            ->leftJoin('produk', 'produk.id', '=', 'item_pesanan.produk_id')
+            ->leftJoin('kategori', 'kategori.id', '=', 'produk.kategori_id')
             ->where(function ($query): void {
-                $query->where('orders.payment_status', Order::PAYMENT_PAID)
-                    ->orWhereIn('orders.status', Order::PAID_STATUSES);
+                $query->where('pesanan.status_pembayaran', Order::PAYMENT_PAID)
+                    ->orWhereIn('pesanan.status', Order::PAID_STATUSES);
             })
-            ->whereNotIn('orders.status', self::CANCELLED_STATUSES)
+            ->whereNotIn('pesanan.status', self::CANCELLED_STATUSES)
             ->where(function ($query): void {
-                $query->whereNull('orders.payment_status')
-                    ->orWhereNotIn('orders.payment_status', [
+                $query->whereNull('pesanan.status_pembayaran')
+                    ->orWhereNotIn('pesanan.status_pembayaran', [
                         Order::PAYMENT_FAILED,
                         Order::PAYMENT_CANCELLED,
                         Order::PAYMENT_EXPIRED,
                     ]);
             })
-            ->whereBetween('orders.created_at', [
+            ->whereBetween('pesanan.created_at', [
                 Carbon::create($year, 1, 1)->startOfYear(),
                 Carbon::create($year, 12, 31)->endOfYear(),
             ])
-            ->select('categories.id as category_id')
+            ->select('kategori.id as category_id')
             ->selectRaw("{$categoryNameExpression} as category_name")
             ->selectRaw("{$monthExpression} as sales_month")
-            ->selectRaw('SUM(order_items.quantity) as units_sold')
-            ->groupBy('categories.id')
+            ->selectRaw('SUM(item_pesanan.jumlah) as units_sold')
+            ->selectRaw('SUM(item_pesanan.subtotal) as revenue_sold')
+            ->groupBy('kategori.id')
             ->groupByRaw($categoryNameExpression)
             ->groupByRaw($monthExpression)
             ->get();
@@ -274,18 +286,99 @@ class DashboardController extends Controller
             }
 
             $seriesById[$categoryId]['monthly'][$month - 1] = (int) $item->units_sold;
+            $seriesById[$categoryId]['monthly_revenue'][$month - 1] = (float) $item->revenue_sold;
         }
 
         return array_values($seriesById);
     }
 
+    private function calculateMaxRevenueAxis(float $max): float
+    {
+        if ($max <= 0) {
+            return 1000000.0;
+        }
+
+        $roughStep = $max / 4;
+        $exponent = floor(log10($roughStep));
+        $powerOfTen = 10 ** $exponent;
+        $fraction = $roughStep / $powerOfTen;
+
+        if ($fraction <= 1) {
+            $step = 1 * $powerOfTen;
+        } elseif ($fraction <= 2) {
+            $step = 2 * $powerOfTen;
+        } elseif ($fraction <= 2.5) {
+            $step = 2.5 * $powerOfTen;
+        } elseif ($fraction <= 5) {
+            $step = 5 * $powerOfTen;
+        } else {
+            $step = 10 * $powerOfTen;
+        }
+
+        return (float) (ceil($max / $step) * $step);
+    }
+
+    private function calculateRevenueTicks(float $maxRevenue): array
+    {
+        $roughStep = $maxRevenue / 4;
+        $exponent = floor(log10($roughStep));
+        $powerOfTen = 10 ** $exponent;
+        $fraction = $roughStep / $powerOfTen;
+
+        if ($fraction <= 1) {
+            $step = 1 * $powerOfTen;
+        } elseif ($fraction <= 2) {
+            $step = 2 * $powerOfTen;
+        } elseif ($fraction <= 2.5) {
+            $step = 2.5 * $powerOfTen;
+        } elseif ($fraction <= 5) {
+            $step = 5 * $powerOfTen;
+        } else {
+            $step = 10 * $powerOfTen;
+        }
+
+        $ticks = [];
+        for ($v = 0.0; $v <= $maxRevenue + ($step * 0.001); $v += $step) {
+            $ticks[] = [
+                'value' => (float) $v,
+                'label' => $this->formatRevenueTickLabel((float) $v),
+            ];
+        }
+
+        return $ticks;
+    }
+
+    private function formatRevenueTickLabel(float $value): string
+    {
+        if ($value <= 0) {
+            return '0';
+        }
+
+        if ($value >= 1_000_000_000) {
+            $num = $value / 1_000_000_000;
+            return ($num == (int) $num ? (string) (int) $num : number_format($num, 1, ',', '.')) . ' M';
+        }
+
+        if ($value >= 1_000_000) {
+            $num = $value / 1_000_000;
+            return ($num == (int) $num ? (string) (int) $num : number_format($num, 1, ',', '.')) . ' jt';
+        }
+
+        if ($value >= 1_000) {
+            $num = $value / 1_000;
+            return ($num == (int) $num ? (string) (int) $num : number_format($num, 1, ',', '.')) . ' rb';
+        }
+
+        return number_format($value, 0, ',', '.');
+    }
+
     private function salesTotal(Carbon $startDate, Carbon $endDate): float
     {
         return (float) Order::where(function ($q): void {
-            $q->where('payment_status', Order::PAYMENT_PAID)
+            $q->where('status_pembayaran', Order::PAYMENT_PAID)
                 ->orWhereIn('status', Order::PAID_STATUSES);
         })
             ->whereBetween('created_at', [$startDate, $endDate])
-            ->sum('total_price');
+            ->sum('total_harga');
     }
 }

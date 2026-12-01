@@ -131,6 +131,7 @@
                         <input type="text"
                                name="search"
                                value="{{ $search }}"
+                               maxlength="100"
                                placeholder="Cari SKU, nama produk, atau jenis motif..."
                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] placeholder-[#9C948A] focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                     </div>
@@ -179,17 +180,17 @@
                             Semua ({{ $totalSku ?? 0 }})
                         </a>
 
-                        {{-- Tersedia > 5 --}}
+                        {{-- Tersedia > LOW_STOCK_THRESHOLD --}}
                         <a href="{{ route('admin.stok.index', array_merge(request()->query(), ['status' => 'aman'])) }}"
                            @class([
                                'px-3 py-1 rounded-md text-xs font-semibold transition',
                                'bg-[#FAF4ED] text-[#1E1B18] border border-[#D9D0C5]' => $statusFilter === 'aman',
                                'text-[#7A7269] hover:bg-[#F7F2EB]' => $statusFilter !== 'aman',
                            ])>
-                            Tersedia &gt;5 ({{ $stokAmanCount ?? 0 }})
+                            Tersedia &gt;{{ \App\Models\Product::LOW_STOCK_THRESHOLD }} ({{ $stokAmanCount ?? 0 }})
                         </a>
 
-                        {{-- Stok Menipis 1-5 --}}
+                        {{-- Stok Menipis 1-LOW_STOCK_THRESHOLD --}}
                         <a href="{{ route('admin.stok.index', array_merge(request()->query(), ['status' => 'menipis'])) }}"
                            @class([
                                'px-3 py-1 rounded-md text-xs font-semibold transition',
@@ -236,7 +237,7 @@
                         @forelse($produks as $produk)
                             @php
                                 $stok = (int) $produk->stok;
-                                $isMenipis = $stok > 0 && $stok <= 5;
+                                $isMenipis = $stok > 0 && $stok <= \App\Models\Product::LOW_STOCK_THRESHOLD;
                                 $isKritis = $stok > 0 && $stok <= 2;
                                 $isHabis = $stok <= 0;
                             @endphp

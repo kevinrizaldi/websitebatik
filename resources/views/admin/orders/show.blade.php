@@ -620,6 +620,8 @@
                                     NOMOR RESI / AWB PENGIRIMAN
                                 </label>
                                 <input type="text" name="no_resi" value="{{ old('no_resi', $order->tracking_number) }}"
+                                       maxlength="30"
+                                       oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9\-]/g, '')"
                                        placeholder="Masukkan nomor resi resmi pengiriman..."
                                        class="w-full rounded-xl border border-[#E8E4DC] bg-[#FAF7F2]/40 px-3.5 py-2.5 text-xs font-mono font-bold text-[#1E1B18] placeholder:text-stone-400 focus:border-[#C59A53] focus:outline-none focus:ring-1 focus:ring-[#C59A53]/30 shadow-2xs">
                             </div>

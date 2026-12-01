@@ -19,7 +19,7 @@ class CartController extends Controller
     {
         $items = CartItem::query()
             ->with('product')
-            ->where('user_id', $request->user()->id)
+            ->where('pengguna_id', $request->user()->id)
             ->latest()
             ->get()
             ->map(fn (CartItem $item): array => $this->formatItem($item))
@@ -44,7 +44,7 @@ class CartController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'product_id' => ['required', 'integer', 'exists:products,id'],
+            'product_id' => ['required', 'integer', 'exists:produk,id'],
             'size' => ['nullable', 'string', 'max:50'],
             'ukuran' => ['nullable', 'string', 'max:50'],
             'variant' => ['nullable', 'string', 'max:100'],
@@ -58,10 +58,10 @@ class CartController extends Controller
         $variant = $validated['variant'] ?? null;
 
         $existing = CartItem::query()
-            ->where('user_id', $request->user()->id)
-            ->where('product_id', $product->id)
-            ->where('size', $size)
-            ->where('variant', $variant)
+            ->where('pengguna_id', $request->user()->id)
+            ->where('produk_id', $product->id)
+            ->where('ukuran', $size)
+            ->where('varian', $variant)
             ->first();
 
         // Same stock rule as web CartService::addToCart / CheckoutService:

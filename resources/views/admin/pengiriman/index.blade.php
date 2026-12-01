@@ -166,6 +166,7 @@
                     <input type="text"
                            name="search"
                            value="{{ $search }}"
+                           maxlength="100"
                            placeholder="Cari Nomor Resi, Order ID, nama pembeli, atau kota tujuan..."
                            class="w-full pl-9 pr-4 py-2 rounded-xl bg-[#FAF7F2] border-none text-xs text-[#1E1B18] placeholder-[#9C9389] focus:ring-1 focus:ring-[#C59A53]" />
                     <svg class="w-4 h-4 text-[#9C9389] absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -260,8 +261,8 @@
                             @php
                                 $resi = $order->tracking_number ?? optional($order->shipment)->no_resi;
                                 $ekspedisiName = optional($order->shipment)->ekspedisi ?: ($order->pengiriman->ekspedisi ?? 'JNE/POS/TIKI');
-                                $addressText = $order->address ?: ($order->alamat ? $order->alamat->alamat_lengkap : 'Alamat Pengiriman');
-                                $cityText = $order->alamat ? ($order->alamat->kota . ', ' . $order->alamat->provinsi) : Str::of($addressText)->afterLast(',')->trim();
+                                $addressText = $order->address ?: 'Alamat Pengiriman';
+                                $cityText = Str::of($addressText)->afterLast(',')->trim();
                                 if ($cityText->isEmpty()) {
                                     $cityText = '-';
                                 }

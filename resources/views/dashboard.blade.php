@@ -26,8 +26,27 @@
         </div>
 
         {{-- 5 KARTU METRIK UTAMA --}}
-        <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-            {{-- 1. KATALOG --}}
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
+            {{-- 1. OMZET BULAN INI --}}
+            <a href="{{ route('admin.laporan.index') }}"
+               class="col-span-2 md:col-span-1 rounded-2xl border border-[#EFECE6] bg-white p-4 sm:p-5 shadow-2xs hover:shadow-md hover:border-[#D9A694] transition">
+                <div class="flex items-center gap-2 text-stone-400 mb-2">
+                    <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FAF0E4] text-[#A86544]">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <span class="text-[14px] font-bold uppercase tracking-wider text-[#A86544]">OMZET BULAN INI</span>
+                </div>
+                <p class="mt-1 text-xl sm:text-2xl font-extrabold text-[#1E1B18] truncate" title="Rp {{ number_format($salesThisMonth, 0, ',', '.') }}">
+                    Rp {{ number_format($salesThisMonth, 0, ',', '.') }}
+                </p>
+                <div class="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-[#5A544E]">
+                    <span>Hari ini: <strong class="text-[#1E1B18]">Rp {{ number_format($salesToday, 0, ',', '.') }}</strong></span>
+                </div>
+            </a>
+
+            {{-- 2. KATALOG --}}
             <a href="{{ route('produk.index') }}"
                class="rounded-2xl border border-[#EFECE6] bg-white p-4 sm:p-5 shadow-2xs hover:shadow-md hover:border-[#D9A694] transition">
                 <div class="flex items-center gap-2 text-stone-400 mb-2">
@@ -50,7 +69,7 @@
                 </div>
             </a>
 
-            {{-- 2. PESANAN --}}
+            {{-- 3. PESANAN --}}
             <a href="{{ route('admin.orders.index') }}"
                class="rounded-2xl border border-[#EFECE6] bg-white p-4 sm:p-5 shadow-2xs hover:shadow-md hover:border-[#D9A694] transition">
                 <div class="flex items-center gap-2 text-stone-400 mb-2">
@@ -66,7 +85,7 @@
                 </p>
             </a>
 
-            {{-- 3. TINDAKAN --}}
+            {{-- 4. TINDAKAN --}}
             <a href="{{ route('admin.orders.index', ['status' => 'Diproses']) }}"
                class="rounded-2xl border border-[#EFECE6] bg-white p-4 sm:p-5 shadow-2xs hover:shadow-md hover:border-[#D9A694] transition relative overflow-hidden">
                 <div class="flex items-center mb-2">
@@ -84,7 +103,7 @@
                 </p>
             </a>
 
-            {{-- 4. STOK MENIPIS --}}
+            {{-- 5. STOK MENIPIS --}}
             <a href="{{ route('produk.index', ['stok_menipis' => 1]) }}"
                class="rounded-2xl border border-[#EFECE6] bg-white p-4 sm:p-5 shadow-2xs hover:shadow-md hover:border-[#D9A694] transition">
                 <div class="flex items-center gap-2 text-stone-400 mb-2">
@@ -102,33 +121,59 @@
         </div>
 
         {{-- TREN PENJUALAN PER KATEGORI --}}
-        <section class="rounded-2xl border border-[#EFECE6] bg-white p-5 sm:p-6 shadow-2xs" aria-labelledby="category-sales-title">
+        <section x-data="{ activeMetric: 'units' }" class="rounded-2xl border border-[#EFECE6] bg-white p-5 sm:p-6 shadow-2xs" aria-labelledby="category-sales-title">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <h2 id="category-sales-title" class="text-lg font-bold text-[#1E1B18]">
                         Tren Penjualan per Kategori Tahun {{ $chartYear }}
                     </h2>
-                    <p class="mt-3 text-sm font-semibold text-[#1E1B18]">
+                    <p class="mt-3 text-sm font-semibold text-[#1E1B18]" x-show="activeMetric === 'units'">
                         Total produk terjual:
                         <span class="text-[#A86544]">{{ number_format($totalUnitsSold, 0, ',', '.') }} pcs</span>
                     </p>
+                    <p class="mt-3 text-sm font-semibold text-[#1E1B18]" x-show="activeMetric === 'revenue'" x-cloak>
+                        Total pendapatan:
+                        <span class="text-[#A86544]">Rp {{ number_format($totalRevenueSold, 0, ',', '.') }}</span>
+                    </p>
                 </div>
-                <form method="GET" action="{{ route('dashboard') }}" class="flex shrink-0 items-center gap-2">
-                    <label for="dashboard-sales-year" class="text-sm font-semibold text-[#5A544E]">Tahun</label>
-                    <select id="dashboard-sales-year" name="year" onchange="this.form.submit()"
-                            class="rounded-xl border border-[#EFECE6] bg-white px-3 py-2 text-sm font-semibold text-[#1E1B18] focus:border-[#A86544] focus:ring-[#A86544]">
-                        @foreach ($chartYearOptions as $yearOption)
-                            <option value="{{ $yearOption }}" @selected($yearOption === $chartYear)>{{ $yearOption }}</option>
-                        @endforeach
-                    </select>
-                </form>
+                <div class="flex flex-wrap items-center gap-3">
+                    {{-- Toggle Tab: Jumlah Terjual vs Total Pendapatan --}}
+                    <div class="inline-flex items-center rounded-xl bg-[#FAF7F2] p-1 border border-[#EFECE6] text-xs font-semibold">
+                        <button type="button" @click="activeMetric = 'units'"
+                                :class="activeMetric === 'units' ? 'bg-white text-[#1E1B18] shadow-xs font-bold' : 'text-[#7A7269] hover:text-[#1E1B18]'"
+                                class="px-3 py-1.5 rounded-lg transition cursor-pointer">
+                            Jumlah Terjual (Pcs)
+                        </button>
+                        <button type="button" @click="activeMetric = 'revenue'"
+                                :class="activeMetric === 'revenue' ? 'bg-white text-[#1E1B18] shadow-xs font-bold' : 'text-[#7A7269] hover:text-[#1E1B18]'"
+                                class="px-3 py-1.5 rounded-lg transition cursor-pointer">
+                            Total Pendapatan (Rp)
+                        </button>
+                    </div>
+
+                    <form method="GET" action="{{ route('dashboard') }}" class="flex shrink-0 items-center gap-2">
+                        <label for="dashboard-sales-year" class="text-sm font-semibold text-[#5A544E]">Tahun</label>
+                        <select id="dashboard-sales-year" name="year" onchange="this.form.submit()"
+                                class="rounded-xl border border-[#EFECE6] bg-white px-3 py-2 text-sm font-semibold text-[#1E1B18] focus:border-[#A86544] focus:ring-[#A86544]">
+                            @foreach ($chartYearOptions as $yearOption)
+                                <option value="{{ $yearOption }}" @selected($yearOption === $chartYear)>{{ $yearOption }}</option>
+                            @endforeach
+                        </select>
+                    </form>
+                </div>
             </div>
 
             @if (count($categorySalesSeries) > 0)
                 <div class="mt-6">
-                    <p class="mb-2 pl-12 text-[10px] font-semibold uppercase tracking-wide text-stone-400">Jumlah terjual (pcs)</p>
+                    <p class="mb-2 pl-12 text-[10px] font-semibold uppercase tracking-wide text-stone-400" x-show="activeMetric === 'units'">
+                        Jumlah terjual (pcs)
+                    </p>
+                    <p class="mb-2 pl-12 text-[10px] font-semibold uppercase tracking-wide text-stone-400" x-show="activeMetric === 'revenue'" x-cloak>
+                        Total pendapatan (Rp)
+                    </p>
                     <div class="flex">
-                        <div class="relative h-56 w-12 shrink-0 text-right text-[9px] text-stone-400" aria-hidden="true">
+                        {{-- Y-Axis: Units --}}
+                        <div x-show="activeMetric === 'units'" class="relative h-56 w-12 shrink-0 text-right text-[9px] text-stone-400" aria-hidden="true">
                             @foreach ($chartAxisTicks as $tickValue)
                                 @php
                                     $tickPosition = 100 - (($tickValue / $chartMaxUnits) * 100);
@@ -141,12 +186,35 @@
                                 </span>
                             @endforeach
                         </div>
+                        {{-- Y-Axis: Revenue --}}
+                        <div x-show="activeMetric === 'revenue'" x-cloak class="relative h-56 w-12 shrink-0 text-right text-[9px] text-stone-400" aria-hidden="true">
+                            @foreach ($chartRevenueAxisTicks as $tick)
+                                @php
+                                    $tickPosition = 100 - (($tick['value'] / $chartMaxRevenue) * 100);
+                                    $tickTranslate = $tick['value'] === $chartMaxRevenue
+                                        ? ''
+                                        : ($tick['value'] == 0 ? '-translate-y-full' : '-translate-y-1/2');
+                                @endphp
+                                <span class="absolute right-2 {{ $tickTranslate }}" style="top: {{ $tickPosition }}%">
+                                    {{ $tick['label'] }}
+                                </span>
+                            @endforeach
+                        </div>
+
                         <div class="min-w-0 flex-1">
                             <div class="relative h-56 border-b border-l border-[#E8E4DC]">
-                                @foreach ($chartAxisTicks as $tickValue)
-                                    <div class="absolute inset-x-0 border-t border-dashed border-[#EFECE6]"
-                                         style="top: {{ 100 - (($tickValue / $chartMaxUnits) * 100) }}%"></div>
-                                @endforeach
+                                <div x-show="activeMetric === 'units'">
+                                    @foreach ($chartAxisTicks as $tickValue)
+                                        <div class="absolute inset-x-0 border-t border-dashed border-[#EFECE6]"
+                                             style="top: {{ 100 - (($tickValue / $chartMaxUnits) * 100) }}%"></div>
+                                    @endforeach
+                                </div>
+                                <div x-show="activeMetric === 'revenue'" x-cloak>
+                                    @foreach ($chartRevenueAxisTicks as $tick)
+                                        <div class="absolute inset-x-0 border-t border-dashed border-[#EFECE6]"
+                                             style="top: {{ 100 - (($tick['value'] / $chartMaxRevenue) * 100) }}%"></div>
+                                    @endforeach
+                                </div>
 
                                 <div class="absolute inset-0 z-10 grid grid-cols-12">
                                     @foreach ($chartMonths as $monthIndex => $monthName)
@@ -154,17 +222,30 @@
                                             @foreach ($categorySalesSeries as $categorySeries)
                                                 @php
                                                     $unitsSold = $categorySeries['monthly'][$monthIndex];
-                                                    $barHeight = ($unitsSold / $chartMaxUnits) * 100;
+                                                    $revenueSold = $categorySeries['monthly_revenue'][$monthIndex] ?? 0;
+                                                    $barHeightUnits = ($unitsSold / $chartMaxUnits) * 100;
+                                                    $barHeightRevenue = $chartMaxRevenue > 0 ? ($revenueSold / $chartMaxRevenue) * 100 : 0;
+                                                    $hasData = $unitsSold > 0 || $revenueSold > 0;
                                                 @endphp
                                                 <div class="flex h-full min-w-0 flex-1 items-end justify-center">
-                                                    @if ($unitsSold > 0)
+                                                    @if ($hasData)
                                                         <div class="group relative w-full rounded-t-sm transition-[height] duration-300 ease-out"
-                                                             style="height: {{ $barHeight }}%; background-color: {{ $categorySeries['color'] }}"
+                                                             :style="'height: ' + (activeMetric === 'units' ? '{{ $barHeightUnits }}%' : '{{ $barHeightRevenue }}%') + '; background-color: {{ $categorySeries['color'] }}'"
+                                                             x-show="(activeMetric === 'units' && {{ $unitsSold > 0 ? 'true' : 'false' }}) || (activeMetric === 'revenue' && {{ $revenueSold > 0 ? 'true' : 'false' }})"
                                                              tabindex="0"
                                                              role="img"
-                                                             aria-label="{{ $categorySeries['name'] }}, {{ $monthName }} {{ $chartYear }}: {{ $unitsSold }} pcs">
+                                                             :aria-label="activeMetric === 'units' ? '{{ $categorySeries['name'] }}, {{ $monthName }} {{ $chartYear }}: {{ $unitsSold }} pcs' : '{{ $categorySeries['name'] }}, {{ $monthName }} {{ $chartYear }}: Rp {{ number_format($revenueSold, 0, ',', '.') }}'">
                                                             <span class="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#1E1B18] px-3 py-2 text-[10px] font-medium text-white shadow-xl group-hover:block group-focus:block">
-                                                                {{ $categorySeries['name'] }} · {{ $monthName }} {{ $chartYear }} · {{ number_format($unitsSold, 0, ',', '.') }} pcs
+                                                                @if ($unitsSold > 0)
+                                                                    <span x-show="activeMetric === 'units'">
+                                                                        {{ $categorySeries['name'] }} · {{ $monthName }} {{ $chartYear }} · {{ number_format($unitsSold, 0, ',', '.') }} pcs
+                                                                    </span>
+                                                                @endif
+                                                                @if ($revenueSold > 0)
+                                                                    <span x-show="activeMetric === 'revenue'">
+                                                                        {{ $categorySeries['name'] }} · {{ $monthName }} {{ $chartYear }} · Rp {{ number_format($revenueSold, 0, ',', '.') }}
+                                                                    </span>
+                                                                @endif
                                                             </span>
                                                         </div>
                                                     @endif

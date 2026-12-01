@@ -11,60 +11,29 @@ class Review extends Model
 {
     use HasFactory;
 
-    protected static ?string $resolvedTable = null;
-
-    public function getTable(): string
-    {
-        if (static::$resolvedTable !== null) {
-            return static::$resolvedTable;
-        }
-
-        if (Schema::hasTable('reviews')) {
-            return static::$resolvedTable = 'reviews';
-        }
-
-        if (Schema::hasTable('ulasans')) {
-            return static::$resolvedTable = 'ulasans';
-        }
-
-        return static::$resolvedTable = 'reviews';
-    }
+    protected $table = 'ulasan';
 
     protected $fillable = [
-        'order_id',
-        'product_id',
-        'user_id',
-        'customer_name',
-        'rating',
-        'comment',
-        'tags',
-        'image_path',
-        'photos',
-        'status',
-        // Indonesian compatibility fillables:
+        'pesanan_id',
         'produk_id',
+        'pengguna_id',
+        'nama_pelanggan',
+        'rating',
+        'komentar',
+        'tags',
+        'foto',
+        'status',
     ];
 
     protected $casts = [
         'rating' => 'integer',
-        'photos' => 'array',
+        'foto' => 'array',
         'tags' => 'array',
     ];
 
-    protected static function booted(): void
-    {
-        static::saving(function (Review $review): void {
-            $pid = $review->attributes['product_id'] ?? $review->attributes['produk_id'] ?? null;
-            if ($pid !== null) {
-                $review->attributes['product_id'] = $pid;
-                $review->attributes['produk_id'] = $pid;
-            }
-        });
-    }
-
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class, 'product_id');
+        return $this->belongsTo(Product::class, 'produk_id');
     }
 
     public function produk(): BelongsTo
@@ -74,22 +43,85 @@ class Review extends Model
 
     public function order(): BelongsTo
     {
-        return $this->belongsTo(Order::class, 'order_id');
+        return $this->belongsTo(Order::class, 'pesanan_id');
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'pengguna_id');
     }
 
-    public function getProdukIdAttribute(): mixed
+    public function getOrderIdAttribute(): mixed
     {
-        return $this->attributes['product_id'] ?? $this->attributes['produk_id'] ?? null;
+        return $this->attributes['pesanan_id'] ?? null;
     }
 
-    public function setProdukIdAttribute(mixed $value): void
+    public function setOrderIdAttribute(mixed $value): void
     {
-        $this->attributes['product_id'] = $value;
+        $this->attributes['pesanan_id'] = $value;
+    }
+
+    public function getUserIdAttribute(): mixed
+    {
+        return $this->attributes['pengguna_id'] ?? null;
+    }
+
+    public function setUserIdAttribute(mixed $value): void
+    {
+        $this->attributes['pengguna_id'] = $value;
+    }
+
+    public function getCustomerNameAttribute(): string
+    {
+        return (string) ($this->attributes['nama_pelanggan'] ?? '');
+    }
+
+    public function setCustomerNameAttribute(mixed $value): void
+    {
+        $this->attributes['nama_pelanggan'] = $value;
+    }
+
+    public function getCommentAttribute(): string
+    {
+        return (string) ($this->attributes['komentar'] ?? '');
+    }
+
+    public function setCommentAttribute(mixed $value): void
+    {
+        $this->attributes['komentar'] = $value;
+    }
+
+    public function getPhotosAttribute(): mixed
+    {
+        return $this->foto;
+    }
+
+    public function setPhotosAttribute(mixed $value): void
+    {
+        $this->foto = $value;
+    }
+
+    public function getProductIdAttribute(): mixed
+    {
+        return $this->attributes['produk_id'] ?? null;
+    }
+
+    public function setProductIdAttribute(mixed $value): void
+    {
         $this->attributes['produk_id'] = $value;
+    }
+
+    public function getImagePathAttribute(): ?string
+    {
+        $photos = $this->photos;
+
+        return is_array($photos) && isset($photos[0]) ? (string) $photos[0] : null;
+    }
+
+    public function setImagePathAttribute(mixed $value): void
+    {
+        if (! empty($value) && empty($this->photos)) {
+            $this->photos = [(string) $value];
+        }
     }
 }

@@ -146,7 +146,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
                     </div>
-                    <input type="search" name="search" value="{{ $search }}"
+                    <input type="search" name="search" value="{{ $search }}" maxlength="100"
                            placeholder="Cari ID Pembayaran, Order ID, nama pembeli, atau Midtrans ID..."
                            class="w-full rounded-2xl border border-[#E8E4DC] bg-[#FAF0E4]/30 py-2.5 pl-10 pr-4 text-xs placeholder:text-stone-400 focus:border-[#C59A53] focus:outline-none focus:ring-1 focus:ring-[#C59A53]/30 shadow-2xs">
                 </form>

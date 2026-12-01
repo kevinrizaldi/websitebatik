@@ -14,54 +14,37 @@ class Product extends Model
 
     public const LOW_STOCK_THRESHOLD = 10;
 
-    protected $table = 'products';
+    protected $table = 'produk';
 
     protected $fillable = [
         'admin_id',
-        'category_id',
         'kategori_id',
-        'name',
         'nama',
-        'product_type',
         'jenis_produk',
         'sku',
-        'category',
         'kategori',
-        'price',
         'harga',
         'harga_coret',
-        'stock',
         'stok',
-        'weight',
         'berat',
         'status',
-        'description',
         'deskripsi',
         'material',
-        'size',
         'ukuran',
         'panduan_ukuran',
-        'size_stock',
         'stok_ukuran',
-        'image',
         'gambar',
-        'other_images',
         'gambar_lainnya',
-        'is_featured',
+        'unggulan',
     ];
 
     protected $casts = [
-        'is_featured' => 'boolean',
-        'price' => 'decimal:2',
+        'unggulan' => 'boolean',
         'harga' => 'decimal:2',
         'harga_coret' => 'decimal:2',
-        'stock' => 'integer',
         'stok' => 'integer',
-        'weight' => 'integer',
         'berat' => 'integer',
-        'size_stock' => 'array',
         'stok_ukuran' => 'array',
-        'other_images' => 'array',
         'gambar_lainnya' => 'array',
     ];
 
@@ -77,117 +60,55 @@ class Product extends Model
     protected static function booted(): void
     {
         static::saving(function (Product $p): void {
-            $name = $p->attributes['name'] ?? $p->attributes['nama'] ?? '';
-            $p->attributes['name'] = $name;
-            $p->attributes['nama'] = $name;
+            $p->attributes['nama'] = $p->attributes['nama'] ?? '';
+            $p->attributes['harga'] = $p->attributes['harga'] ?? 0;
 
-            $price = $p->attributes['price'] ?? $p->attributes['harga'] ?? 0;
-            $p->attributes['price'] = $price;
-            $p->attributes['harga'] = $price;
-
-            $stock = (int) ($p->attributes['stock'] ?? $p->attributes['stok'] ?? 0);
-            $p->attributes['stock'] = $stock;
+            $stock = (int) ($p->attributes['stok'] ?? 0);
             $p->attributes['stok'] = $stock;
             $p->attributes['status'] = self::statusForStock($stock);
 
-            $category = $p->attributes['category'] ?? $p->attributes['kategori'] ?? '';
-            $p->attributes['category'] = $category;
-            $p->attributes['kategori'] = $category;
+            $p->attributes['kategori'] = $p->attributes['kategori'] ?? '';
 
-            $catId = $p->attributes['category_id'] ?? $p->attributes['kategori_id'] ?? null;
-            $p->attributes['category_id'] = $catId;
-            $p->attributes['kategori_id'] = $catId;
-
-            $desc = $p->attributes['description'] ?? $p->attributes['deskripsi'] ?? null;
-            $p->attributes['description'] = $desc;
-            $p->attributes['deskripsi'] = $desc;
-
-            $size = $p->attributes['size'] ?? $p->attributes['ukuran'] ?? null;
-            $p->attributes['size'] = $size;
-            $p->attributes['ukuran'] = $size;
-
-            $ptype = $p->attributes['product_type'] ?? $p->attributes['jenis_produk'] ?? null;
-            $p->attributes['product_type'] = $ptype;
-            $p->attributes['jenis_produk'] = $ptype;
-
-            $img = $p->attributes['image'] ?? $p->attributes['gambar'] ?? null;
-            $p->attributes['image'] = $img;
-            $p->attributes['gambar'] = $img;
-
-            $rawStock = $p->attributes['size_stock'] ?? $p->attributes['stok_ukuran'] ?? null;
-            if ($rawStock !== null) {
-                $encStock = is_array($rawStock) ? json_encode($rawStock) : $rawStock;
-                $p->attributes['size_stock'] = $encStock;
-                $p->attributes['stok_ukuran'] = $encStock;
-            }
-
-            $rawImgs = $p->attributes['other_images'] ?? $p->attributes['gambar_lainnya'] ?? null;
-            if ($rawImgs !== null) {
-                $encImgs = is_array($rawImgs) ? json_encode($rawImgs) : $rawImgs;
-                $p->attributes['other_images'] = $encImgs;
-                $p->attributes['gambar_lainnya'] = $encImgs;
-            }
-
-            $weight = (int) ($p->attributes['weight'] ?? $p->attributes['berat'] ?? 300);
-            $p->attributes['weight'] = $weight > 0 ? $weight : 300;
+            $weight = (int) ($p->attributes['berat'] ?? 300);
             $p->attributes['berat'] = $weight > 0 ? $weight : 300;
         });
     }
 
-    public function getBeratAttribute(): int
-    {
-        return (int) ($this->attributes['berat'] ?? $this->attributes['weight'] ?? 300);
-    }
-
     public function getWeightAttribute(): int
     {
-        return (int) ($this->attributes['weight'] ?? $this->attributes['berat'] ?? 300);
+        return (int) ($this->attributes['berat'] ?? 300);
+    }
+
+    public function setWeightAttribute(mixed $value): void
+    {
+        $weight = (int) $value;
+        $this->attributes['berat'] = $weight > 0 ? $weight : 300;
     }
 
     public function decrement($column, $amount = 1, array $extra = [])
     {
-        $otherCol = match ($column) {
-            'stok' => 'stock',
-            'stock' => 'stok',
-            default => null,
-        };
+        $col = $column === 'stock' ? 'stok' : $column;
 
-        $result = parent::decrement($column, $amount, $extra);
-
-        if ($otherCol !== null) {
-            parent::decrement($otherCol, $amount, $extra);
-        }
-
-        return $result;
+        return parent::decrement($col, $amount, $extra);
     }
 
     public function increment($column, $amount = 1, array $extra = [])
     {
-        $otherCol = match ($column) {
-            'stok' => 'stock',
-            'stock' => 'stok',
-            default => null,
-        };
+        $col = $column === 'stock' ? 'stok' : $column;
 
-        $result = parent::increment($column, $amount, $extra);
-
-        if ($otherCol !== null) {
-            parent::increment($otherCol, $amount, $extra);
-        }
-
-        return $result;
+        return parent::increment($col, $amount, $extra);
     }
 
-    // ── English Relations ───────────────────────────────────────────────────────
+    // ── Relations ──────────────────────────────────────────────────────────────
 
     public function category(): BelongsTo
     {
-        return $this->belongsTo(Category::class, 'category_id');
+        return $this->belongsTo(Category::class, 'kategori_id');
     }
 
     public function reviews(): HasMany
     {
-        return $this->hasMany(Review::class, 'product_id');
+        return $this->hasMany(Review::class, 'produk_id');
     }
 
     public function admin(): BelongsTo
@@ -197,7 +118,7 @@ class Product extends Model
 
     public function orderItems(): HasMany
     {
-        return $this->hasMany(OrderItem::class, 'product_id');
+        return $this->hasMany(OrderItem::class, 'produk_id');
     }
 
     /**
@@ -211,10 +132,18 @@ class Product extends Model
                 'order',
                 static fn (Builder $order) => $order->paid()
             ),
-        ], 'quantity');
+        ], 'jumlah');
     }
 
-    // ── Indonesian Compatibility Relations ─────────────────────────────────────
+    public function getIsFeaturedAttribute(): bool
+    {
+        return (bool) ($this->attributes['unggulan'] ?? false);
+    }
+
+    public function setIsFeaturedAttribute(mixed $value): void
+    {
+        $this->attributes['unggulan'] = (bool) $value;
+    }
 
     public function kategoriRelasi(): BelongsTo
     {
@@ -226,138 +155,91 @@ class Product extends Model
         return $this->reviews();
     }
 
-    // ── Mutators (setting either updates both) ──────────────────────────────────
+    // ── English Compatibility Accessors & Mutators ─────────────────────────────
 
-    public function setNamaAttribute(mixed $value): void
+    public function getNameAttribute(): string
     {
-        $this->attributes['nama'] = $value;
-        $this->attributes['name'] = $value;
+        return (string) ($this->attributes['nama'] ?? '');
     }
 
     public function setNameAttribute(mixed $value): void
     {
-        $this->attributes['name'] = $value;
         $this->attributes['nama'] = $value;
     }
 
-    public function setHargaAttribute(mixed $value): void
+    public function getPriceAttribute(): mixed
     {
-        $this->attributes['harga'] = $value;
-        $this->attributes['price'] = $value;
+        return $this->attributes['harga'] ?? 0;
     }
 
     public function setPriceAttribute(mixed $value): void
     {
-        $this->attributes['price'] = $value;
         $this->attributes['harga'] = $value;
     }
 
-    public function setStokAttribute(mixed $value): void
+    public function getStockAttribute(): int
     {
-        $this->attributes['stok'] = $value;
-        $this->attributes['stock'] = $value;
+        return (int) ($this->attributes['stok'] ?? 0);
     }
 
     public function setStockAttribute(mixed $value): void
     {
-        $this->attributes['stock'] = $value;
-        $this->attributes['stok'] = $value;
+        $this->attributes['stok'] = (int) $value;
     }
 
-    public function setKategoriAttribute(mixed $value): void
+    public function getCategoryIdAttribute(): mixed
     {
-        $this->attributes['kategori'] = $value;
-        $this->attributes['category'] = $value;
-    }
-
-    public function setCategoryAttribute(mixed $value): void
-    {
-        $this->attributes['category'] = $value;
-        $this->attributes['kategori'] = $value;
-    }
-
-    public function setKategoriIdAttribute(mixed $value): void
-    {
-        $this->attributes['kategori_id'] = $value;
-        $this->attributes['category_id'] = $value;
+        return $this->attributes['kategori_id'] ?? null;
     }
 
     public function setCategoryIdAttribute(mixed $value): void
     {
-        $this->attributes['category_id'] = $value;
         $this->attributes['kategori_id'] = $value;
     }
 
-    public function setDeskripsiAttribute(mixed $value): void
+    public function getDescriptionAttribute(): ?string
     {
-        $this->attributes['deskripsi'] = $value;
-        $this->attributes['description'] = $value;
+        return $this->attributes['deskripsi'] ?? null;
     }
 
     public function setDescriptionAttribute(mixed $value): void
     {
-        $this->attributes['description'] = $value;
         $this->attributes['deskripsi'] = $value;
     }
 
-    public function setGambarAttribute(mixed $value): void
+    public function getImageAttribute(): ?string
     {
-        $this->attributes['gambar'] = $value;
-        $this->attributes['image'] = $value;
+        return $this->attributes['gambar'] ?? null;
     }
 
     public function setImageAttribute(mixed $value): void
     {
-        $this->attributes['image'] = $value;
         $this->attributes['gambar'] = $value;
     }
 
-    public function setUkuranAttribute(mixed $value): void
+    public function getSizeAttribute(): ?string
     {
-        $this->attributes['ukuran'] = $value;
-        $this->attributes['size'] = $value;
+        return $this->attributes['ukuran'] ?? null;
     }
 
     public function setSizeAttribute(mixed $value): void
     {
-        $this->attributes['size'] = $value;
         $this->attributes['ukuran'] = $value;
     }
 
-    public function setJenisProdukAttribute(mixed $value): void
+    public function getProductTypeAttribute(): ?string
     {
-        $this->attributes['jenis_produk'] = $value;
-        $this->attributes['product_type'] = $value;
+        return $this->attributes['jenis_produk'] ?? null;
     }
 
     public function setProductTypeAttribute(mixed $value): void
     {
-        $this->attributes['product_type'] = $value;
         $this->attributes['jenis_produk'] = $value;
-    }
-
-    public function setStokUkuranAttribute(mixed $value): void
-    {
-        $encoded = is_array($value) ? json_encode($value) : $value;
-        $this->attributes['size_stock'] = $encoded;
-        $this->attributes['stok_ukuran'] = $encoded;
-    }
-
-    public function setSizeStockAttribute(mixed $value): void
-    {
-        $encoded = is_array($value) ? json_encode($value) : $value;
-        $this->attributes['size_stock'] = $encoded;
-        $this->attributes['stok_ukuran'] = $encoded;
-    }
-
-    public function getStokUkuranAttribute(): mixed
-    {
-        return $this->size_stock;
     }
 
     public function getSizeStockAttribute(): mixed
     {
-        $raw = $this->attributes['size_stock'] ?? $this->attributes['stok_ukuran'] ?? null;
+        $raw = $this->attributes['stok_ukuran'] ?? null;
         if (is_string($raw)) {
             $decoded = json_decode($raw, true);
 
@@ -367,28 +249,14 @@ class Product extends Model
         return $raw;
     }
 
-    public function setGambarLainnyaAttribute(mixed $value): void
+    public function setSizeStockAttribute(mixed $value): void
     {
-        $encoded = is_array($value) ? json_encode($value) : $value;
-        $this->attributes['other_images'] = $encoded;
-        $this->attributes['gambar_lainnya'] = $encoded;
-    }
-
-    public function setOtherImagesAttribute(mixed $value): void
-    {
-        $encoded = is_array($value) ? json_encode($value) : $value;
-        $this->attributes['other_images'] = $encoded;
-        $this->attributes['gambar_lainnya'] = $encoded;
-    }
-
-    public function getGambarLainnyaAttribute(): mixed
-    {
-        return $this->other_images;
+        $this->attributes['stok_ukuran'] = is_array($value) ? json_encode($value) : $value;
     }
 
     public function getOtherImagesAttribute(): mixed
     {
-        $raw = $this->attributes['other_images'] ?? $this->attributes['gambar_lainnya'] ?? null;
+        $raw = $this->attributes['gambar_lainnya'] ?? null;
         if (is_string($raw)) {
             $decoded = json_decode($raw, true);
 
@@ -396,6 +264,11 @@ class Product extends Model
         }
 
         return $raw;
+    }
+
+    public function setOtherImagesAttribute(mixed $value): void
+    {
+        $this->attributes['gambar_lainnya'] = is_array($value) ? json_encode($value) : $value;
     }
 
     // ── Helper Attributes ──────────────────────────────────────────────────────
@@ -438,7 +311,7 @@ class Product extends Model
 
         return (int) $this->orderItems()
             ->whereHas('order', static fn (Builder $order) => $order->paid())
-            ->sum('quantity');
+            ->sum('jumlah');
     }
 
     public function getDiscountPercentageAttribute(): int

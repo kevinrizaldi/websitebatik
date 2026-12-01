@@ -23,19 +23,19 @@ class PembayaranController extends Controller
 
         if ($search !== '') {
             $query->where(function ($q) use ($search): void {
-                $q->where('code', 'like', "%{$search}%")
-                    ->orWhere('customer_name', 'like', "%{$search}%")
-                    ->orWhere('payment_method', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
+                $q->where('kode_pesanan', 'like', "%{$search}%")
+                    ->orWhere('nama_pelanggan', 'like', "%{$search}%")
+                    ->orWhere('metode_pembayaran', 'like', "%{$search}%")
+                    ->orWhere('no_telepon', 'like', "%{$search}%");
             });
         }
 
         if ($statusFilter === 'pending') {
             $query->whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi']);
         } elseif ($statusFilter === 'success') {
-            $query->whereIn('status', ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai']);
+            $query->whereIn('status', ['Sudah Dibayar', 'Menunggu Diproses', 'Diproses', 'Dikirim', 'Selesai']);
         } elseif ($statusFilter === 'failed') {
-            $query->whereIn('status', ['Batal', 'Dibatalkan']);
+            $query->whereIn('status', ['Batal', 'Dibatalkan', 'batal', 'dibatalkan', 'cancel', 'cancelled', 'expire', 'expired']);
         }
 
         if ($request->input('export') === 'csv') {
@@ -68,16 +68,16 @@ class PembayaranController extends Controller
 
         // Calculate KPI values
         $pendingCount = Order::whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi'])->count();
-        $pendingAmount = (float) Order::whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi'])->sum('total_price');
+        $pendingAmount = (float) Order::whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi'])->sum('total_harga');
 
-        $successCount = Order::whereIn('status', ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai'])->count();
-        $successAmount = (float) Order::whereIn('status', ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai'])->sum('total_price');
+        $successCount = Order::whereIn('status', ['Sudah Dibayar', 'Menunggu Diproses', 'Diproses', 'Dikirim', 'Selesai'])->count();
+        $successAmount = (float) Order::whereIn('status', ['Sudah Dibayar', 'Menunggu Diproses', 'Diproses', 'Dikirim', 'Selesai'])->sum('total_harga');
 
-        $failedCount = Order::whereIn('status', ['Batal', 'Dibatalkan'])->count();
-        $failedAmount = (float) Order::whereIn('status', ['Batal', 'Dibatalkan'])->sum('total_price');
+        $failedCount = Order::whereIn('status', ['Batal', 'Dibatalkan', 'batal', 'dibatalkan', 'cancel', 'cancelled', 'expire', 'expired'])->count();
+        $failedAmount = (float) Order::whereIn('status', ['Batal', 'Dibatalkan', 'batal', 'dibatalkan', 'cancel', 'cancelled', 'expire', 'expired'])->sum('total_harga');
 
-        $gatewayAmount = (float) Payment::whereIn('status', [Payment::STATUS_PAID, 'settlement', 'capture'])->sum('gross_amount');
-        $gatewayCount = Payment::whereIn('status', [Payment::STATUS_PAID, 'settlement', 'capture'])->count() ?: $successCount;
+        $gatewayAmount = (float) Payment::whereIn('status_pembayaran', [Payment::STATUS_PAID, 'settlement', 'capture'])->sum('jumlah_bayar');
+        $gatewayCount = Payment::whereIn('status_pembayaran', [Payment::STATUS_PAID, 'settlement', 'capture'])->count() ?: $successCount;
         $totalPayments = Order::count();
 
         return view('admin.pembayaran.index', [

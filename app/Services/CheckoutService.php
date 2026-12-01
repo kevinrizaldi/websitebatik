@@ -102,8 +102,8 @@ class CheckoutService
         if (in_array($voucherInput, ['SIRKULAR50K', 'LESTARI50K', 'LESTARICAPSULE'], true) && $subtotal >= 200000) {
             $alreadyUsed = false;
             if ($user && $user->exists) {
-                $alreadyUsed = Order::where('user_id', $user->id)
-                    ->where('address', 'like', "%[Voucher: {$voucherInput}]%")
+                $alreadyUsed = Order::where('pengguna_id', $user->id)
+                    ->where('alamat', 'like', "%[Voucher: {$voucherInput}]%")
                     ->whereNotIn('status', [Order::STATUS_CANCELLED, 'Dibatalkan'])
                     ->exists();
             }
@@ -177,7 +177,7 @@ class CheckoutService
     {
         do {
             $orderCode = 'ORD-'.date('Ymd').'-'.strtoupper(Str::random(6));
-        } while (Order::where('code', $orderCode)->exists());
+        } while (Order::where('kode_pesanan', $orderCode)->exists());
 
         $shippingOption = $validated['shipping_option'] ?? 'JNE Reguler';
 

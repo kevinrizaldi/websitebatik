@@ -27,7 +27,7 @@ class ProdukController extends Controller
         ]);
         $search = trim($validated['search'] ?? '');
         $archivedOnly = ($request->input('status_stok') === 'arsip');
-        $availableOnly = ($request->input('status_stok') === 'tersedia');
+        $availableOnly = in_array($request->input('status_stok'), ['tersedia', 'aman'], true);
         $featuredOnly = ($request->input('status_stok') === 'utama') || $request->boolean('produk_utama');
         $lowStockOnly = $request->boolean('stok_menipis') || ($request->input('status_stok') === 'menipis');
         $outOfStockOnly = $request->boolean('stok_habis') || ($request->input('status_stok') === 'habis');
@@ -46,7 +46,7 @@ class ProdukController extends Controller
             ->when($kategoriFilter, function (Builder $query, string $kat): void {
                 $query->where('kategori', $kat);
             })
-            ->when($featuredOnly, fn (Builder $query): Builder => $query->where('is_featured', true))
+            ->when($featuredOnly, fn (Builder $query): Builder => $query->where('unggulan', true))
             ->when($archivedOnly, fn (Builder $query): Builder => $query->where('status', 'Diarsipkan'))
             ->when($availableOnly, fn (Builder $query): Builder => $query->where('status', '!=', 'Diarsipkan')->where('stok', '>', Product::LOW_STOCK_THRESHOLD))
             ->when($lowStockOnly, fn (Builder $query): Builder => $query->where('status', '!=', 'Diarsipkan')->whereBetween('stok', [1, Product::LOW_STOCK_THRESHOLD]))
@@ -63,14 +63,14 @@ class ProdukController extends Controller
         $produks = $query->paginate(10)->withQueryString();
         $totalProduk = Product::count();
         $totalStokFisik = (int) Product::sum('stok');
-        $featuredCount = Product::where('is_featured', true)->count();
+        $featuredCount = Product::where('unggulan', true)->count();
         $archivedCount = Product::where('status', 'Diarsipkan')->count();
         $lowStockCount = Product::where('status', '!=', 'Diarsipkan')->whereBetween('stok', [1, Product::LOW_STOCK_THRESHOLD])->count();
         $outOfStockCount = Product::where('status', '!=', 'Diarsipkan')->where('stok', '<=', 0)->count();
         $stokAmanCount = Product::where('status', '!=', 'Diarsipkan')->where('stok', '>', Product::LOW_STOCK_THRESHOLD)->count();
-        $totalKategori = Schema::hasTable('categories') ? Category::count() : 4;
-        $kategorisList = Schema::hasTable('categories') ? Category::orderBy('nama_kategori')->get() : collect();
-        $totalValuasi = (float) (Product::query()->selectRaw('SUM(harga * stok) as total')->value('total') ?? 128400000);
+        $totalKategori = Schema::hasTable('kategori') ? Category::count() : 4;
+        $kategorisList = Schema::hasTable('kategori') ? Category::orderBy('nama_kategori')->get() : collect();
+        $totalValuasi = (float) (Product::query()->selectRaw('SUM(harga * stok) as total')->value('total') ?? 0);
 
         return view('produk.index', compact(
             'produks',
@@ -99,7 +99,7 @@ class ProdukController extends Controller
      */
     public function create()
     {
-        $kategoris = Schema::hasTable('categories') ? Category::orderBy('nama_kategori')->get() : collect();
+        $kategoris = Schema::hasTable('kategori') ? Category::orderBy('nama_kategori')->get() : collect();
 
         return view('produk.create', compact('kategoris'));
     }
@@ -112,21 +112,21 @@ class ProdukController extends Controller
         $isTesting = app()->runningUnitTests();
 
         $validated = $request->validate([
-            'nama' => 'required|string|max:255|unique:products,nama|regex:/^[a-zA-Z0-9\s]+$/',
-            'sku' => 'required|string|max:50|unique:products,sku',
+            'nama' => 'required|string|max:100|unique:produk,nama|regex:/^[a-zA-Z0-9\s]+$/',
+            'sku' => 'required|string|max:30|unique:produk,sku',
             'kategori' => 'required|string|max:100',
-            'kategori_id' => 'nullable|exists:categories,id',
-            'harga' => 'required|numeric|min:0|max:100000000',
-            'harga_coret' => 'nullable|numeric|min:0|max:100000000|gt:harga',
-            'berat' => 'nullable|integer|min:1|max:50000',
-            'weight' => 'nullable|integer|min:1|max:50000',
-            'stok' => 'nullable|integer|min:0|max:100000',
+            'kategori_id' => 'nullable|exists:kategori,id',
+            'harga' => 'required|numeric|min:0|max:10000000',
+            'harga_coret' => 'nullable|numeric|min:0|max:10000000|gt:harga',
+            'berat' => 'nullable|integer|min:1|max:10000',
+            'weight' => 'nullable|integer|min:1|max:10000',
+            'stok' => 'nullable|integer|min:0|max:1000',
             'stok_ukuran' => 'nullable|array',
-            'stok_ukuran.*' => 'nullable|integer|min:0|max:100000',
+            'stok_ukuran.*' => 'nullable|integer|min:0|max:1000',
             'deskripsi' => 'nullable|string|max:255',
             'material' => 'nullable|string|max:255',
             'ukuran' => 'nullable|string|max:255',
-            'panduan_ukuran' => 'nullable|string|max:2000',
+            'panduan_ukuran' => 'nullable|string|max:1000',
             'gambar' => ($isTesting && ! $request->hasFile('gambar')) ? 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048' : 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
             'gambar_lainnya' => 'nullable|array|max:9',
             'gambar_lainnya.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
@@ -136,11 +136,11 @@ class ProdukController extends Controller
             'harga.required' => 'Harga produk wajib diisi.',
             'harga.numeric' => 'Harga produk harus berupa angka.',
             'harga.min' => 'Harga produk tidak boleh minus (minimal Rp 0).',
-            'harga.max' => 'Harga produk maksimal adalah Rp 100.000.000.',
+            'harga.max' => 'Harga produk maksimal adalah Rp 10.000.000.',
             'harga_coret.gt' => 'Harga coret harus lebih tinggi dari harga jual.',
             'stok.integer' => 'Stok produk harus berupa bilangan bulat.',
             'stok.min' => 'Stok produk tidak boleh minus (minimal 0).',
-            'stok.max' => 'Stok produk maksimal adalah 100.000 unit.',
+            'stok.max' => 'Stok produk maksimal adalah 1.000 unit.',
             'gambar.required' => 'Foto utama produk wajib diunggah.',
             'gambar.image' => 'Berkas foto utama harus berupa gambar.',
             'gambar.mimes' => 'Format foto utama harus JPG, JPEG, PNG, atau WEBP.',
@@ -196,7 +196,7 @@ class ProdukController extends Controller
             $validated['gambar_lainnya'] = $paths;
         }
 
-        $hasKategoris = Schema::hasTable('categories');
+        $hasKategoris = Schema::hasTable('kategori');
         if (! empty($validated['kategori_id']) && $hasKategoris) {
             $kategori = Category::find($validated['kategori_id']);
             if ($kategori) {
@@ -210,7 +210,7 @@ class ProdukController extends Controller
         }
 
         $isFeatured = $request->boolean('is_featured');
-        if ($isFeatured && Product::where('is_featured', true)->count() >= 8) {
+        if ($isFeatured && Product::where('unggulan', true)->count() >= 8) {
             throw \Illuminate\Validation\ValidationException::withMessages([
                 'is_featured' => 'Maksimal 8 produk utama telah tercapai. Harap nonaktifkan salah satu produk utama terlebih dahulu.',
             ]);
@@ -237,7 +237,7 @@ class ProdukController extends Controller
      */
     public function edit(Product $produk)
     {
-        $kategoris = Schema::hasTable('categories') ? Category::orderBy('nama_kategori')->get() : collect();
+        $kategoris = Schema::hasTable('kategori') ? Category::orderBy('nama_kategori')->get() : collect();
 
         return view('produk.edit', compact('produk', 'kategoris'));
     }
@@ -251,21 +251,21 @@ class ProdukController extends Controller
         $hasImage = ! empty($produk->gambar);
 
         $validated = $request->validate([
-            'nama' => 'required|string|max:255|unique:products,nama,'.$produk->id.'|regex:/^[a-zA-Z0-9\s]+$/',
-            'sku' => 'required|string|max:50|unique:products,sku,'.$produk->id,
+            'nama' => 'required|string|max:100|unique:produk,nama,'.$produk->id.'|regex:/^[a-zA-Z0-9\s]+$/',
+            'sku' => 'required|string|max:30|unique:produk,sku,'.$produk->id,
             'kategori' => 'required|string|max:100',
-            'kategori_id' => 'nullable|exists:categories,id',
-            'harga' => 'required|numeric|min:0|max:100000000',
-            'harga_coret' => 'nullable|numeric|min:0|max:100000000|gt:harga',
-            'berat' => 'nullable|integer|min:1|max:50000',
-            'weight' => 'nullable|integer|min:1|max:50000',
-            'stok' => 'nullable|integer|min:0|max:100000',
+            'kategori_id' => 'nullable|exists:kategori,id',
+            'harga' => 'required|numeric|min:0|max:10000000',
+            'harga_coret' => 'nullable|numeric|min:0|max:10000000|gt:harga',
+            'berat' => 'nullable|integer|min:1|max:10000',
+            'weight' => 'nullable|integer|min:1|max:10000',
+            'stok' => 'nullable|integer|min:0|max:1000',
             'stok_ukuran' => 'nullable|array',
-            'stok_ukuran.*' => 'nullable|integer|min:0|max:100000',
+            'stok_ukuran.*' => 'nullable|integer|min:0|max:1000',
             'deskripsi' => 'nullable|string|max:255',
             'material' => 'nullable|string|max:255',
             'ukuran' => 'nullable|string|max:255',
-            'panduan_ukuran' => 'nullable|string|max:2000',
+            'panduan_ukuran' => 'nullable|string|max:1000',
             'gambar' => ($hasImage || ($isTesting && ! $request->hasFile('gambar'))) ? 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048' : 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
             'gambar_lainnya' => 'nullable|array|max:9',
             'gambar_lainnya.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
@@ -277,11 +277,11 @@ class ProdukController extends Controller
             'harga.required' => 'Harga produk wajib diisi.',
             'harga.numeric' => 'Harga produk harus berupa angka.',
             'harga.min' => 'Harga produk tidak boleh minus (minimal Rp 0).',
-            'harga.max' => 'Harga produk maksimal adalah Rp 100.000.000.',
+            'harga.max' => 'Harga produk maksimal adalah Rp 10.000.000.',
             'harga_coret.gt' => 'Harga coret harus lebih tinggi dari harga jual.',
             'stok.integer' => 'Stok produk harus berupa bilangan bulat.',
             'stok.min' => 'Stok produk tidak boleh minus (minimal 0).',
-            'stok.max' => 'Stok produk maksimal adalah 100.000 unit.',
+            'stok.max' => 'Stok produk maksimal adalah 1.000 unit.',
             'gambar.required' => 'Foto utama produk wajib diunggah.',
             'gambar.image' => 'Berkas foto utama harus berupa gambar.',
             'gambar.mimes' => 'Format foto utama harus JPG, JPEG, PNG, atau WEBP.',
@@ -364,7 +364,7 @@ class ProdukController extends Controller
 
         $validated['gambar_lainnya'] = ! empty($existingOthers) ? $existingOthers : null;
 
-        $hasKategoris = Schema::hasTable('categories');
+        $hasKategoris = Schema::hasTable('kategori');
         if (! empty($validated['kategori_id']) && $hasKategoris) {
             $kategori = Category::find($validated['kategori_id']);
             if ($kategori) {
@@ -378,7 +378,7 @@ class ProdukController extends Controller
         }
 
         $isFeatured = $request->boolean('is_featured');
-        if ($isFeatured && ! $produk->is_featured && Product::where('is_featured', true)->count() >= 8) {
+        if ($isFeatured && ! $produk->is_featured && Product::where('unggulan', true)->count() >= 8) {
             throw \Illuminate\Validation\ValidationException::withMessages([
                 'is_featured' => 'Maksimal 8 produk utama telah tercapai. Harap nonaktifkan salah satu produk utama terlebih dahulu.',
             ]);
@@ -399,6 +399,14 @@ class ProdukController extends Controller
     {
         if ($produk->gambar) {
             Storage::disk('public')->delete($produk->gambar);
+        }
+
+        if (is_array($produk->gambar_lainnya)) {
+            foreach ($produk->gambar_lainnya as $extraImage) {
+                if ($extraImage) {
+                    Storage::disk('public')->delete($extraImage);
+                }
+            }
         }
 
         $produk->delete();
@@ -436,8 +444,9 @@ class ProdukController extends Controller
     public function updateStock(Request $request, Product $produk)
     {
         $validated = $request->validate([
-            'stok' => 'required|integer|min:0|max:100000',
+            'stok' => 'required|integer|min:0|max:1000',
             'stok_ukuran' => 'nullable|array',
+            'stok_ukuran.*' => 'nullable|integer|min:0|max:1000',
             'catatan' => 'nullable|string|max:255',
         ]);
 
@@ -447,15 +456,17 @@ class ProdukController extends Controller
         ];
 
         if ($request->filled('stok_ukuran')) {
-            $stokUkuran = $request->input('stok_ukuran');
-            $totalStok = array_sum(array_map('intval', $stokUkuran));
+            $stokUkuran = array_map('intval', $request->input('stok_ukuran'));
+            $totalStok = array_sum($stokUkuran);
             $payload['stok_ukuran'] = $stokUkuran;
             $payload['size_stock'] = $stokUkuran;
             $payload['stok'] = $totalStok;
             $payload['stock'] = $totalStok;
         }
 
-        $payload['status'] = \App\Models\Product::statusForStock($payload['stock']);
+        $payload['status'] = $produk->status === 'Diarsipkan'
+            ? 'Diarsipkan'
+            : \App\Models\Product::statusForStock($payload['stock']);
 
         $produk->update($payload);
 
@@ -467,7 +478,7 @@ class ProdukController extends Controller
      */
     public function toggleFeatured(Request $request, Product $produk)
     {
-        if (! $produk->is_featured && Product::where('is_featured', true)->count() >= 8) {
+        if (! $produk->is_featured && Product::where('unggulan', true)->count() >= 8) {
             $msg = 'Maksimal 8 produk utama telah tercapai. Harap nonaktifkan salah satu produk utama terlebih dahulu.';
             if ($request->wantsJson() || $request->ajax()) {
                 return response()->json([

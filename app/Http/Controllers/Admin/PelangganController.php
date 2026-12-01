@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -12,7 +13,7 @@ class PelangganController extends Controller
     /**
      * Display customer & patron directory.
      */
-    public function index(Request $request): View|\Symfony\Component\HttpFoundation\StreamedResponse
+    public function index(Request $request): View
     {
         $search = trim((string) $request->input('search', ''));
         $tier = $request->input('tier', 'all');
@@ -20,16 +21,16 @@ class PelangganController extends Controller
 
         $query = User::query()
             ->where(function ($q): void {
-                $q->where('role', '!=', 'admin')->orWhereNull('role');
+                $q->where('peran', '!=', 'admin')->orWhereNull('peran');
             })
             ->with(['orders', 'alamats']);
 
         if ($search !== '') {
             $query->where(function ($q) use ($search): void {
-                $q->where('name', 'like', "%{$search}%")
+                $q->where('nama', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%")
-                    ->orWhere('customer_code', 'like', "%{$search}%");
+                    ->orWhere('no_telepon', 'like', "%{$search}%")
+                    ->orWhere('kode_pelanggan', 'like', "%{$search}%");
             });
         }
 
@@ -37,14 +38,21 @@ class PelangganController extends Controller
 
         // Calculate metrics
         $totalPelanggan = User::where(function ($q): void {
-            $q->where('role', '!=', 'admin')->orWhereNull('role');
+            $q->where('peran', '!=', 'admin')->orWhereNull('peran');
         })->count();
 
+        $paidStatuses = array_merge(Order::PAID_STATUSES, [Order::STATUS_WAITING_PROCESS]);
+        $cancelledStatuses = ['Batal', 'Dibatalkan', 'batal', 'dibatalkan', 'cancel', 'cancelled', 'expire', 'expired'];
+
         // Attach computed values
-        $patrons = $allCustomers->map(function (User $user) {
+        $patrons = $allCustomers->map(function (User $user) use ($paidStatuses, $cancelledStatuses) {
             $orders = $user->orders;
             $ordersCount = $orders->count();
-            $totalSpent = (float) $orders->where('status', '!=', 'Dibatalkan')->sum('total_price');
+            $totalSpent = (float) $orders->filter(function (Order $order) use ($paidStatuses, $cancelledStatuses): bool {
+                $isPaid = $order->payment_status === Order::PAYMENT_PAID || in_array($order->status, $paidStatuses, true);
+
+                return $isPaid && ! in_array($order->status, $cancelledStatuses, true);
+            })->sum('total_price');
             $primaryAddress = $user->alamats->first();
             $city = $primaryAddress ? ($primaryAddress->kota.', '.$primaryAddress->provinsi) : 'Indonesia';
 
@@ -103,46 +111,17 @@ class PelangganController extends Controller
             $patrons = $patrons->filter(fn ($p) => $p->tier_name === 'Pembeli Baru');
         }
 
-        // Handle CSV Export
-        if ($request->input('export') === 'csv') {
-            $headers = [
-                'Content-Type' => 'text/csv; charset=UTF-8',
-                'Content-Disposition' => 'attachment; filename="data-pelanggan-'.date('YmdHis').'.csv"',
-            ];
-
-            return response()->stream(function () use ($patrons) {
-                $handle = fopen('php://output', 'w');
-                fputs($handle, "\xEF\xBB\xBF"); // UTF-8 BOM
-                fputcsv($handle, ['ID', 'Kode Pelanggan', 'Nama', 'Email', 'No Telepon', 'Kota / Provinsi', 'Total Pesanan', 'Total Belanja (Rp)', 'Status']);
-
-                foreach ($patrons as $p) {
-                    fputcsv($handle, [
-                        $p->id,
-                        $p->patron_code,
-                        $p->name,
-                        $p->email,
-                        $p->phone,
-                        $p->city,
-                        $p->orders_count,
-                        $p->total_spent,
-                        $p->tier_name,
-                    ]);
-                }
-                fclose($handle);
-            }, 200, $headers);
-        }
-
         // Customer growth calculation
         $startThisMonth = now()->startOfMonth();
         $startLastMonth = now()->subMonth()->startOfMonth();
         $endLastMonth = now()->subMonth()->endOfMonth();
 
         $customersThisMonth = User::where(function ($q): void {
-            $q->where('role', '!=', 'admin')->orWhereNull('role');
+            $q->where('peran', '!=', 'admin')->orWhereNull('peran');
         })->where('created_at', '>=', $startThisMonth)->count();
 
         $customersLastMonth = User::where(function ($q): void {
-            $q->where('role', '!=', 'admin')->orWhereNull('role');
+            $q->where('peran', '!=', 'admin')->orWhereNull('peran');
         })->whereBetween('created_at', [$startLastMonth, $endLastMonth])->count();
 
         $growthPercent = $customersLastMonth > 0

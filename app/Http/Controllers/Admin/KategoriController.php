@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,32 +35,42 @@ class KategoriController extends Controller
         $totalKategori = Category::count();
         $totalProduk = Product::count();
 
-        // Real Sales keseluruhan (dari pesanan non-batal dan bukan belum bayar)
-        $totalTerjualKeseluruhan = (int) \App\Models\OrderItem::whereHas('order', function ($q) {
-            $q->whereNotIn('status', ['Dibatalkan', 'Belum Dibayar']);
-        })->sum('quantity');
+        $paidStatuses = array_merge(Order::PAID_STATUSES, [Order::STATUS_WAITING_PROCESS]);
+        $cancelledStatuses = ['Batal', 'Dibatalkan', 'batal', 'dibatalkan', 'cancel', 'cancelled', 'expire', 'expired'];
+
+        // Real Sales keseluruhan (dari pesanan yang sudah dibayar / diproses dan tidak dibatalkan)
+        $totalTerjualKeseluruhan = (int) OrderItem::whereHas('order', function ($q) use ($paidStatuses, $cancelledStatuses) {
+            $q->where(function ($sub) use ($paidStatuses) {
+                $sub->where('status_pembayaran', Order::PAYMENT_PAID)
+                    ->orWhereIn('status', $paidStatuses);
+            })->whereNotIn('status', $cancelledStatuses);
+        })->sum('jumlah');
 
         // Real Total Nilai Aset Stok (harga * stok seluruh produk)
         $totalNilaiAset = (float) (Product::selectRaw('SUM(harga * stok) as total')->value('total') ?? 0);
 
         // Ambil data penjualan per kategori
-        $salesPerCategory = \App\Models\OrderItem::query()
-            ->join('products', 'order_items.product_id', '=', 'products.id')
-            ->join('orders', 'order_items.order_id', '=', 'orders.id')
-            ->whereNotIn('orders.status', ['Dibatalkan', 'Belum Dibayar'])
-            ->selectRaw('products.category_id, products.kategori, SUM(order_items.quantity) as total_qty, SUM(order_items.subtotal) as total_revenue')
-            ->groupBy('products.category_id', 'products.kategori')
+        $salesPerCategory = OrderItem::query()
+            ->join('produk', 'item_pesanan.produk_id', '=', 'produk.id')
+            ->join('pesanan', 'item_pesanan.pesanan_id', '=', 'pesanan.id')
+            ->where(function ($q) use ($paidStatuses) {
+                $q->where('pesanan.status_pembayaran', Order::PAYMENT_PAID)
+                    ->orWhereIn('pesanan.status', $paidStatuses);
+            })
+            ->whereNotIn('pesanan.status', $cancelledStatuses)
+            ->selectRaw('produk.kategori_id, produk.kategori, SUM(item_pesanan.jumlah) as total_qty, SUM(item_pesanan.subtotal) as total_revenue')
+            ->groupBy('produk.kategori_id', 'produk.kategori')
             ->get();
 
         // Ambil data stok & aset per kategori
         $stockPerCategory = Product::query()
-            ->selectRaw('category_id, kategori, SUM(stok) as total_stock, SUM(harga * stok) as total_asset')
-            ->groupBy('category_id', 'kategori')
+            ->selectRaw('kategori_id, kategori, SUM(stok) as total_stock, SUM(harga * stok) as total_asset')
+            ->groupBy('kategori_id', 'kategori')
             ->get();
 
         foreach ($kategoris as $kat) {
             $sales = $salesPerCategory->first(function ($s) use ($kat) {
-                return ($s->category_id !== null && $s->category_id == $kat->id)
+                return ($s->kategori_id !== null && $s->kategori_id == $kat->id)
                     || (!empty($s->kategori) && strcasecmp($s->kategori, $kat->nama_kategori) === 0);
             });
 
@@ -82,8 +94,8 @@ class KategoriController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_kategori' => ['required', 'string', 'max:30', 'regex:/^[\pL\s]+$/u', 'unique:categories,nama_kategori'],
-            'deskripsi' => 'nullable|string|max:1000',
+            'nama_kategori' => ['required', 'string', 'max:30', 'regex:/^[\pL\s]+$/u', 'unique:kategori,nama_kategori'],
+            'deskripsi' => 'nullable|string|max:500',
             'gambar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:3072'],
         ], [
             'nama_kategori.required' => 'Nama kategori wajib diisi.',
@@ -116,8 +128,8 @@ class KategoriController extends Controller
     public function update(Request $request, Category $kategori): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_kategori' => ['required', 'string', 'max:30', 'regex:/^[\pL\s]+$/u', 'unique:categories,nama_kategori,'.$kategori->id],
-            'deskripsi' => 'nullable|string|max:1000',
+            'nama_kategori' => ['required', 'string', 'max:30', 'regex:/^[\pL\s]+$/u', 'unique:kategori,nama_kategori,'.$kategori->id],
+            'deskripsi' => 'nullable|string|max:500',
             'gambar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:3072'],
         ], [
             'nama_kategori.required' => 'Nama kategori wajib diisi.',

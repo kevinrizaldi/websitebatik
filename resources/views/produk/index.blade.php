@@ -133,37 +133,31 @@
                     $isAman = request('status_stok') === 'tersedia';
                     $isMenipis = request('stok_menipis') == 1 || request('status_stok') === 'menipis';
                     $isHabis = request('stok_habis') == 1 || request('status_stok') === 'habis';
-                    $isArsip = request('status_stok') === 'arsip';
                 @endphp
-                <a href="{{ route('produk.index', request()->only(['search', 'kategori', 'sort'])) }}"
+                <a href="{{ route('produk.index', request()->only(['search', 'sort'])) }}"
                    style="{{ $isAll ? 'background-color: #1E1B18 !important; color: #ffffff !important;' : '' }}"
                    class="px-3.5 py-1.5 rounded-full font-bold transition shadow-2xs {{ $isAll ? 'bg-[#1E1B18] text-white border border-[#1E1B18]' : 'bg-white text-stone-600 border border-[#EFECE6] hover:bg-[#FAF7F2]' }}">
                     Semua Produk ({{ $totalProduk }})
                 </a>
-                <a href="{{ route('produk.index', array_merge(request()->only(['search', 'kategori', 'sort']), ['status_stok' => 'utama'])) }}"
+                <a href="{{ route('produk.index', array_merge(request()->only(['search', 'sort']), ['status_stok' => 'utama'])) }}"
                    style="{{ $isUtama ? 'background-color: #065F46 !important; color: #ffffff !important;' : '' }}"
                    class="px-3.5 py-1.5 rounded-full font-bold transition shadow-2xs {{ $isUtama ? 'bg-emerald-800 text-white border border-emerald-800' : 'bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50' }}">
                     Produk Utama ({{ $featuredCount ?? 0 }}/8)
                 </a>
-                <a href="{{ route('produk.index', array_merge(request()->only(['search', 'kategori', 'sort']), ['status_stok' => 'tersedia'])) }}"
+                <a href="{{ route('produk.index', array_merge(request()->only(['search', 'sort']), ['status_stok' => 'tersedia'])) }}"
                    style="{{ $isAman ? 'background-color: #1E1B18 !important; color: #ffffff !important;' : '' }}"
                    class="px-3.5 py-1.5 rounded-full font-bold transition shadow-2xs {{ $isAman ? 'bg-[#1E1B18] text-white border border-[#1E1B18]' : 'bg-white text-stone-600 border border-[#EFECE6] hover:bg-[#FAF7F2]' }}">
                     Stok Aman ({{ $stokAmanCount ?? 0 }})
                 </a>
-                <a href="{{ route('produk.index', array_merge(request()->only(['search', 'kategori', 'sort']), ['stok_menipis' => 1])) }}"
+                <a href="{{ route('produk.index', array_merge(request()->only(['search', 'sort']), ['stok_menipis' => 1])) }}"
                    style="{{ $isMenipis ? 'background-color: #A86544 !important; color: #ffffff !important;' : '' }}"
                    class="px-3.5 py-1.5 rounded-full font-bold transition shadow-2xs {{ $isMenipis ? 'bg-[#A86544] text-white border border-[#A86544]' : 'bg-white text-[#A86544] border border-[#E9DFD0] hover:bg-[#FAF0E4]' }}">
                     Stok Menipis ({{ $lowStockCount }})
                 </a>
-                <a href="{{ route('produk.index', array_merge(request()->only(['search', 'kategori', 'sort']), ['stok_habis' => 1])) }}"
+                <a href="{{ route('produk.index', array_merge(request()->only(['search', 'sort']), ['stok_habis' => 1])) }}"
                    style="{{ $isHabis ? 'background-color: #991B1B !important; color: #ffffff !important;' : '' }}"
                    class="px-3.5 py-1.5 rounded-full font-bold transition shadow-2xs {{ $isHabis ? 'bg-[#991B1B] text-white border border-[#991B1B]' : 'bg-white text-rose-700 border border-rose-200 hover:bg-rose-50' }}">
                     Stok Habis ({{ $outOfStockCount }})
-                </a>
-                <a href="{{ route('produk.index', array_merge(request()->only(['search', 'kategori', 'sort']), ['status_stok' => 'arsip'])) }}"
-                   style="{{ $isArsip ? 'background-color: #78716C !important; color: #ffffff !important;' : '' }}"
-                   class="px-3.5 py-1.5 rounded-full font-bold transition shadow-2xs {{ $isArsip ? 'bg-stone-500 text-white border border-stone-500' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50' }}">
-                    Diarsipkan ({{ $archivedCount ?? 0 }})
                 </a>
             </div>
         </div>
@@ -182,15 +176,12 @@
                     @if(request('status_stok'))
                         <input type="hidden" name="status_stok" value="{{ request('status_stok') }}">
                     @endif
-                    @if(request('kategori'))
-                        <input type="hidden" name="kategori" value="{{ request('kategori') }}">
-                    @endif
                     <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
                     </div>
-                    <input type="search" name="search" value="{{ $search }}"
+                    <input type="search" name="search" value="{{ $search }}" maxlength="100"
                            placeholder="Cari nama produk, SKU, ukuran..."
                            class="w-full rounded-2xl border border-[#E8E4DC] bg-[#FAF0E4]/30 py-2.5 pl-10 pr-4 text-xs placeholder:text-stone-400 focus:border-[#C59A53] focus:outline-none focus:ring-1 focus:ring-[#C59A53]/30 shadow-2xs">
                 </form>
@@ -208,15 +199,6 @@
                         <input type="hidden" name="status_stok" value="{{ request('status_stok') }}">
                     @endif
 
-                    <select name="kategori" onchange="document.getElementById('produkFilterForm').submit()" class="rounded-xl border border-[#E8E4DC] bg-white pl-3 pr-9 py-2 text-xs font-semibold text-stone-700 shadow-2xs focus:border-[#C59A53] focus:ring-0">
-                        <option value="">Semua Kategori</option>
-                        @foreach ($kategorisList as $k)
-                            <option value="{{ $k->nama_kategori }}" {{ request('kategori') === $k->nama_kategori ? 'selected' : '' }}>
-                                {{ $k->nama_kategori }}
-                            </option>
-                        @endforeach
-                    </select>
-
                     <select name="sort" onchange="document.getElementById('produkFilterForm').submit()" class="rounded-xl border border-[#E8E4DC] bg-white pl-3 pr-9 py-2 text-xs font-semibold text-stone-700 shadow-2xs focus:border-[#C59A53] focus:ring-0">
                         <option value="latest" {{ request('sort') === 'latest' ? 'selected' : '' }}>Urutkan: Terbaru ⇅</option>
                         <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>Urutkan: Terlama</option>
@@ -225,7 +207,7 @@
                         <option value="price_low" {{ request('sort') === 'price_low' ? 'selected' : '' }}>Harga Terendah</option>
                     </select>
 
-                    @if ($search !== '' || $lowStockOnly || $outOfStockOnly || request('kategori') || request('status_stok') || request('sort'))
+                    @if ($search !== '' || $lowStockOnly || $outOfStockOnly || request('status_stok') || request('sort'))
                         <a href="{{ route('produk.index') }}" class="inline-flex items-center gap-1 rounded-xl border border-[#E8E4DC] bg-white px-3 py-2 text-xs font-semibold text-stone-700 shadow-2xs hover:bg-[#FAF7F2] transition" title="Reset filter">
 
                             <span>Reset</span>

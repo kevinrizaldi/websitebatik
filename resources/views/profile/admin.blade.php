@@ -310,7 +310,7 @@
 
                         <div>
                             <label class="block text-xs font-bold text-[#1E1B18] mb-1.5">Lokasi Studio &amp; Sentra Kurasi</label>
-                            <input type="text" name="lokasi" value="Surakarta &amp; D.I. Yogyakarta"
+                            <input type="text" name="lokasi" value="Surakarta &amp; D.I. Yogyakarta" maxlength="150"
                                    class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                         </div>
 
@@ -364,20 +364,20 @@
 
                         <div>
                             <label class="block text-xs font-bold text-[#1E1B18] mb-1.5">Kata Sandi Saat Ini</label>
-                            <input type="password" name="current_password" required placeholder="••••••••••••"
+                            <input type="password" name="current_password" required maxlength="255" placeholder="••••••••••••"
                                    class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs font-bold text-[#1E1B18] mb-1.5">Kata Sandi Baru</label>
-                                <input type="password" name="password" required placeholder="Min. 12 karakter kombinasi"
+                                <input type="password" name="password" required maxlength="255" placeholder="Min. 12 karakter kombinasi"
                                        class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                             </div>
 
                             <div>
                                 <label class="block text-xs font-bold text-[#1E1B18] mb-1.5">Konfirmasi Kata Sandi Baru</label>
-                                <input type="password" name="password_confirmation" required placeholder="Ulangi kata sandi baru"
+                                <input type="password" name="password_confirmation" required maxlength="255" placeholder="Ulangi kata sandi baru"
                                        class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                             </div>
                         </div>

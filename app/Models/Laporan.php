@@ -10,10 +10,10 @@ class Laporan extends Model
 {
     use HasFactory;
 
-    protected $table = 'laporans';
+    protected $table = 'laporan';
 
     protected $fillable = [
-        'user_id',
+        'pengguna_id',
         'kode_laporan',
         'jenis_laporan',
         'judul',
@@ -39,6 +39,16 @@ class Laporan extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'pengguna_id');
+    }
+
+    public function getUserIdAttribute(): mixed
+    {
+        return $this->attributes['pengguna_id'] ?? null;
+    }
+
+    public function setUserIdAttribute(mixed $value): void
+    {
+        $this->attributes['pengguna_id'] = $value;
     }
 }

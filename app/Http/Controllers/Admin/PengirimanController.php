@@ -23,24 +23,22 @@ class PengirimanController extends Controller
 
         if ($search !== '') {
             $query->where(function ($q) use ($search): void {
-                $q->where('code', 'like', "%{$search}%")
-                    ->orWhere('customer_name', 'like', "%{$search}%")
-                    ->orWhere('address', 'like', "%{$search}%")
-                    ->orWhere('tracking_number', 'like', "%{$search}%")
+                $q->where('kode_pesanan', 'like', "%{$search}%")
+                    ->orWhere('nama_pelanggan', 'like', "%{$search}%")
+                    ->orWhere('alamat', 'like', "%{$search}%")
+                    ->orWhere('no_resi', 'like', "%{$search}%")
                     ->orWhereHas('shipment', function ($sq) use ($search): void {
-                        $sq->where('tracking_number', 'like', "%{$search}%")
-                            ->orWhere('no_resi', 'like', "%{$search}%")
-                            ->orWhere('courier', 'like', "%{$search}%");
+                        $sq->where('no_resi', 'like', "%{$search}%")
+                            ->orWhere('ekspedisi', 'like', "%{$search}%");
                     });
             });
         }
 
         if ($ekspedisiFilter !== 'all' && $ekspedisiFilter !== '') {
             $query->where(function ($q) use ($ekspedisiFilter): void {
-                $q->where('payment_method', 'like', "%{$ekspedisiFilter}%")
+                $q->where('metode_pembayaran', 'like', "%{$ekspedisiFilter}%")
                     ->orWhereHas('shipment', function ($sq) use ($ekspedisiFilter): void {
-                        $sq->where('courier', 'like', "%{$ekspedisiFilter}%")
-                            ->orWhere('ekspedisi', 'like', "%{$ekspedisiFilter}%");
+                        $sq->where('ekspedisi', 'like', "%{$ekspedisiFilter}%");
                     });
             });
         }
@@ -49,14 +47,14 @@ class PengirimanController extends Controller
             $query->where(function ($q): void {
                 $q->whereIn('status', ['Diproses', 'Menunggu Pembayaran', 'Belum Dibayar'])
                     ->where(function ($sub): void {
-                        $sub->whereNull('tracking_number')->orWhere('tracking_number', '');
+                        $sub->whereNull('no_resi')->orWhere('no_resi', '');
                     });
             });
         } elseif ($statusFilter === 'siap_serah') {
             $query->where(function ($q): void {
                 $q->where('status', 'Diproses')
-                    ->whereNotNull('tracking_number')
-                    ->where('tracking_number', '!=', '');
+                    ->whereNotNull('no_resi')
+                    ->where('no_resi', '!=', '');
             });
         } elseif ($statusFilter === 'dalam_perjalanan') {
             $query->where('status', 'Dikirim');
@@ -104,12 +102,12 @@ class PengirimanController extends Controller
         $totalShipments = Order::count();
         $siapDikemasCount = Order::whereIn('status', ['Diproses', 'Menunggu Pembayaran', 'Belum Dibayar'])
             ->where(function ($sub): void {
-                $sub->whereNull('tracking_number')->orWhere('tracking_number', '');
+                $sub->whereNull('no_resi')->orWhere('no_resi', '');
             })->count();
 
         $siapSerahCount = Order::where('status', 'Diproses')
-            ->whereNotNull('tracking_number')
-            ->where('tracking_number', '!=', '')
+            ->whereNotNull('no_resi')
+            ->where('no_resi', '!=', '')
             ->count();
 
         $dalamPerjalananCount = Order::where('status', 'Dikirim')->count();

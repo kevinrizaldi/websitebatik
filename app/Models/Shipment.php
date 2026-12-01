@@ -11,33 +11,10 @@ class Shipment extends Model
 {
     use HasFactory;
 
-    protected static ?string $resolvedTable = null;
-
-    public function getTable(): string
-    {
-        if (static::$resolvedTable !== null) {
-            return static::$resolvedTable;
-        }
-
-        if (Schema::hasTable('shipments')) {
-            return static::$resolvedTable = 'shipments';
-        }
-
-        if (Schema::hasTable('pengirimans')) {
-            return static::$resolvedTable = 'pengirimans';
-        }
-
-        return static::$resolvedTable = 'shipments';
-    }
+    protected $table = 'pengiriman';
 
     protected $fillable = [
-        'order_id',
-        'courier',
-        'tracking_number',
-        'shipped_at',
-        'shipping_status',
-        'notes',
-        // Indonesian compatibility fillables:
+        'pesanan_id',
         'ekspedisi',
         'no_resi',
         'tanggal_kirim',
@@ -46,90 +23,81 @@ class Shipment extends Model
     ];
 
     protected $casts = [
-        'shipped_at' => 'datetime',
+        'tanggal_kirim' => 'datetime',
     ];
 
     protected static function booted(): void
     {
         static::saving(function (Shipment $s): void {
-            $courier = $s->attributes['courier'] ?? $s->attributes['ekspedisi'] ?? 'JNE Reguler';
-            $s->attributes['courier'] = $courier;
-            $s->attributes['ekspedisi'] = $courier;
-
-            $tracking = $s->attributes['tracking_number'] ?? $s->attributes['no_resi'] ?? null;
-            $s->attributes['tracking_number'] = $tracking;
-            $s->attributes['no_resi'] = $tracking;
-
-            $shipped = $s->attributes['shipped_at'] ?? $s->attributes['tanggal_kirim'] ?? null;
-            if ($shipped !== null) {
-                $s->attributes['shipped_at'] = $shipped;
-                $s->attributes['tanggal_kirim'] = $shipped;
-            }
-
-            $st = $s->attributes['shipping_status'] ?? $s->attributes['status_pengiriman'] ?? 'Menunggu Pengiriman';
-            $s->attributes['shipping_status'] = $st;
-            $s->attributes['status_pengiriman'] = $st;
-
-            $notes = $s->attributes['notes'] ?? $s->attributes['catatan'] ?? null;
-            $s->attributes['notes'] = $notes;
-            $s->attributes['catatan'] = $notes;
+            $s->attributes['ekspedisi'] = $s->attributes['ekspedisi'] ?? 'JNE Reguler';
+            $s->attributes['status_pengiriman'] = $s->attributes['status_pengiriman'] ?? 'Menunggu Pengiriman';
         });
     }
 
     public function order(): BelongsTo
     {
-        return $this->belongsTo(Order::class, 'order_id');
+        return $this->belongsTo(Order::class, 'pesanan_id');
     }
 
-    // ── Indonesian Accessors & Mutators ────────────────────────────────────────
-
-    public function getEkspedisiAttribute(): string
+    public function getOrderIdAttribute(): mixed
     {
-        return (string) ($this->attributes['courier'] ?? $this->attributes['ekspedisi'] ?? 'JNE Reguler');
+        return $this->attributes['pesanan_id'] ?? null;
     }
 
-    public function setEkspedisiAttribute(mixed $value): void
+    public function setOrderIdAttribute(mixed $value): void
     {
-        $this->attributes['courier'] = $value;
+        $this->attributes['pesanan_id'] = $value;
     }
 
-    public function getNoResiAttribute(): ?string
+    // ── English Compatibility Accessors & Mutators ─────────────────────────────
+
+    public function getCourierAttribute(): string
     {
-        return $this->attributes['tracking_number'] ?? $this->attributes['no_resi'] ?? null;
+        return (string) ($this->attributes['ekspedisi'] ?? 'JNE Reguler');
     }
 
-    public function setNoResiAttribute(mixed $value): void
+    public function setCourierAttribute(mixed $value): void
     {
-        $this->attributes['tracking_number'] = $value;
+        $this->attributes['ekspedisi'] = $value;
     }
 
-    public function getTanggalKirimAttribute(): mixed
+    public function getTrackingNumberAttribute(): ?string
     {
-        return $this->shipped_at ?? $this->attributes['shipped_at'] ?? $this->attributes['tanggal_kirim'] ?? null;
+        return $this->attributes['no_resi'] ?? null;
     }
 
-    public function setTanggalKirimAttribute(mixed $value): void
+    public function setTrackingNumberAttribute(mixed $value): void
     {
-        $this->attributes['shipped_at'] = $value;
+        $this->attributes['no_resi'] = $value;
     }
 
-    public function getStatusPengirimanAttribute(): string
+    public function getShippedAtAttribute(): mixed
     {
-        return (string) ($this->attributes['shipping_status'] ?? $this->attributes['status_pengiriman'] ?? 'Menunggu Pengiriman');
+        return $this->tanggal_kirim;
     }
 
-    public function setStatusPengirimanAttribute(mixed $value): void
+    public function setShippedAtAttribute(mixed $value): void
     {
-        $this->attributes['shipping_status'] = $value;
+        $this->attributes['tanggal_kirim'] = $value;
     }
 
-    public function getCatatanAttribute(): ?string
+    public function getShippingStatusAttribute(): string
     {
-        return $this->attributes['notes'] ?? $this->attributes['catatan'] ?? null;
+        return (string) ($this->attributes['status_pengiriman'] ?? 'Menunggu Pengiriman');
     }
 
-    public function setCatatanAttribute(mixed $value): void
+    public function setShippingStatusAttribute(mixed $value): void
     {
-        $this->attributes['notes'] = $value;
+        $this->attributes['status_pengiriman'] = $value;
+    }
+
+    public function getNotesAttribute(): ?string
+    {
+        return $this->attributes['catatan'] ?? null;
+    }
+
+    public function setNotesAttribute(mixed $value): void
+    {
+        $this->attributes['catatan'] = $value;
     }
 }

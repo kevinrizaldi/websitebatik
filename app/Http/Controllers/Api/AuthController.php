@@ -39,7 +39,7 @@ class AuthController extends Controller
         // Buat 6-digit OTP untuk verifikasi pendaftaran akun
         $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
-        DB::table('email_verification_otps')->insert([
+        DB::table('otp_verifikasi_email')->insert([
             'email'      => $user->email,
             'otp'        => $otp,
             'expires_at' => now()->addMinutes(10),
@@ -67,7 +67,7 @@ class AuthController extends Controller
             'otp'   => ['required', 'string', 'size:6'],
         ]);
 
-        $record = DB::table('email_verification_otps')
+        $record = DB::table('otp_verifikasi_email')
             ->where('email', strtolower($request->email))
             ->where('otp', $request->otp)
             ->where('used', false)
@@ -84,7 +84,7 @@ class AuthController extends Controller
         }
 
         // Tandai OTP sudah digunakan
-        DB::table('email_verification_otps')
+        DB::table('otp_verifikasi_email')
             ->where('email', strtolower($request->email))
             ->update(['used' => true, 'updated_at' => now()]);
 
@@ -144,7 +144,7 @@ class AuthController extends Controller
         }
 
         // Rate limiting: jeda 60 detik sebelum kirim ulang
-        $existing = DB::table('email_verification_otps')
+        $existing = DB::table('otp_verifikasi_email')
             ->where('email', $user->email)
             ->where('used', false)
             ->where('created_at', '>=', now()->subSeconds(60))
@@ -160,14 +160,14 @@ class AuthController extends Controller
         }
 
         // Hapus OTP lama yang belum terpakai untuk email ini
-        DB::table('email_verification_otps')
+        DB::table('otp_verifikasi_email')
             ->where('email', $user->email)
             ->delete();
 
         // Buat OTP 6 digit baru
         $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
-        DB::table('email_verification_otps')->insert([
+        DB::table('otp_verifikasi_email')->insert([
             'email'      => $user->email,
             'otp'        => $otp,
             'expires_at' => now()->addMinutes(10),
@@ -211,7 +211,7 @@ class AuthController extends Controller
 
         if (! $user->hasVerifiedEmail()) {
             // Auto kirimkan OTP jika belum ada OTP aktif dalam 60 detik terakhir
-            $existing = DB::table('email_verification_otps')
+            $existing = DB::table('otp_verifikasi_email')
                 ->where('email', $user->email)
                 ->where('used', false)
                 ->where('expires_at', '>', now())
@@ -219,9 +219,9 @@ class AuthController extends Controller
                 ->first();
 
             if (! $existing) {
-                DB::table('email_verification_otps')->where('email', $user->email)->delete();
+                DB::table('otp_verifikasi_email')->where('email', $user->email)->delete();
                 $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-                DB::table('email_verification_otps')->insert([
+                DB::table('otp_verifikasi_email')->insert([
                     'email'      => $user->email,
                     'otp'        => $otp,
                     'expires_at' => now()->addMinutes(10),
@@ -329,7 +329,7 @@ class AuthController extends Controller
 
         if ($user) {
             // Cegah kirim ulang OTP sebelum 60 detik sejak OTP terakhir dikirim
-            $existing = DB::table('password_reset_otps')
+            $existing = DB::table('otp_reset_sandi')
                 ->where('email', $user->email)
                 ->where('used', false)
                 ->where('created_at', '>=', now()->subSeconds(60))
@@ -345,14 +345,14 @@ class AuthController extends Controller
             }
 
             // Hapus OTP lama untuk email ini
-            DB::table('password_reset_otps')
+            DB::table('otp_reset_sandi')
                 ->where('email', $user->email)
                 ->delete();
 
             // Buat OTP 6 digit baru
             $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
-            DB::table('password_reset_otps')->insert([
+            DB::table('otp_reset_sandi')->insert([
                 'email'      => $user->email,
                 'otp'        => $otp,
                 'expires_at' => now()->addMinutes(10),
@@ -380,7 +380,7 @@ class AuthController extends Controller
             'otp'   => ['required', 'string', 'size:6'],
         ]);
 
-        $record = DB::table('password_reset_otps')
+        $record = DB::table('otp_reset_sandi')
             ->where('email', strtolower($request->email))
             ->where('otp', $request->otp)
             ->where('used', false)
@@ -397,7 +397,7 @@ class AuthController extends Controller
         }
 
         // Tandai OTP sudah dipakai
-        DB::table('password_reset_otps')
+        DB::table('otp_reset_sandi')
             ->where('email', strtolower($request->email))
             ->update(['used' => true, 'updated_at' => now()]);
 

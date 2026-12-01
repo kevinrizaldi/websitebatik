@@ -82,7 +82,7 @@ class OrderController extends Controller
             'cart_item_ids' => ['nullable', 'array'],
             'cart_item_ids.*' => ['integer'],
             'items' => ['nullable', 'array', 'min:1'],
-            'items.*.product_id' => ['required_with:items', 'integer', 'exists:products,id'],
+            'items.*.product_id' => ['required_with:items', 'integer', 'exists:produk,id'],
             'items.*.size' => ['nullable', 'string', 'max:50'],
             'items.*.quantity' => ['required_with:items', 'integer', 'min:1', 'max:99'],
         ], [
@@ -312,7 +312,7 @@ class OrderController extends Controller
         }
 
         $validated = $request->validate([
-            'product_id' => ['nullable', 'integer', 'exists:products,id'],
+            'product_id' => ['nullable', 'integer', 'exists:produk,id'],
             'rating' => ['required', 'integer', 'min:1', 'max:5'],
             'comment' => ['required', 'string', 'max:1000'],
             'tags' => ['nullable', 'array'],
@@ -342,9 +342,9 @@ class OrderController extends Controller
 
         // One review per order × product (plan: belum pernah review).
         $alreadyReviewed = Review::query()
-            ->where('order_id', $order->id)
-            ->where('product_id', $productId)
-            ->where('user_id', $request->user()->id)
+            ->where('pesanan_id', $order->id)
+            ->where('produk_id', $productId)
+            ->where('pengguna_id', $request->user()->id)
             ->exists();
 
         if ($alreadyReviewed) {

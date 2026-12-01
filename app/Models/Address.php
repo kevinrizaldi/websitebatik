@@ -10,38 +10,28 @@ class Address extends Model
 {
     use HasFactory;
 
-    protected $table = 'addresses';
+    protected $table = 'alamat';
 
     protected $fillable = [
-        'user_id',
-        'label',
+        'pengguna_id',
         'label_alamat',
-        'recipient_name',
         'penerima',
-        'phone',
         'no_telepon',
-        'full_address',
         'alamat_lengkap',
         'detail_lainnya',
-        'city',
         'kota',
-        'province',
         'provinsi',
         'province_id',
         'city_id',
         'district_id',
-        'district',
         'kecamatan',
-        'postal_code',
         'kode_pos',
         'latitude',
         'longitude',
-        'is_primary',
         'is_utama',
     ];
 
     protected $casts = [
-        'is_primary' => 'boolean',
         'is_utama' => 'boolean',
         'province_id' => 'integer',
         'city_id' => 'integer',
@@ -53,156 +43,119 @@ class Address extends Model
     protected static function booted(): void
     {
         static::saving(function (Address $a): void {
-            $label = $a->attributes['label'] ?? $a->attributes['label_alamat'] ?? 'Rumah';
-            $a->attributes['label'] = $label;
-            $a->attributes['label_alamat'] = $label;
-
-            $recipient = $a->attributes['recipient_name'] ?? $a->attributes['penerima'] ?? '';
-            $a->attributes['recipient_name'] = $recipient;
-            $a->attributes['penerima'] = $recipient;
-
-            $phone = $a->attributes['phone'] ?? $a->attributes['no_telepon'] ?? '';
-            $a->attributes['phone'] = $phone;
-            $a->attributes['no_telepon'] = $phone;
-
-            $addr = $a->attributes['full_address'] ?? $a->attributes['alamat_lengkap'] ?? '';
-            $a->attributes['full_address'] = $addr;
-            $a->attributes['alamat_lengkap'] = $addr;
-
-            $city = $a->attributes['city'] ?? $a->attributes['kota'] ?? '';
-            $a->attributes['city'] = $city;
-            $a->attributes['kota'] = $city;
-
-            $district = $a->attributes['district'] ?? $a->attributes['kecamatan'] ?? null;
-            $a->attributes['district'] = $district;
-            $a->attributes['kecamatan'] = $district;
-
-            $prov = $a->attributes['province'] ?? $a->attributes['provinsi'] ?? null;
-            $a->attributes['province'] = $prov;
-            $a->attributes['provinsi'] = $prov;
-
-            $postal = $a->attributes['postal_code'] ?? $a->attributes['kode_pos'] ?? null;
-            $a->attributes['postal_code'] = $postal;
-            $a->attributes['kode_pos'] = $postal;
-
-            $primary = (bool) ($a->attributes['is_primary'] ?? $a->attributes['is_utama'] ?? false);
-            $a->attributes['is_primary'] = $primary;
-            $a->attributes['is_utama'] = $primary;
+            $a->attributes['label_alamat'] = $a->attributes['label_alamat'] ?? 'Rumah';
+            $a->attributes['penerima'] = $a->attributes['penerima'] ?? '';
+            $a->attributes['no_telepon'] = $a->attributes['no_telepon'] ?? '';
+            $a->attributes['alamat_lengkap'] = $a->attributes['alamat_lengkap'] ?? '';
+            $a->attributes['kota'] = $a->attributes['kota'] ?? '';
+            $a->attributes['is_utama'] = (bool) ($a->attributes['is_utama'] ?? false);
         });
-    }
-
-    public function setKecamatanAttribute(mixed $value): void
-    {
-        $this->attributes['kecamatan'] = $value;
-        $this->attributes['district'] = $value;
-    }
-
-    public function setDistrictAttribute(mixed $value): void
-    {
-        $this->attributes['district'] = $value;
-        $this->attributes['kecamatan'] = $value;
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'pengguna_id');
     }
 
-    // ── Mutators ───────────────────────────────────────────────────────────────
-
-    public function setLabelAlamatAttribute(mixed $value): void
+    public function getUserIdAttribute(): mixed
     {
-        $this->attributes['label_alamat'] = $value;
-        $this->attributes['label'] = $value;
+        return $this->attributes['pengguna_id'] ?? null;
+    }
+
+    public function setUserIdAttribute(mixed $value): void
+    {
+        $this->attributes['pengguna_id'] = $value;
+    }
+
+    // ── Accessors & Mutators (English Compatibility) ───────────────────────────
+
+    public function getDistrictAttribute(): ?string
+    {
+        return $this->attributes['kecamatan'] ?? null;
+    }
+
+    public function setDistrictAttribute(mixed $value): void
+    {
+        $this->attributes['kecamatan'] = $value;
+    }
+
+    public function getLabelAttribute(): string
+    {
+        return (string) ($this->attributes['label_alamat'] ?? 'Rumah');
     }
 
     public function setLabelAttribute(mixed $value): void
     {
-        $this->attributes['label'] = $value;
         $this->attributes['label_alamat'] = $value;
     }
 
-    public function setPenerimaAttribute(mixed $value): void
+    public function getRecipientNameAttribute(): string
     {
-        $this->attributes['penerima'] = $value;
-        $this->attributes['recipient_name'] = $value;
+        return (string) ($this->attributes['penerima'] ?? '');
     }
 
     public function setRecipientNameAttribute(mixed $value): void
     {
-        $this->attributes['recipient_name'] = $value;
         $this->attributes['penerima'] = $value;
     }
 
-    public function setNoTeleponAttribute(mixed $value): void
+    public function getPhoneAttribute(): string
     {
-        $this->attributes['no_telepon'] = $value;
-        $this->attributes['phone'] = $value;
+        return (string) ($this->attributes['no_telepon'] ?? '');
     }
 
     public function setPhoneAttribute(mixed $value): void
     {
-        $this->attributes['phone'] = $value;
         $this->attributes['no_telepon'] = $value;
     }
 
-    public function setAlamatLengkapAttribute(mixed $value): void
+    public function getFullAddressAttribute(): string
     {
-        $this->attributes['alamat_lengkap'] = $value;
-        $this->attributes['full_address'] = $value;
+        return (string) ($this->attributes['alamat_lengkap'] ?? '');
     }
 
     public function setFullAddressAttribute(mixed $value): void
     {
-        $this->attributes['full_address'] = $value;
         $this->attributes['alamat_lengkap'] = $value;
     }
 
-    public function setKotaAttribute(mixed $value): void
+    public function getCityAttribute(): string
     {
-        $this->attributes['kota'] = $value;
-        $this->attributes['city'] = $value;
+        return (string) ($this->attributes['kota'] ?? '');
     }
 
     public function setCityAttribute(mixed $value): void
     {
-        $this->attributes['city'] = $value;
         $this->attributes['kota'] = $value;
     }
 
-    public function setProvinsiAttribute(mixed $value): void
+    public function getProvinceAttribute(): ?string
     {
-        $this->attributes['provinsi'] = $value;
-        $this->attributes['province'] = $value;
+        return $this->attributes['provinsi'] ?? null;
     }
 
     public function setProvinceAttribute(mixed $value): void
     {
-        $this->attributes['province'] = $value;
         $this->attributes['provinsi'] = $value;
     }
 
-    public function setKodePosAttribute(mixed $value): void
+    public function getPostalCodeAttribute(): ?string
     {
-        $this->attributes['kode_pos'] = $value;
-        $this->attributes['postal_code'] = $value;
+        return $this->attributes['kode_pos'] ?? null;
     }
 
     public function setPostalCodeAttribute(mixed $value): void
     {
-        $this->attributes['postal_code'] = $value;
         $this->attributes['kode_pos'] = $value;
     }
 
-    public function setIsUtamaAttribute(mixed $value): void
+    public function getIsPrimaryAttribute(): bool
     {
-        $this->attributes['is_utama'] = (bool) $value;
-        $this->attributes['is_primary'] = (bool) $value;
+        return (bool) ($this->attributes['is_utama'] ?? false);
     }
 
     public function setIsPrimaryAttribute(mixed $value): void
     {
-        $this->attributes['is_primary'] = (bool) $value;
         $this->attributes['is_utama'] = (bool) $value;
     }
 }

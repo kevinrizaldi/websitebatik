@@ -155,9 +155,9 @@ class PaymentAttemptProcessor
                     }
 
                     // Cancel other pending attempts of this order locally
-                    $otherPendingPayments = Payment::where('order_id', $order->id)
+                    $otherPendingPayments = Payment::where('pesanan_id', $order->id)
                         ->where('id', '!=', $lockedPayment->id)
-                        ->where('status', Payment::STATUS_PENDING)
+                        ->where('status_pembayaran', Payment::STATUS_PENDING)
                         ->get();
 
                     foreach ($otherPendingPayments as $other) {
@@ -213,9 +213,9 @@ class PaymentAttemptProcessor
                     $lockedPayment->save();
 
                     // Jika tidak ada attempt pending lain, sinkronkan pembatalan pesanan dan pulihkan stok seketika
-                    $hasOtherPending = Payment::where('order_id', $order->id)
+                    $hasOtherPending = Payment::where('pesanan_id', $order->id)
                         ->where('id', '!=', $lockedPayment->id)
-                        ->where('status', Payment::STATUS_PENDING)
+                        ->where('status_pembayaran', Payment::STATUS_PENDING)
                         ->exists();
 
                     if (! $hasOtherPending && in_array($order->status, [Order::STATUS_UNPAID, Order::STATUS_WAITING, 'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi'], true)) {

@@ -10,7 +10,7 @@ class Payment extends Model
 {
     use HasFactory;
 
-    protected $table = 'payments';
+    protected $table = 'pembayaran';
 
     // ── Payment attempt status constants ──────────────────────────────────────
     const STATUS_PENDING = 'pending';
@@ -26,56 +26,33 @@ class Payment extends Model
     const STATUS_REPLACED = 'replaced';
 
     protected $fillable = [
-        'order_id',
+        'pesanan_id',
         'midtrans_order_id',
         'snap_token',
         'snap_redirect_url',
-        'status',
-        'payment_type',
-        'transaction_id',
-        'payment_details',
-        'gross_amount',
-        'expires_at',
-        'paid_at',
-        'raw_notification',
-        // Indonesian compatibility fillables:
-        'metode_pembayaran',
         'status_pembayaran',
+        'metode_pembayaran',
+        'transaction_id',
+        'detail_pembayaran',
         'jumlah_bayar',
+        'kedaluwarsa_pada',
         'tanggal_bayar',
         'payment_response',
     ];
 
     protected $casts = [
-        'gross_amount' => 'decimal:2',
-        'payment_details' => 'array',
-        'raw_notification' => 'array',
-        'expires_at' => 'datetime',
-        'paid_at' => 'datetime',
+        'jumlah_bayar' => 'decimal:2',
+        'detail_pembayaran' => 'array',
+        'payment_response' => 'array',
+        'kedaluwarsa_pada' => 'datetime',
+        'tanggal_bayar' => 'datetime',
     ];
 
     protected static function booted(): void
     {
         static::saving(function (Payment $p): void {
-            $type = $p->attributes['payment_type'] ?? $p->attributes['metode_pembayaran'] ?? null;
-            if ($type !== null) {
-                $p->attributes['payment_type'] = $type;
-                $p->attributes['metode_pembayaran'] = $type;
-            }
-
-            $st = $p->attributes['status'] ?? $p->attributes['status_pembayaran'] ?? 'pending';
-            $p->attributes['status'] = $st;
-            $p->attributes['status_pembayaran'] = $st;
-
-            $amt = $p->attributes['gross_amount'] ?? $p->attributes['jumlah_bayar'] ?? 0;
-            $p->attributes['gross_amount'] = $amt;
-            $p->attributes['jumlah_bayar'] = $amt;
-
-            $paid = $p->attributes['paid_at'] ?? $p->attributes['tanggal_bayar'] ?? null;
-            if ($paid !== null) {
-                $p->attributes['paid_at'] = $paid;
-                $p->attributes['tanggal_bayar'] = $paid;
-            }
+            $p->attributes['status_pembayaran'] = $p->attributes['status_pembayaran'] ?? 'pending';
+            $p->attributes['jumlah_bayar'] = $p->attributes['jumlah_bayar'] ?? 0;
         });
     }
 
@@ -84,7 +61,7 @@ class Payment extends Model
      */
     public function isReusable(): bool
     {
-        return $this->status === self::STATUS_PENDING
+        return $this->status_pembayaran === self::STATUS_PENDING
             && ! empty($this->snap_token)
             && $this->expires_at !== null
             && $this->expires_at->isFuture();
@@ -95,58 +72,88 @@ class Payment extends Model
      */
     public function order(): BelongsTo
     {
-        return $this->belongsTo(Order::class);
+        return $this->belongsTo(Order::class, 'pesanan_id');
     }
 
-    // ── Indonesian Accessors & Mutators ────────────────────────────────────────
-
-    public function getMetodePembayaranAttribute(): ?string
+    public function getOrderIdAttribute(): mixed
     {
-        return $this->attributes['payment_type'] ?? $this->attributes['metode_pembayaran'] ?? null;
+        return $this->attributes['pesanan_id'] ?? null;
     }
 
-    public function setMetodePembayaranAttribute(mixed $value): void
+    public function setOrderIdAttribute(mixed $value): void
     {
-        $this->attributes['payment_type'] = $value;
+        $this->attributes['pesanan_id'] = $value;
     }
 
-    public function getStatusPembayaranAttribute(): string
+    public function getPaymentDetailsAttribute(): mixed
     {
-        return $this->attributes['status'] ?? $this->attributes['status_pembayaran'] ?? 'pending';
+        return $this->detail_pembayaran;
     }
 
-    public function setStatusPembayaranAttribute(mixed $value): void
+    public function setPaymentDetailsAttribute(mixed $value): void
     {
-        $this->attributes['status'] = $value;
+        $this->detail_pembayaran = $value;
     }
 
-    public function getJumlahBayarAttribute(): mixed
+    public function getExpiresAtAttribute(): mixed
     {
-        return $this->attributes['gross_amount'] ?? $this->attributes['jumlah_bayar'] ?? 0;
+        return $this->kedaluwarsa_pada;
     }
 
-    public function setJumlahBayarAttribute(mixed $value): void
+    public function setExpiresAtAttribute(mixed $value): void
     {
-        $this->attributes['gross_amount'] = $value;
+        $this->kedaluwarsa_pada = $value;
     }
 
-    public function getTanggalBayarAttribute(): mixed
+    // ── English Compatibility Accessors & Mutators ─────────────────────────────
+
+    public function getPaymentTypeAttribute(): ?string
     {
-        return $this->paid_at ?? $this->attributes['paid_at'] ?? $this->attributes['tanggal_bayar'] ?? null;
+        return $this->attributes['metode_pembayaran'] ?? null;
     }
 
-    public function setTanggalBayarAttribute(mixed $value): void
+    public function setPaymentTypeAttribute(mixed $value): void
     {
-        $this->attributes['paid_at'] = $value;
+        $this->attributes['metode_pembayaran'] = $value;
     }
 
-    public function getPaymentResponseAttribute(): mixed
+    public function getStatusAttribute(): string
     {
-        return $this->raw_notification ?? $this->attributes['raw_notification'] ?? $this->attributes['payment_response'] ?? null;
+        return (string) ($this->attributes['status_pembayaran'] ?? 'pending');
     }
 
-    public function setPaymentResponseAttribute(mixed $value): void
+    public function setStatusAttribute(mixed $value): void
     {
-        $this->attributes['raw_notification'] = is_array($value) ? json_encode($value) : $value;
+        $this->attributes['status_pembayaran'] = $value;
+    }
+
+    public function getGrossAmountAttribute(): mixed
+    {
+        return $this->attributes['jumlah_bayar'] ?? 0;
+    }
+
+    public function setGrossAmountAttribute(mixed $value): void
+    {
+        $this->attributes['jumlah_bayar'] = $value;
+    }
+
+    public function getPaidAtAttribute(): mixed
+    {
+        return $this->tanggal_bayar;
+    }
+
+    public function setPaidAtAttribute(mixed $value): void
+    {
+        $this->attributes['tanggal_bayar'] = $value;
+    }
+
+    public function getRawNotificationAttribute(): mixed
+    {
+        return $this->payment_response;
+    }
+
+    public function setRawNotificationAttribute(mixed $value): void
+    {
+        $this->attributes['payment_response'] = is_array($value) ? json_encode($value) : $value;
     }
 }

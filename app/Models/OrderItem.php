@@ -9,48 +9,30 @@ class OrderItem extends Model
 {
     use HasFactory;
 
+    protected $table = 'item_pesanan';
+
     protected $fillable = [
-        'order_id',
-        'product_id',
-        'product_name',
-        'price',
-        'quantity',
-        'subtotal',
-        // Compatibility:
+        'pesanan_id',
         'produk_id',
-        'produk_name',
+        'nama_produk',
+        'harga',
+        'jumlah',
+        'subtotal',
     ];
 
     protected $casts = [
-        'price' => 'decimal:2',
+        'harga' => 'decimal:2',
         'subtotal' => 'decimal:2',
     ];
 
-    protected static function booted(): void
-    {
-        static::saving(function (OrderItem $item): void {
-            $pid = $item->attributes['product_id'] ?? $item->attributes['produk_id'] ?? null;
-            if ($pid !== null) {
-                $item->attributes['product_id'] = $pid;
-                $item->attributes['produk_id'] = $pid;
-            }
-
-            $pname = $item->attributes['product_name'] ?? $item->attributes['produk_name'] ?? null;
-            if ($pname !== null) {
-                $item->attributes['product_name'] = $pname;
-                $item->attributes['produk_name'] = $pname;
-            }
-        });
-    }
-
     public function order()
     {
-        return $this->belongsTo(Order::class);
+        return $this->belongsTo(Order::class, 'pesanan_id');
     }
 
     public function product()
     {
-        return $this->belongsTo(Product::class, 'product_id');
+        return $this->belongsTo(Product::class, 'produk_id');
     }
 
     public function produk()
@@ -58,25 +40,63 @@ class OrderItem extends Model
         return $this->product();
     }
 
-    public function getProdukIdAttribute(): mixed
+    public function getOrderIdAttribute(): mixed
     {
-        return $this->attributes['product_id'] ?? $this->attributes['produk_id'] ?? null;
+        return $this->attributes['pesanan_id'] ?? null;
     }
 
-    public function setProdukIdAttribute(mixed $value): void
+    public function setOrderIdAttribute(mixed $value): void
     {
-        $this->attributes['product_id'] = $value;
+        $this->attributes['pesanan_id'] = $value;
+    }
+
+    public function getProductIdAttribute(): mixed
+    {
+        return $this->attributes['produk_id'] ?? null;
+    }
+
+    public function setProductIdAttribute(mixed $value): void
+    {
         $this->attributes['produk_id'] = $value;
+    }
+
+    public function getProductNameAttribute(): string
+    {
+        return (string) ($this->attributes['nama_produk'] ?? '');
+    }
+
+    public function setProductNameAttribute(mixed $value): void
+    {
+        $this->attributes['nama_produk'] = $value;
     }
 
     public function getProdukNameAttribute(): string
     {
-        return (string) ($this->attributes['product_name'] ?? $this->attributes['produk_name'] ?? '');
+        return (string) ($this->attributes['nama_produk'] ?? '');
     }
 
     public function setProdukNameAttribute(mixed $value): void
     {
-        $this->attributes['product_name'] = $value;
-        $this->attributes['produk_name'] = $value;
+        $this->attributes['nama_produk'] = $value;
+    }
+
+    public function getPriceAttribute(): mixed
+    {
+        return $this->attributes['harga'] ?? 0;
+    }
+
+    public function setPriceAttribute(mixed $value): void
+    {
+        $this->attributes['harga'] = $value;
+    }
+
+    public function getQuantityAttribute(): int
+    {
+        return (int) ($this->attributes['jumlah'] ?? 1);
+    }
+
+    public function setQuantityAttribute(mixed $value): void
+    {
+        $this->attributes['jumlah'] = (int) $value;
     }
 }
