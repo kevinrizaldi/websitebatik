@@ -71,7 +71,7 @@ Route::get('/', function () {
                 $remainingNeeded = 4 - $bannerProduk->count();
                 $additionalProduk = Product::query()
                     ->where('status', '!=', 'Diarsipkan')
-                    ->whereNotIn('id', $bannerProduk->modelKeys())
+                    ->whereNotIn('id_produk', $bannerProduk->modelKeys())
                     ->withAvg(['reviews as avg_rating' => $approvedReviews], 'rating')
                     ->latest()
                     ->take($remainingNeeded)
@@ -79,7 +79,7 @@ Route::get('/', function () {
 
                 $bannerProduk = $bannerProduk
                     ->concat($additionalProduk)
-                    ->unique('id')
+                    ->unique('id_produk')
                     ->values();
             }
         }
@@ -144,7 +144,7 @@ Route::get('/produk-detail/{id?}', function ($id = null) {
     $ratingBars = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
 
     try {
-        $produksTerkait = Product::where('id', '!=', $produk->id)->latest()->take(4)->get();
+        $produksTerkait = Product::where('id_produk', '!=', $produk->id_produk)->latest()->take(4)->get();
 
         if (Schema::hasTable('ulasan')) {
             $approved = Review::where('produk_id', $produk->id)->where('status', 'Disetujui');
@@ -223,7 +223,7 @@ Route::get('/pesanan', function () {
                     ])->count();
 
                 if (Schema::hasTable('ulasan')) {
-                    $myReviews = Review::where('pengguna_id', Auth::id())->get(['id', 'pesanan_id', 'produk_id', 'rating', 'komentar']);
+                    $myReviews = Review::where('pengguna_id', Auth::id())->get(['id_ulasan', 'pesanan_id', 'produk_id', 'rating', 'komentar']);
                     $reviewedIds = $myReviews->pluck('produk_id')->all();
                     $reviewedPairs = $myReviews->whereNotNull('pesanan_id')->groupBy('pesanan_id')
                         ->map(fn ($rows) => $rows->pluck('produk_id')->all())
@@ -263,7 +263,7 @@ Route::get('/pesanan/{order}', function ($orderParam) {
         ->where(function ($q) use ($cleanParam, $orderParam) {
             $q->where('kode_pesanan', $orderParam)
                 ->orWhere('kode_pesanan', $cleanParam)
-                ->orWhere('id', is_numeric($cleanParam) ? (int) $cleanParam : 0);
+                ->orWhere('id_pesanan', is_numeric($cleanParam) ? (int) $cleanParam : 0);
         })
         ->firstOrFail();
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasIdAlias;
 use App\Services\Midtrans\MidtransService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Log;
 
 /**
+ * @property int $id_pesanan
  * @property int $id
  * @property string $code
  * @property string $customer_name
@@ -30,9 +32,11 @@ use Illuminate\Support\Facades\Log;
  */
 class Order extends Model
 {
-    use HasFactory;
+    use HasFactory, HasIdAlias;
 
     protected $table = 'pesanan';
+
+    protected $primaryKey = 'id_pesanan';
 
     // ── Order status constants ────────────────────────────────────────────────
     const STATUS_UNPAID = 'Belum Dibayar';
@@ -154,7 +158,7 @@ class Order extends Model
     {
         $activePayment = $this->payments()
             ->whereNotNull('kedaluwarsa_pada')
-            ->latest('id')
+            ->latest('id_pembayaran')
             ->first();
 
         if ($activePayment && $activePayment->expires_at !== null) {
@@ -252,7 +256,7 @@ class Order extends Model
             ->where('status_pembayaran', Payment::STATUS_PENDING)
             ->whereNotNull('snap_token')
             ->where('snap_token', '!=', '')
-            ->latest('id')
+            ->latest('id_pembayaran')
             ->first();
     }
 
@@ -275,7 +279,7 @@ class Order extends Model
 
     public function payment(): HasOne
     {
-        return $this->hasOne(Payment::class, 'pesanan_id')->latestOfMany();
+        return $this->hasOne(Payment::class, 'pesanan_id')->latestOfMany('id_pembayaran');
     }
 
     public function pengiriman(): HasOne
@@ -294,9 +298,9 @@ class Order extends Model
     public function getOrInitPengiriman(): Shipment
     {
         return $this->shipment ?: $this->shipment()->create([
-            'courier' => 'JNE Reguler',
-            'tracking_number' => $this->tracking_number,
-            'shipping_status' => $this->status === 'Dikirim' ? 'Dikirim' : ($this->status === 'Selesai' ? 'Diterima' : 'Menunggu Pengiriman'),
+            'ekspedisi' => 'JNE Reguler',
+            'no_resi' => $this->no_resi,
+            'status_pengiriman' => $this->status === 'Dikirim' ? 'Dikirim' : ($this->status === 'Selesai' ? 'Diterima' : 'Menunggu Pengiriman'),
         ]);
     }
 

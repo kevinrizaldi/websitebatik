@@ -38,7 +38,7 @@ class UlasanController extends Controller
     public function store(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
-            'produk_id' => 'required|exists:produk,id',
+            'produk_id' => 'required|exists:produk,id_produk',
             'order_code' => 'nullable|string|exists:pesanan,kode_pesanan',
             'rating' => 'required|integer|min:1|max:5',
             'comment' => 'required|string|min:3|max:1000',
@@ -138,15 +138,14 @@ class UlasanController extends Controller
 
         try {
             $ulasan = Review::create([
-                'order_id' => $targetOrder->id,
+                'pesanan_id' => $targetOrder->id_pesanan,
                 'produk_id' => $validated['produk_id'],
-                'user_id' => $user->id,
-                'customer_name' => $user->name ?? 'Pelanggan Batik',
+                'pengguna_id' => $user->id_pengguna,
+                'nama_pelanggan' => $user->nama ?? 'Pelanggan Batik',
                 'rating' => (int) $validated['rating'],
-                'comment' => $validated['comment'],
+                'komentar' => $validated['comment'],
                 'tags' => ! empty($validated['tags']) ? array_values(array_filter($validated['tags'])) : null,
-                'image_path' => $imagePath,
-                'photos' => ! empty($photosPaths) ? $photosPaths : null,
+                'foto' => ! empty($photosPaths) ? $photosPaths : null,
                 'status' => 'Disetujui',
             ]);
         } catch (QueryException $exception) {
@@ -218,7 +217,7 @@ class UlasanController extends Controller
 
         $payload = [
             'rating' => (int) $validated['rating'],
-            'comment' => $validated['comment'],
+            'komentar' => $validated['comment'],
         ];
 
         if ($request->hasFile('photos')) {
@@ -236,8 +235,7 @@ class UlasanController extends Controller
                     $newPhotos[] = $photoFile->store('reviews', 'public');
                 }
             }
-            $payload['photos'] = ! empty($newPhotos) ? $newPhotos : null;
-            $payload['image_path'] = $newPhotos[0] ?? null;
+            $payload['foto'] = ! empty($newPhotos) ? $newPhotos : null;
         } elseif (! empty($validated['image'])) {
             if (! empty($ulasan->photos) && is_array($ulasan->photos)) {
                 foreach ($ulasan->photos as $oldP) {
@@ -248,8 +246,7 @@ class UlasanController extends Controller
                 Storage::disk('public')->delete($ulasan->image_path);
             }
             $savedImage = $validated['image']->store('ulasan', 'public');
-            $payload['image_path'] = $savedImage;
-            $payload['photos'] = [$savedImage];
+            $payload['foto'] = [$savedImage];
         }
 
         $ulasan->update($payload);

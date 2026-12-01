@@ -33,7 +33,7 @@ class DashboardController extends Controller
             'year' => ['nullable', 'integer', Rule::in($chartYearOptions)],
         ]);
         $chartYear = (int) ($validated['year'] ?? $today->year);
-        $categories = Category::query()->orderBy('nama_kategori')->get(['id', 'nama_kategori']);
+        $categories = Category::query()->orderBy('nama_kategori')->get(['id_kategori', 'nama_kategori']);
         $categorySalesSeries = $this->categorySalesByMonth($chartYear, $categories);
         $maxCategoryUnits = collect($categorySalesSeries)
             ->flatMap(fn (array $series): array => $series['monthly'])
@@ -91,11 +91,11 @@ class DashboardController extends Controller
         $monthlySalesTarget = 50000000;
         $targetPercentage = $monthlySalesTarget > 0 ? min(100, round(($salesThisMonth / $monthlySalesTarget) * 100, 1)) : 0;
 
-        $productIdExpression = 'COALESCE(produk.id, 0)';
+        $productIdExpression = 'COALESCE(produk.id_produk, 0)';
         $productNameExpression = "COALESCE(NULLIF(produk.nama, ''), NULLIF(item_pesanan.nama_produk, ''), 'Produk dihapus')";
         $topProductRows = DB::table('item_pesanan')
-            ->join('pesanan', 'pesanan.id', '=', 'item_pesanan.pesanan_id')
-            ->leftJoin('produk', 'produk.id', '=', 'item_pesanan.produk_id')
+            ->join('pesanan', 'pesanan.id_pesanan', '=', 'item_pesanan.pesanan_id')
+            ->leftJoin('produk', 'produk.id_produk', '=', 'item_pesanan.produk_id')
             ->where(function ($q): void {
                 $q->where('pesanan.status_pembayaran', Order::PAYMENT_PAID)
                     ->orWhereIn('pesanan.status', Order::PAID_STATUSES);
@@ -122,9 +122,9 @@ class DashboardController extends Controller
 
         $productDetails = Product::query()
             ->with('kategoriRelasi')
-            ->whereIn('id', $topProductRows->pluck('product_id')->filter()->unique())
+            ->whereIn('id_produk', $topProductRows->pluck('product_id')->filter()->unique())
             ->get()
-            ->keyBy('id');
+            ->keyBy('id_produk');
 
         $topProducts = $topProductRows->map(function ($item) use ($productDetails) {
             $product = $productDetails->get((int) $item->product_id);
@@ -139,10 +139,10 @@ class DashboardController extends Controller
         });
 
         $recentOrders = Order::query()
-            ->select(['id', 'kode_pesanan', 'nama_pelanggan', 'created_at', 'total_harga', 'status'])
+            ->select(['id_pesanan', 'kode_pesanan', 'nama_pelanggan', 'created_at', 'total_harga', 'status'])
             ->withCount('items')
             ->orderByDesc('created_at')
-            ->orderByDesc('id')
+            ->orderByDesc('id_pesanan')
             ->limit(5)
             ->get();
 
@@ -244,9 +244,9 @@ class DashboardController extends Controller
         $categoryNameExpression = "COALESCE(NULLIF(kategori.nama_kategori, ''), NULLIF(produk.kategori, ''), '')";
 
         $items = DB::table('item_pesanan')
-            ->join('pesanan', 'pesanan.id', '=', 'item_pesanan.pesanan_id')
-            ->leftJoin('produk', 'produk.id', '=', 'item_pesanan.produk_id')
-            ->leftJoin('kategori', 'kategori.id', '=', 'produk.kategori_id')
+            ->join('pesanan', 'pesanan.id_pesanan', '=', 'item_pesanan.pesanan_id')
+            ->leftJoin('produk', 'produk.id_produk', '=', 'item_pesanan.produk_id')
+            ->leftJoin('kategori', 'kategori.id_kategori', '=', 'produk.kategori_id')
             ->where(function ($query): void {
                 $query->where('pesanan.status_pembayaran', Order::PAYMENT_PAID)
                     ->orWhereIn('pesanan.status', Order::PAID_STATUSES);
@@ -264,12 +264,12 @@ class DashboardController extends Controller
                 Carbon::create($year, 1, 1)->startOfYear(),
                 Carbon::create($year, 12, 31)->endOfYear(),
             ])
-            ->select('kategori.id as category_id')
+            ->select('kategori.id_kategori as category_id')
             ->selectRaw("{$categoryNameExpression} as category_name")
             ->selectRaw("{$monthExpression} as sales_month")
             ->selectRaw('SUM(item_pesanan.jumlah) as units_sold')
             ->selectRaw('SUM(item_pesanan.subtotal) as revenue_sold')
-            ->groupBy('kategori.id')
+            ->groupBy('kategori.id_kategori')
             ->groupByRaw($categoryNameExpression)
             ->groupByRaw($monthExpression)
             ->get();

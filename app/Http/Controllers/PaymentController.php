@@ -191,7 +191,7 @@ class PaymentController extends Controller
         if ($request->query('mock') && ! config('midtrans.is_production') && in_array($order->payment_status, [null, Order::PAYMENT_PENDING], true)) {
             $order->update(['status' => 'Menunggu Diproses']);
             Payment::updateOrCreate(
-                ['order_id' => $order->id],
+                ['pesanan_id' => $order->id_pesanan],
                 [
                     'metode_pembayaran' => $order->payment_method ?: 'Midtrans (Simulasi Sandbox)',
                     'status_pembayaran' => 'Berhasil',

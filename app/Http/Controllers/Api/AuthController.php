@@ -29,11 +29,11 @@ class AuthController extends Controller
         $validated = $request->validated();
 
         $user = User::create([
-            'name' => $validated['name'],
+            'nama' => $validated['name'],
             'email' => strtolower($validated['email']),
-            'phone' => $validated['phone'] ?? null,
+            'no_telepon' => $validated['phone'] ?? null,
             'password' => Hash::make($validated['password']),
-            'customer_code' => User::generateCustomerCode(),
+            'kode_pelanggan' => User::generateCustomerCode(),
         ]);
 
         // Buat 6-digit OTP untuk verifikasi pendaftaran akun

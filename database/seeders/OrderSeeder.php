@@ -20,7 +20,7 @@ class OrderSeeder extends Seeder
     {
         Schema::disableForeignKeyConstraints();
 
-        $userMap = User::pluck('id', 'email')->toArray();
+        $userMap = User::pluck('id_pengguna', 'email')->toArray();
         $budiId = $userMap['customer@webstorebatik.com'] ?? 2;
         $anshrId = $userMap['alanshorrr43@gmail.com'] ?? 3;
         $dewiId = $userMap['dewi.laksmi@email.com'] ?? 4;
@@ -255,26 +255,39 @@ class OrderSeeder extends Seeder
             $items = $o['items'];
             $courier = $o['courier'] ?? 'JNE Reguler';
             $shippingStatus = $o['shipping_status'] ?? 'Menunggu Pengiriman';
-            unset($o['items'], $o['courier'], $o['shipping_status']);
+
+            $orderPayload = [
+                'pengguna_id' => $o['user_id'],
+                'kode_pesanan' => $o['code'],
+                'nama_pelanggan' => $o['customer_name'],
+                'alamat' => $o['address'],
+                'no_telepon' => $o['phone'],
+                'total_harga' => $o['total_price'],
+                'ongkos_kirim' => $o['shipping_cost'],
+                'metode_pembayaran' => $o['payment_method'],
+                'bukti_pembayaran' => $o['payment_proof'] ?? null,
+                'status' => $o['status'],
+                'status_pembayaran' => $o['payment_status'],
+                'no_resi' => $o['tracking_number'],
+                'created_at' => $o['created_at'],
+            ];
 
             $order = Order::updateOrCreate(
-                ['code' => $o['code']],
-                $o
+                ['kode_pesanan' => $o['code']],
+                $orderPayload
             );
 
             // Populate Items
             foreach ($items as $item) {
                 OrderItem::firstOrCreate(
                     [
-                        'order_id' => $order->id,
-                        'product_id' => $item['product_id'],
+                        'pesanan_id' => $order->id_pesanan,
+                        'produk_id' => $item['product_id'],
                     ],
                     [
-                        'produk_id' => $item['product_id'],
-                        'product_name' => $item['product_name'],
-                        'produk_name' => $item['product_name'],
-                        'price' => $item['price'],
-                        'quantity' => $item['quantity'],
+                        'nama_produk' => $item['product_name'],
+                        'harga' => $item['price'],
+                        'jumlah' => $item['quantity'],
                         'subtotal' => $item['price'] * $item['quantity'],
                     ]
                 );
@@ -283,30 +296,22 @@ class OrderSeeder extends Seeder
             // Populate Payment
             $isPaid = in_array($order->status, ['Diproses', 'Dikirim', 'Selesai']);
             Payment::updateOrCreate(
-                ['order_id' => $order->id],
+                ['pesanan_id' => $order->id_pesanan],
                 [
-                    'status' => $isPaid ? 'settlement' : ($order->status === 'Dibatalkan' ? 'cancelled' : 'pending'),
                     'status_pembayaran' => $isPaid ? 'Berhasil' : ($order->status === 'Dibatalkan' ? 'Dibatalkan' : 'Menunggu Pembayaran'),
-                    'payment_type' => str_contains($order->payment_method, 'QRIS') ? 'qris' : (str_contains($order->payment_method, 'VA') ? 'bank_transfer' : 'manual_transfer'),
-                    'metode_pembayaran' => $order->payment_method,
-                    'gross_amount' => $order->total_price,
-                    'jumlah_bayar' => $order->total_price,
-                    'paid_at' => $isPaid ? ($order->created_at ?? now()) : null,
+                    'metode_pembayaran' => $order->metode_pembayaran,
+                    'jumlah_bayar' => $order->total_harga,
                     'tanggal_bayar' => $isPaid ? ($order->created_at ?? now()) : null,
                 ]
             );
 
             // Populate Shipment
             Shipment::updateOrCreate(
-                ['order_id' => $order->id],
+                ['pesanan_id' => $order->id_pesanan],
                 [
-                    'courier' => $courier,
                     'ekspedisi' => $courier,
-                    'tracking_number' => $order->tracking_number,
-                    'no_resi' => $order->tracking_number,
-                    'shipping_status' => $shippingStatus,
+                    'no_resi' => $order->no_resi,
                     'status_pengiriman' => $shippingStatus,
-                    'shipped_at' => in_array($shippingStatus, ['Dikirim', 'Diterima', 'Dalam Perjalanan']) ? $order->created_at : null,
                     'tanggal_kirim' => in_array($shippingStatus, ['Dikirim', 'Diterima', 'Dalam Perjalanan']) ? $order->created_at : null,
                 ]
             );

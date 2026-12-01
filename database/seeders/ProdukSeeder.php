@@ -13,7 +13,7 @@ class ProdukSeeder extends Seeder
      */
     public function run(): void
     {
-        $categoryMap = Category::pluck('id', 'name')->toArray();
+        $categoryMap = Category::pluck('id_kategori', 'nama_kategori')->toArray();
 
         $produks = [
             [

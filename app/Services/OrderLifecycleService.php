@@ -76,7 +76,7 @@ class OrderLifecycleService
             return false;
         }
 
-        $order->update(['cancel_requested_at' => now()]);
+        $order->update(['tanggal_pengajuan_batal' => now()]);
 
         return true;
     }
@@ -91,7 +91,7 @@ class OrderLifecycleService
             return false;
         }
 
-        $order->update(['cancel_requested_at' => null]);
+        $order->update(['tanggal_pengajuan_batal' => null]);
 
         return true;
     }
@@ -118,11 +118,11 @@ class OrderLifecycleService
 
             $order->update([
                 'status' => 'Dibatalkan',
-                'cancel_requested_at' => null,
+                'tanggal_pengajuan_batal' => null,
             ]);
 
             if ($order->payment_status === Order::PAYMENT_PENDING) {
-                $order->update(['payment_status' => Order::PAYMENT_CANCELLED]);
+                $order->update(['status_pembayaran' => Order::PAYMENT_CANCELLED]);
             }
 
             // Cancel pending payment attempts locally and on Midtrans to prevent phantom payments.

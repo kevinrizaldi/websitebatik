@@ -187,7 +187,7 @@ class MidtransService
                 ->whereNotNull('snap_token')
                 ->where('snap_token', '!=', '')
                 ->where('kedaluwarsa_pada', '>', now())
-                ->latest('id')
+                ->latest('id_pembayaran')
                 ->first();
 
             if ($reusable) {
@@ -217,12 +217,12 @@ class MidtransService
             $snapToken = $this->requestSnapToken($params);
 
             Payment::create([
-                'order_id' => $locked->id,
+                'pesanan_id' => $locked->id_pesanan,
                 'midtrans_order_id' => $midtransOrderId,
                 'snap_token' => $snapToken,
-                'status' => Payment::STATUS_PENDING,
-                'gross_amount' => $gross,
-                'expires_at' => $attemptExpiry,
+                'status_pembayaran' => Payment::STATUS_PENDING,
+                'jumlah_bayar' => $gross,
+                'kedaluwarsa_pada' => $attemptExpiry,
             ]);
 
             return $snapToken;

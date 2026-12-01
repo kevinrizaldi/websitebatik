@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasIdAlias;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,9 +10,11 @@ use Illuminate\Support\Facades\Schema;
 
 class Review extends Model
 {
-    use HasFactory;
+    use HasFactory, HasIdAlias;
 
     protected $table = 'ulasan';
+
+    protected $primaryKey = 'id_ulasan';
 
     protected $fillable = [
         'pesanan_id',

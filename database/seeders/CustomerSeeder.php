@@ -177,20 +177,36 @@ class CustomerSeeder extends Seeder
 
         foreach ($customers as $c) {
             $addressData = $c['address'];
-            unset($c['address']);
 
             $user = User::updateOrCreate(
                 ['email' => $c['email']],
-                array_merge($c, ['email_verified_at' => now()])
+                [
+                    'nama' => $c['name'],
+                    'password' => $c['password'],
+                    'peran' => $c['role'],
+                    'no_telepon' => $c['phone'],
+                    'email_verified_at' => now(),
+                ]
             );
 
             if ($addressData !== null) {
+                $labelAlamat = $addressData['label_alamat'] ?? $addressData['label'] ?? 'Rumah';
                 Address::updateOrCreate(
                     [
-                        'user_id' => $user->id,
-                        'label' => $addressData['label'],
+                        'pengguna_id' => $user->id_pengguna,
+                        'label_alamat' => $labelAlamat,
                     ],
-                    array_merge($addressData, ['user_id' => $user->id])
+                    [
+                        'pengguna_id' => $user->id_pengguna,
+                        'label_alamat' => $labelAlamat,
+                        'penerima' => $addressData['penerima'] ?? $addressData['recipient_name'],
+                        'no_telepon' => $addressData['no_telepon'] ?? $addressData['phone'],
+                        'alamat_lengkap' => $addressData['alamat_lengkap'] ?? $addressData['full_address'],
+                        'kota' => $addressData['kota'] ?? $addressData['city'],
+                        'provinsi' => $addressData['provinsi'] ?? $addressData['province'],
+                        'kode_pos' => $addressData['kode_pos'] ?? $addressData['postal_code'],
+                        'is_utama' => (bool) ($addressData['is_utama'] ?? $addressData['is_primary'] ?? false),
+                    ]
                 );
             }
         }

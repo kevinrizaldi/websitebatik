@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasIdAlias;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Auth;
 
 /**
+ * @property int $id_item_keranjang
  * @property int $id
  * @property int|null $user_id
  * @property string|null $session_id
@@ -34,9 +36,11 @@ use Illuminate\Support\Facades\Auth;
  */
 class CartItem extends Model
 {
-    use HasFactory;
+    use HasFactory, HasIdAlias;
 
     protected $table = 'item_keranjang';
+
+    protected $primaryKey = 'id_item_keranjang';
 
     protected $fillable = [
         'pengguna_id',

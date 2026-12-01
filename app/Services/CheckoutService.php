@@ -153,7 +153,6 @@ class CheckoutService
                     'alamat_lengkap' => $validated['address'],
                     'kota' => $city ?: 'Indonesia',
                     'provinsi' => $province ?: 'Indonesia',
-                    'district' => $district,
                     'kecamatan' => $district,
                     'district_id' => $districtId,
                     'city_id' => $cityId,
@@ -210,17 +209,17 @@ class CheckoutService
 
             $deadlineHours = max(1, (int) config('midtrans.payment_deadline_hours', 24));
             $order = Order::create([
-                'user_id' => $user->id,
-                'code' => $orderCode,
-                'customer_name' => $validated['customer_name'],
-                'phone' => $validated['phone'],
-                'address' => $fullAddress,
-                'total_price' => $grandTotal,
-                'shipping_cost' => $shipping,
-                'payment_method' => $validated['payment_method'] ?? 'Midtrans Gateway',
+                'pengguna_id' => $user->id_pengguna,
+                'kode_pesanan' => $orderCode,
+                'nama_pelanggan' => $validated['customer_name'],
+                'no_telepon' => $validated['phone'],
+                'alamat' => $fullAddress,
+                'total_harga' => $grandTotal,
+                'ongkos_kirim' => $shipping,
+                'metode_pembayaran' => $validated['payment_method'] ?? 'Midtrans Gateway',
                 'status' => 'Menunggu Pembayaran',
-                'payment_status' => Order::PAYMENT_PENDING,
-                'payment_deadline' => now()->addHours($deadlineHours),
+                'status_pembayaran' => Order::PAYMENT_PENDING,
+                'batas_pembayaran' => now()->addHours($deadlineHours),
             ]);
 
             foreach ($cartItems as $item) {
@@ -228,11 +227,11 @@ class CheckoutService
                 if ($product) {
                     $itemPrice = (float) $product->harga;
                     OrderItem::create([
-                        'order_id' => $order->id,
-                        'produk_id' => $product->id,
-                        'produk_name' => $product->nama.($item->ukuran ? ' ('.$item->ukuran.')' : ''),
-                        'price' => $itemPrice,
-                        'quantity' => $item->qty,
+                        'pesanan_id' => $order->id_pesanan,
+                        'produk_id' => $product->id_produk,
+                        'nama_produk' => $product->nama.($item->ukuran ? ' ('.$item->ukuran.')' : ''),
+                        'harga' => $itemPrice,
+                        'jumlah' => $item->qty,
                         'subtotal' => $itemPrice * $item->qty,
                     ]);
 
@@ -243,7 +242,7 @@ class CheckoutService
             }
 
             Shipment::create([
-                'order_id' => $order->id,
+                'pesanan_id' => $order->id_pesanan,
                 'ekspedisi' => $shippingOption,
                 'status_pengiriman' => 'Menunggu Pengiriman',
             ]);

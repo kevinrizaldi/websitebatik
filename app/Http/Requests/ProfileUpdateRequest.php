@@ -24,7 +24,7 @@ class ProfileUpdateRequest extends FormRequest
                 'lowercase',
                 'email',
                 'max:255',
-                Rule::unique(User::class)->ignore($this->user()->id),
+                Rule::unique(User::class)->ignore($this->user()->id_pengguna, 'id_pengguna'),
             ],
             'phone' => ['nullable', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             'jenis_kelamin' => ['nullable', 'string', 'in:Laki-laki,Perempuan'],

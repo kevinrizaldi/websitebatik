@@ -55,7 +55,7 @@ class MidtransWebhookController extends Controller
         if (! $payment) {
             $order = Order::where('kode_pesanan', $payload['order_id'])->first();
             if ($order) {
-                $payment = $order->payments()->latest('id')->first();
+                $payment = $order->payments()->latest('id_pembayaran')->first();
             }
         }
 

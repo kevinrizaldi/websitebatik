@@ -18,7 +18,7 @@ class UlasanSeeder extends Seeder
     {
         Schema::disableForeignKeyConstraints();
 
-        $userMap = User::pluck('id', 'email')->toArray();
+        $userMap = User::pluck('id_pengguna', 'email')->toArray();
         $budiId = $userMap['customer@webstorebatik.com'] ?? 2;
         $anshrId = $userMap['alanshorrr43@gmail.com'] ?? 3;
         $dewiId = $userMap['dewi.laksmi@email.com'] ?? 4;
@@ -187,12 +187,24 @@ class UlasanSeeder extends Seeder
         ];
 
         foreach ($reviews as $rev) {
+            $foto = $rev['photos'] ?? (! empty($rev['image_path']) ? [$rev['image_path']] : null);
+
             Review::firstOrCreate(
                 [
-                    'product_id' => $rev['product_id'],
-                    'customer_name' => $rev['customer_name'],
+                    'produk_id' => $rev['product_id'],
+                    'nama_pelanggan' => $rev['customer_name'],
                 ],
-                $rev
+                [
+                    'produk_id' => $rev['product_id'],
+                    'pengguna_id' => $rev['user_id'] ?? null,
+                    'nama_pelanggan' => $rev['customer_name'],
+                    'rating' => $rev['rating'],
+                    'komentar' => $rev['comment'],
+                    'tags' => $rev['tags'] ?? null,
+                    'foto' => $foto,
+                    'status' => $rev['status'],
+                    'created_at' => $rev['created_at'] ?? now(),
+                ]
             );
         }
 

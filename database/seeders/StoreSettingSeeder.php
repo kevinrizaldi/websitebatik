@@ -13,7 +13,7 @@ class StoreSettingSeeder extends Seeder
     public function run(): void
     {
         StoreSetting::updateOrCreate(
-            ['id' => 1],
+            ['id_pengaturan_toko' => 1],
             [
                 'nama_toko' => 'Hamzah Style',
                 'kota_asal' => 'Kota Surakarta (Solo)',

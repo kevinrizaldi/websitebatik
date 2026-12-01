@@ -467,7 +467,7 @@
                         <div class="flex items-center gap-2 text-stone-500">
                             
                             @php
-                                $prevOrdersCount = $order->user ? $order->user->orders()->where('id', '!=', $order->id)->where('status', 'Selesai')->count() : 0;
+                                $prevOrdersCount = $order->user ? $order->user->orders()->where('id_pesanan', '!=', $order->id_pesanan)->where('status', 'Selesai')->count() : 0;
                             @endphp
                             <span>{{ $prevOrdersCount }} Pesanan Selesai sebelumnya</span>
                         </div>

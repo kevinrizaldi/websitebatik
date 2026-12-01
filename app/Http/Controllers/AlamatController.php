@@ -101,7 +101,7 @@ class AlamatController extends Controller
             : ($user->alamats()->count() === 0);
 
         if ($isUtama) {
-            $user->alamats()->update(['is_utama' => false, 'is_primary' => false]);
+            $user->alamats()->update(['is_utama' => false]);
         }
 
         $alamat = $user->alamats()->create([
@@ -112,7 +112,6 @@ class AlamatController extends Controller
             'detail_lainnya' => $validated['detail_lainnya'] ?? null,
             'kota' => $validated['kota'],
             'kecamatan' => $validated['kecamatan'] ?? null,
-            'district' => $validated['kecamatan'] ?? null,
             'district_id' => $validated['district_id'] ?? null,
             'provinsi' => $validated['provinsi'] ?? 'Indonesia',
             'province_id' => $validated['province_id'] ?? null,
@@ -121,7 +120,6 @@ class AlamatController extends Controller
             'latitude' => $request->filled('latitude') ? (float) $request->input('latitude') : null,
             'longitude' => $request->filled('longitude') ? (float) $request->input('longitude') : null,
             'is_utama' => $isUtama,
-            'is_primary' => $isUtama,
         ]);
 
         if ($request->wantsJson()) {
@@ -188,11 +186,9 @@ class AlamatController extends Controller
         ]);
 
         if (! empty($validated['is_utama'])) {
-            Auth::user()->alamats()->where('id', '!=', $alamat->id)->update([
+            Auth::user()->alamats()->where('id_alamat', '!=', $alamat->id_alamat)->update([
                 'is_utama' => false,
-                'is_primary' => false,
             ]);
-            $validated['is_primary'] = true;
         }
 
         if ($request->has('latitude')) {
@@ -224,8 +220,8 @@ class AlamatController extends Controller
             abort(403);
         }
 
-        Auth::user()->alamats()->update(['is_utama' => false, 'is_primary' => false]);
-        $alamat->update(['is_utama' => true, 'is_primary' => true]);
+        Auth::user()->alamats()->update(['is_utama' => false]);
+        $alamat->update(['is_utama' => true]);
 
         if (request()->wantsJson()) {
             return response()->json([

@@ -66,7 +66,7 @@ class PaymentMethodChanger
             $active = Payment::where('pesanan_id', $lockedOrder->id)
                 ->where('status_pembayaran', Payment::STATUS_PENDING)
                 ->lockForUpdate()
-                ->latest('id')
+                ->latest('id_pembayaran')
                 ->first();
 
             if (! $active) {

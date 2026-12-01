@@ -2,14 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasIdAlias;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class StoreSetting extends Model
 {
-    use HasFactory;
+    use HasFactory, HasIdAlias;
 
     protected $table = 'pengaturan_toko';
+
+    protected $primaryKey = 'id_pengaturan_toko';
 
     protected $fillable = [
         'nama_toko',

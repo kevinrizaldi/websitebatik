@@ -21,9 +21,9 @@ class AdminSeeder extends Seeder
         $admin = User::updateOrCreate(
             ['email' => $email],
             [
-                'name' => 'Administrator',
+                'nama' => 'Administrator',
                 'password' => Hash::make('admin12345'),
-                'role' => 'admin',
+                'peran' => 'admin',
                 'email_verified_at' => now(),
             ]
         );
@@ -41,10 +41,11 @@ class AdminSeeder extends Seeder
         User::updateOrCreate(
             ['email' => $customerEmail],
             [
-                'name' => 'Budi Santoso',
+                'nama' => 'Budi Santoso',
                 'password' => Hash::make('password123'),
-                'role' => 'customer',
-                'phone' => '081234567890',
+                'peran' => 'customer',
+                'no_telepon' => '081234567890',
+                'kode_pelanggan' => User::generateCustomerCode(),
                 'email_verified_at' => now(),
             ]
         );

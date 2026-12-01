@@ -44,7 +44,7 @@ class CartController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'product_id' => ['required', 'integer', 'exists:produk,id'],
+            'product_id' => ['required', 'integer', 'exists:produk,id_produk'],
             'size' => ['nullable', 'string', 'max:50'],
             'ukuran' => ['nullable', 'string', 'max:50'],
             'variant' => ['nullable', 'string', 'max:100'],
@@ -78,16 +78,16 @@ class CartController extends Controller
         }
 
         if ($existing) {
-            $existing->quantity = $requestedTotal;
+            $existing->qty = $requestedTotal;
             $existing->save();
             $cartItem = $existing;
         } else {
             $cartItem = CartItem::create([
-                'user_id' => $request->user()->id,
-                'product_id' => $product->id,
-                'size' => $size,
-                'variant' => $variant,
-                'quantity' => $qty,
+                'pengguna_id' => $request->user()->id_pengguna,
+                'produk_id' => $product->id_produk,
+                'ukuran' => $size,
+                'varian' => $variant,
+                'qty' => $qty,
                 'selected' => true,
             ]);
         }

@@ -57,11 +57,11 @@ class GoogleAuthController extends Controller
                 } else {
                     // 3. Buat user baru
                     $user = User::create([
-                        'name' => $googleUser->getName() ?: 'Pelanggan Google',
+                        'nama' => $googleUser->getName() ?: 'Pelanggan Google',
                         'email' => $googleUser->getEmail(),
                         'google_id' => $googleUser->getId(),
                         'avatar' => $googleUser->getAvatar(),
-                        'customer_code' => User::generateCustomerCode(),
+                        'kode_pelanggan' => User::generateCustomerCode(),
                     ]);
                 }
             }

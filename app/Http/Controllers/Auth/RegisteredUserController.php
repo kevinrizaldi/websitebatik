@@ -41,11 +41,11 @@ class RegisteredUserController extends Controller
         ]);
 
         $user = User::create([
-            'name'          => $request->name,
-            'email'         => $request->email,
-            'phone'         => $request->phone,
-            'password'      => Hash::make($request->password),
-            'customer_code' => User::generateCustomerCode(),
+            'nama' => $request->name,
+            'email' => $request->email,
+            'no_telepon' => $request->phone,
+            'password' => Hash::make($request->password),
+            'kode_pelanggan' => User::generateCustomerCode(),
         ]);
 
         event(new Registered($user));

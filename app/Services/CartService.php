@@ -159,9 +159,9 @@ class CartService
         } else {
             $qty = min($requestedQty, $availableStock);
             $item = CartItem::create([
-                'user_id' => $userId,
+                'pengguna_id' => $userId,
                 'session_id' => $sessionId,
-                'produk_id' => $produk->id,
+                'produk_id' => $produk->id_produk,
                 'ukuran' => $ukuran,
                 'varian' => $varian ?: ($ukuran ? 'Ukuran: '.$ukuran : null),
                 'qty' => $qty,

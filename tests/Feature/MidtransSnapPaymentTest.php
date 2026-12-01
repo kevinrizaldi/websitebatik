@@ -866,7 +866,7 @@ class MidtransSnapPaymentTest extends TestCase
         $this->assertSame('tok-new-attempt', $response->json('snap_token'));
 
         $this->assertDatabaseCount('payments', 2);
-        $newPayment = Payment::where('id', '!=', $oldPayment->id)->first();
+        $newPayment = Payment::where('id_pembayaran', '!=', $oldPayment->id_pembayaran)->first();
         $this->assertNotNull($newPayment);
         $this->assertNotSame($oldPayment->midtrans_order_id, $newPayment->midtrans_order_id);
         $this->assertSame('tok-new-attempt', $newPayment->snap_token);
@@ -898,7 +898,7 @@ class MidtransSnapPaymentTest extends TestCase
         $this->assertSame('tok-new-after-failed', $response->json('snap_token'));
 
         $this->assertDatabaseCount('payments', 2);
-        $newPayment = Payment::where('id', '!=', $failedPayment->id)->first();
+        $newPayment = Payment::where('id_pembayaran', '!=', $failedPayment->id_pembayaran)->first();
         $this->assertNotNull($newPayment);
         $this->assertSame(Payment::STATUS_PENDING, $newPayment->status);
         $this->assertSame('tok-new-after-failed', $newPayment->snap_token);
@@ -1384,7 +1384,7 @@ class MidtransSnapPaymentTest extends TestCase
         $svc = app(MidtransService::class);
         $svc->getOrCreateSnapToken($order);
 
-        $payment = Payment::where('order_id', $order->id)->latest('id')->first();
+        $payment = Payment::where('order_id', $order->id)->latest('id_pembayaran')->first();
         $order->refresh();
 
         $this->assertNotNull($payment);

@@ -51,8 +51,8 @@ class KategoriController extends Controller
 
         // Ambil data penjualan per kategori
         $salesPerCategory = OrderItem::query()
-            ->join('produk', 'item_pesanan.produk_id', '=', 'produk.id')
-            ->join('pesanan', 'item_pesanan.pesanan_id', '=', 'pesanan.id')
+            ->join('produk', 'item_pesanan.produk_id', '=', 'produk.id_produk')
+            ->join('pesanan', 'item_pesanan.pesanan_id', '=', 'pesanan.id_pesanan')
             ->where(function ($q) use ($paidStatuses) {
                 $q->where('pesanan.status_pembayaran', Order::PAYMENT_PAID)
                     ->orWhereIn('pesanan.status', $paidStatuses);
@@ -128,7 +128,7 @@ class KategoriController extends Controller
     public function update(Request $request, Category $kategori): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_kategori' => ['required', 'string', 'max:30', 'regex:/^[\pL\s]+$/u', 'unique:kategori,nama_kategori,'.$kategori->id],
+            'nama_kategori' => ['required', 'string', 'max:30', 'regex:/^[\pL\s]+$/u', 'unique:kategori,nama_kategori,'.$kategori->id_kategori.',id_kategori'],
             'deskripsi' => 'nullable|string|max:500',
             'gambar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:3072'],
         ], [

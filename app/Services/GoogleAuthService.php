@@ -39,11 +39,11 @@ class GoogleAuthService
 
         if ($user === null) {
             $user = User::create([
-                'name' => $payload['name'] ?? 'Pelanggan Google',
+                'nama' => $payload['name'] ?? 'Pelanggan Google',
                 'email' => strtolower($payload['email']),
                 'google_id' => $payload['sub'],
                 'avatar' => $payload['picture'] ?? null,
-                'customer_code' => User::generateCustomerCode(),
+                'kode_pelanggan' => User::generateCustomerCode(),
             ]);
 
             $user->markEmailAsVerified();

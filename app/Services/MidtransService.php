@@ -110,7 +110,7 @@ class MidtransService
         ];
 
         if ($order->payment_deadline === null) {
-            $order->update(['payment_deadline' => $deadline]);
+            $order->update(['batas_pembayaran' => $deadline]);
         }
 
         // Attempt actual API call if server key is configured
@@ -149,7 +149,7 @@ class MidtransService
 
         // Store or update Payment record
         Payment::updateOrCreate(
-            ['order_id' => $order->id],
+            ['pesanan_id' => $order->id_pesanan],
             [
                 'metode_pembayaran' => $order->payment_method ?? 'Midtrans Gateway',
                 'status_pembayaran' => $order->status === 'Sudah Dibayar' ? 'Berhasil' : 'Menunggu Pembayaran',
@@ -237,7 +237,7 @@ class MidtransService
         // Update Order
         $order->update([
             'status' => $orderStatus,
-            'payment_method' => 'Midtrans ('.strtoupper($paymentType).')',
+            'metode_pembayaran' => 'Midtrans ('.strtoupper($paymentType).')',
         ]);
 
         if ($order->user && in_array($orderStatus, ['Menunggu Diproses', 'Dibatalkan'], true)) {
@@ -250,7 +250,7 @@ class MidtransService
 
         // Update or create Payment record
         Payment::updateOrCreate(
-            ['order_id' => $order->id],
+            ['pesanan_id' => $order->id_pesanan],
             [
                 'metode_pembayaran' => 'Midtrans ('.strtoupper($paymentType).')',
                 'status_pembayaran' => $paymentStatus,

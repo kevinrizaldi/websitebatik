@@ -95,7 +95,7 @@ class OrderController extends Controller
         if ($request->filled('ekspedisi') && $request->ekspedisi !== 'all') {
             $ekspedisi = $request->ekspedisi;
             $query->where(function ($q) use ($ekspedisi): void {
-                $q->where('payment_method', 'like', "%{$ekspedisi}%")
+                $q->where('metode_pembayaran', 'like', "%{$ekspedisi}%")
                     ->orWhereHas('pengiriman', function ($sq) use ($ekspedisi): void {
                         $sq->where('ekspedisi', 'like', "%{$ekspedisi}%")
                             ->orWhere('no_resi', 'like', "%{$ekspedisi}%");
@@ -174,7 +174,7 @@ class OrderController extends Controller
                     'max:30',
                     'regex:/^[A-Za-z0-9\-]+$/',
                     Rule::unique('pesanan', 'no_resi')
-                        ->ignore($order->id)
+                        ->ignore($order->id_pesanan, 'id_pesanan')
                         ->whereNotNull('no_resi'),
                 ],
             ], [
@@ -188,11 +188,11 @@ class OrderController extends Controller
             if ($newStatus === $currentStatus) {
                 if ($request->filled('tracking_number')) {
                     $cleanTracking = strtoupper(trim((string) $request->tracking_number));
-                    $order->update(['tracking_number' => $cleanTracking]);
+                    $order->update(['no_resi' => $cleanTracking]);
 
                     // Update shipment table
                     Shipment::updateOrCreate(
-                        ['order_id' => $order->id],
+                        ['pesanan_id' => $order->id_pesanan],
                         ['no_resi' => $cleanTracking]
                     );
 
@@ -229,7 +229,7 @@ class OrderController extends Controller
 
             $payload = ['status' => $newStatus];
             if ($request->filled('tracking_number')) {
-                $payload['tracking_number'] = strtoupper(trim((string) $request->tracking_number));
+                $payload['no_resi'] = strtoupper(trim((string) $request->tracking_number));
             }
 
             $order->update($payload);
@@ -243,9 +243,9 @@ class OrderController extends Controller
             };
 
             Shipment::updateOrCreate(
-                ['order_id' => $order->id],
+                ['pesanan_id' => $order->id_pesanan],
                 [
-                    'no_resi' => $payload['tracking_number'] ?? $order->tracking_number,
+                    'no_resi' => $payload['no_resi'] ?? $order->no_resi,
                     'status_pengiriman' => $pengirimanStatus,
                     'tanggal_kirim' => $newStatus === 'Dikirim' ? now() : null,
                 ]
@@ -299,7 +299,7 @@ class OrderController extends Controller
                 'max:30',
                 'regex:/^[A-Za-z0-9\-]+$/',
                 Rule::unique('pesanan', 'no_resi')
-                    ->ignore($order->id)
+                    ->ignore($order->id_pesanan, 'id_pesanan')
                     ->whereNotNull('no_resi'),
             ],
             'tanggal_kirim' => 'nullable|date',
@@ -312,7 +312,7 @@ class OrderController extends Controller
         ]);
 
         $cleanResi = strtoupper(trim((string) $validated['no_resi']));
-        $order->update(['tracking_number' => $cleanResi]);
+        $order->update(['no_resi' => $cleanResi]);
 
         // If shipping status is Dikirim, ensure order status is at least Dikirim
         if ($validated['status_pengiriman'] === 'Dikirim' && $order->status !== 'Dikirim') {
@@ -322,7 +322,7 @@ class OrderController extends Controller
         }
 
         Shipment::updateOrCreate(
-            ['order_id' => $order->id],
+            ['pesanan_id' => $order->id_pesanan],
             [
                 'ekspedisi' => $validated['ekspedisi'],
                 'no_resi' => $cleanResi,
@@ -371,8 +371,8 @@ class OrderController extends Controller
 
                 $order->update([
                     'status' => 'Dibatalkan',
-                    'payment_status' => Order::PAYMENT_CANCELLED,
-                    'cancel_requested_at' => null,
+                    'status_pembayaran' => Order::PAYMENT_CANCELLED,
+                    'tanggal_pengajuan_batal' => null,
                 ]);
 
                 // Cancel pending payment attempts locally and on Midtrans

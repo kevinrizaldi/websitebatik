@@ -60,7 +60,7 @@ class LaporanController extends Controller
     {
         $report = $this->buildReport($request);
         $report['riwayatLaporan'] = Schema::hasTable('laporan')
-            ? Laporan::with('user:id,nama')->latest()->take(10)->get()
+            ? Laporan::with('user:id_pengguna,nama')->latest()->take(10)->get()
             : collect();
 
         return view('admin.laporan.index', $report);
@@ -179,7 +179,7 @@ class LaporanController extends Controller
     {
         $orders = $this->applyOrderFilters(Order::query(), $startDate, $endDate, $status)
             ->withSum('items as total_items_qty', 'jumlah')
-            ->get(['pesanan.id', 'pesanan.total_harga']);
+            ->get(['pesanan.id_pesanan', 'pesanan.total_harga']);
 
         $totalOrders = $orders->count();
         $totalRevenue = (float) $orders->sum(fn (Order $order): float => (float) $order->total_price);
@@ -198,7 +198,7 @@ class LaporanController extends Controller
         $orders = $this->applyOrderFilters(Order::query(), $startDate, $endDate, $status)
             ->withSum('items as total_items_qty', 'jumlah')
             ->orderBy('pesanan.created_at')
-            ->get(['pesanan.id', 'pesanan.total_harga', 'pesanan.created_at']);
+            ->get(['pesanan.id_pesanan', 'pesanan.total_harga', 'pesanan.created_at']);
 
         $rows = $orders->groupBy(function (Order $order) use ($reportType): string {
             $date = $order->created_at;
@@ -247,7 +247,7 @@ class LaporanController extends Controller
             ->withSum('items as total_items_qty', 'jumlah')
             ->latest('pesanan.created_at')
             ->get([
-                'pesanan.id',
+                'pesanan.id_pesanan',
                 'pesanan.kode_pesanan',
                 'pesanan.nama_pelanggan',
                 'pesanan.metode_pembayaran',
@@ -291,8 +291,8 @@ class LaporanController extends Controller
     private function productsBestSellingReport(?string $startDate, ?string $endDate, ?string $status): array
     {
         $items = OrderItem::query()
-            ->join('pesanan', 'item_pesanan.pesanan_id', '=', 'pesanan.id')
-            ->leftJoin('produk', 'item_pesanan.produk_id', '=', 'produk.id')
+            ->join('pesanan', 'item_pesanan.pesanan_id', '=', 'pesanan.id_pesanan')
+            ->leftJoin('produk', 'item_pesanan.produk_id', '=', 'produk.id_produk')
             ->when($startDate, fn ($query) => $query->whereDate('pesanan.created_at', '>=', $startDate))
             ->when($endDate, fn ($query) => $query->whereDate('pesanan.created_at', '<=', $endDate))
             ->when($status, fn ($query) => $query->where('pesanan.status', $status))

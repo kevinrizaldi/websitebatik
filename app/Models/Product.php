@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasIdAlias;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,11 +11,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
-    use HasFactory;
+    use HasFactory, HasIdAlias;
 
     public const LOW_STOCK_THRESHOLD = 10;
 
     protected $table = 'produk';
+
+    protected $primaryKey = 'id_produk';
 
     protected $fillable = [
         'admin_id',

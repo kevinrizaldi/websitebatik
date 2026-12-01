@@ -82,7 +82,7 @@ class OrderController extends Controller
             'cart_item_ids' => ['nullable', 'array'],
             'cart_item_ids.*' => ['integer'],
             'items' => ['nullable', 'array', 'min:1'],
-            'items.*.product_id' => ['required_with:items', 'integer', 'exists:produk,id'],
+            'items.*.product_id' => ['required_with:items', 'integer', 'exists:produk,id_produk'],
             'items.*.size' => ['nullable', 'string', 'max:50'],
             'items.*.quantity' => ['required_with:items', 'integer', 'min:1', 'max:99'],
         ], [
@@ -101,7 +101,7 @@ class OrderController extends Controller
 
         if (! empty($validated['items'])) {
             $productIds = collect($validated['items'])->pluck('product_id')->unique()->all();
-            $products = Product::whereIn('id', $productIds)->get()->keyBy('id');
+            $products = Product::whereIn('id_produk', $productIds)->get()->keyBy('id_produk');
 
             $cartItems = new Collection;
             foreach ($validated['items'] as $entry) {
@@ -110,10 +110,10 @@ class OrderController extends Controller
                     return response()->json(['message' => 'Produk tidak ditemukan.'], 422);
                 }
                 $item = new CartItem([
-                    'user_id' => $user->id,
-                    'product_id' => $product->id,
-                    'size' => $entry['size'] ?? null,
-                    'quantity' => (int) ($entry['quantity'] ?? 1),
+                    'pengguna_id' => $user->id_pengguna,
+                    'produk_id' => $product->id_produk,
+                    'ukuran' => $entry['size'] ?? null,
+                    'qty' => (int) ($entry['quantity'] ?? 1),
                     'selected' => true,
                 ]);
                 $item->setRelation('product', $product);
@@ -122,10 +122,10 @@ class OrderController extends Controller
         } else {
             $cartQuery = CartItem::query()
                 ->with('product')
-                ->where('user_id', $user->id);
+                ->where('pengguna_id', $user->id_pengguna);
 
             if (! empty($validated['cart_item_ids'])) {
-                $cartQuery->whereIn('id', $validated['cart_item_ids']);
+                $cartQuery->whereIn('id_item_keranjang', $validated['cart_item_ids']);
             } else {
                 $cartQuery->where('selected', true);
             }
@@ -312,7 +312,7 @@ class OrderController extends Controller
         }
 
         $validated = $request->validate([
-            'product_id' => ['nullable', 'integer', 'exists:produk,id'],
+            'product_id' => ['nullable', 'integer', 'exists:produk,id_produk'],
             'rating' => ['required', 'integer', 'min:1', 'max:5'],
             'comment' => ['required', 'string', 'max:1000'],
             'tags' => ['nullable', 'array'],
@@ -359,14 +359,14 @@ class OrderController extends Controller
         }
 
         $review = Review::create([
-            'order_id' => $order->id,
-            'product_id' => $productId,
-            'user_id' => $request->user()->id,
-            'customer_name' => $request->user()->name,
+            'pesanan_id' => $order->id_pesanan,
+            'produk_id' => $productId,
+            'pengguna_id' => $request->user()->id_pengguna,
+            'nama_pelanggan' => $request->user()->nama,
             'rating' => $validated['rating'],
-            'comment' => $validated['comment'],
+            'komentar' => $validated['comment'],
             'tags' => ! empty($validated['tags']) ? array_values(array_filter($validated['tags'])) : null,
-            'photos' => $paths ?: null,
+            'foto' => $paths ?: null,
             'status' => 'Disetujui',
         ]);
 

@@ -25,7 +25,7 @@ class ProfileController extends Controller
                 'lowercase',
                 'email',
                 'max:255',
-                Rule::unique('pengguna', 'email')->ignore($user->id),
+                Rule::unique('pengguna', 'email')->ignore($user->id_pengguna, 'id_pengguna'),
             ],
             'phone' => ['nullable', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             'jenis_kelamin' => ['nullable', 'string', 'in:Laki-laki,Perempuan'],
@@ -35,7 +35,13 @@ class ProfileController extends Controller
             'phone.regex' => 'Nomor telepon harus diawali 08 atau +62 (10-15 digit).',
         ]);
 
-        $user->fill($validated);
+        $user->fill([
+            'nama' => $validated['name'],
+            'email' => $validated['email'],
+            'no_telepon' => $validated['phone'] ?? null,
+            'jenis_kelamin' => $validated['jenis_kelamin'] ?? null,
+            'tanggal_lahir' => $validated['tanggal_lahir'] ?? null,
+        ]);
         $user->save();
 
         $activeOrdersCount = $user->orders()->whereIn('status', [
@@ -114,24 +120,22 @@ class ProfileController extends Controller
             : ($user->addresses()->count() === 0);
 
         if ($isPrimary) {
-            $user->addresses()->update(['is_primary' => false, 'is_utama' => false]);
+            $user->addresses()->update(['is_utama' => false]);
         }
 
         $address = $user->addresses()->create([
-            'label' => $validated['label'] ?: 'Rumah',
-            'recipient_name' => $validated['recipient_name'],
-            'phone' => $validated['phone'],
-            'full_address' => $validated['full_address'],
+            'label_alamat' => $validated['label'] ?: 'Rumah',
+            'penerima' => $validated['recipient_name'],
+            'no_telepon' => $validated['phone'],
+            'alamat_lengkap' => $validated['full_address'],
             'detail_lainnya' => $validated['detail_lainnya'] ?? null,
-            'city' => $validated['city'] ?: 'Indonesia',
-            'district' => $validated['district'] ?? $validated['kecamatan'] ?? null,
+            'kota' => $validated['city'] ?: 'Indonesia',
             'kecamatan' => $validated['kecamatan'] ?? $validated['district'] ?? null,
             'district_id' => $validated['district_id'] ?? null,
-            'province' => $validated['province'] ?: 'Indonesia',
-            'postal_code' => $validated['postal_code'] ?: '',
+            'provinsi' => $validated['province'] ?: 'Indonesia',
+            'kode_pos' => $validated['postal_code'] ?: '',
             'province_id' => $validated['province_id'] ?? null,
             'city_id' => $validated['city_id'] ?? null,
-            'is_primary' => $isPrimary,
             'is_utama' => $isPrimary,
         ]);
 
@@ -176,15 +180,37 @@ class ProfileController extends Controller
         if ($request->has('is_primary')) {
             $isPrimary = $request->boolean('is_primary');
             if ($isPrimary) {
-                $request->user()->addresses()->where('id', '!=', $address->id)->update([
-                    'is_primary' => false,
+                $request->user()->addresses()->where('id_alamat', '!=', $address->id_alamat)->update([
                     'is_utama' => false,
                 ]);
             }
             $validated['is_utama'] = $isPrimary;
         }
 
-        $address->fill($validated);
+        $payload = [];
+        $columnMap = [
+            'label' => 'label_alamat',
+            'recipient_name' => 'penerima',
+            'phone' => 'no_telepon',
+            'full_address' => 'alamat_lengkap',
+            'detail_lainnya' => 'detail_lainnya',
+            'city' => 'kota',
+            'district' => 'kecamatan',
+            'kecamatan' => 'kecamatan',
+            'district_id' => 'district_id',
+            'province' => 'provinsi',
+            'postal_code' => 'kode_pos',
+            'province_id' => 'province_id',
+            'city_id' => 'city_id',
+            'is_utama' => 'is_utama',
+        ];
+        foreach ($columnMap as $inputKey => $column) {
+            if (array_key_exists($inputKey, $validated)) {
+                $payload[$column] = $validated[$inputKey];
+            }
+        }
+
+        $address->fill($payload);
         $address->save();
 
         return response()->json([

@@ -52,7 +52,7 @@ class ProductController extends Controller
         $perPage = max(1, min((int) $request->query('per_page', 20), 50));
 
         $query = Product::query()
-            ->with('category:id,nama_kategori')
+            ->with('category:id_kategori,nama_kategori')
             ->withTerjual()
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
@@ -108,15 +108,15 @@ class ProductController extends Controller
      */
     public function show(Product $product): JsonResponse
     {
-        $product->load(['reviews.user:id,nama,avatar', 'category:id,nama_kategori'])
+        $product->load(['reviews.user:id_pengguna,nama,avatar', 'category:id_kategori,nama_kategori'])
             ->loadAvg('reviews', 'rating')
             ->loadCount('reviews');
 
         $data = $this->formatProduct($product, includeReviews: true);
 
         $catId = $product->kategori_id ?? null;
-        $relatedQuery = Product::where('id', '!=', $product->id)
-            ->with(['category:id,nama_kategori'])
+        $relatedQuery = Product::where('id_produk', '!=', $product->id_produk)
+            ->with(['category:id_kategori,nama_kategori'])
             ->withTerjual()
             ->latest();
 
@@ -127,7 +127,7 @@ class ProductController extends Controller
 
         if ($related->count() < 4) {
             $fallback = (clone $relatedQuery)
-                ->whereNotIn('id', $related->pluck('id'))
+                ->whereNotIn('id_produk', $related->pluck('id_produk'))
                 ->take(4 - $related->count())
                 ->get();
             $related = $related->concat($fallback);

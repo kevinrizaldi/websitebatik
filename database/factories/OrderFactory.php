@@ -53,7 +53,7 @@ class OrderFactory extends Factory
             'Dibatalkan',
         ]);
 
-        $userId = User::where('role', 'customer')->inRandomOrder()->value('id');
+        $userId = User::where('peran', 'customer')->inRandomOrder()->value('id_pengguna');
 
         // Tracking number hanya ada jika sudah dikirim / selesai
         $trackingNumber = null;
