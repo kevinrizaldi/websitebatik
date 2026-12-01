@@ -277,6 +277,20 @@ class OrderController extends Controller
      */
     public function updatePengiriman(Request $request, Order $order)
     {
+        $currentStatus = $this->normalizeStatus($order->status);
+
+        if (in_array($currentStatus, ['Dikirim', 'Selesai', 'Dibatalkan', 'Batal'], true)) {
+            return redirect()->back()->withErrors([
+                'no_resi' => "Pesanan #{$order->code} sudah berstatus \"{$order->status}\", simpan resi dan tandai dikirim tidak dapat dilakukan berulang.",
+            ]);
+        }
+
+        if (in_array($currentStatus, ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi'], true)) {
+            return redirect()->back()->withErrors([
+                'no_resi' => "Pesanan #{$order->code} belum dibayar. Verifikasi pembayaran terlebih dahulu sebelum menandai Dikirim.",
+            ]);
+        }
+
         $validated = $request->validate([
             'ekspedisi' => 'required|string|max:100',
             'no_resi' => [

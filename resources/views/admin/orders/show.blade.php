@@ -560,39 +560,83 @@
                     </div>
 
                     {{-- AWB / Resi Form --}}
-                    <form action="{{ route('admin.orders.update-pengiriman', $order) }}" method="POST" class="space-y-4 pt-1">
-                        @csrf
-                        @method('PATCH')
-                        <input type="hidden" name="status_pengiriman" value="Dikirim">
-
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
-                                PILIHAN EKSPEDISI / KURIR
-                            </label>
-                            <select name="ekspedisi" class="w-full rounded-xl border border-[#E8E4DC] bg-[#FAF7F2]/40 px-3.5 py-2.5 text-xs font-semibold text-[#1E1B18] focus:border-[#C59A53] focus:outline-none shadow-2xs">
-                                <option value="JNE Reguler" {{ str_contains(strtolower($order->pengiriman->ekspedisi ?? ''), 'jne') ? 'selected' : '' }}>JNE Express (Reguler / OKE / YES)</option>
-                                <option value="POS Reguler" {{ str_contains(strtolower($order->pengiriman->ekspedisi ?? ''), 'pos') ? 'selected' : '' }}>POS Indonesia (Pos Reguler / Kilat Khusus)</option>
-                                <option value="TIKI Reguler" {{ str_contains(strtolower($order->pengiriman->ekspedisi ?? ''), 'tiki') ? 'selected' : '' }}>TIKI (Reguler / ONS)</option>
-                                <option value="{{ $order->pengiriman->ekspedisi ?? 'JNE Reguler' }}" selected>{{ $order->pengiriman->ekspedisi ?? 'JNE Reguler' }}</option>
-                            </select>
+                    @if (in_array($order->status, ['Dikirim', 'Selesai']))
+                        <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="inline-flex items-center gap-1.5 font-bold text-emerald-800">
+                                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    <span>{{ $order->status === 'Selesai' ? 'Pesanan Telah Selesai' : 'Resi Tersimpan &amp; Sudah Dikirim' }}</span>
+                                </span>
+                                <span class="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200">
+                                    Terkunci
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 pt-1 text-[11px]">
+                                <div>
+                                    <span class="text-[9px] font-bold uppercase tracking-wider text-emerald-700/70 block">EKSPEDISI</span>
+                                    <span class="font-semibold text-[#1E1B18]">{{ $order->pengiriman->ekspedisi ?? '-' }}</span>
+                                </div>
+                                <div>
+                                    <span class="text-[9px] font-bold uppercase tracking-wider text-emerald-700/70 block">NOMOR RESI</span>
+                                    <span class="font-mono font-bold text-[#1E1B18]">{{ $order->tracking_number ?? ($order->pengiriman->no_resi ?? '-') }}</span>
+                                </div>
+                            </div>
+                            @if ($order->pengiriman?->tanggal_kirim)
+                                <p class="text-[10px] text-emerald-700">
+                                    Dikirim pada: {{ \Illuminate\Support\Carbon::parse($order->pengiriman->tanggal_kirim)->format('d M Y, H:i') }} WIB
+                                </p>
+                            @endif
                         </div>
-
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
-                                NOMOR RESI / AWB PENGIRIMAN
-                            </label>
-                            <input type="text" name="no_resi" value="{{ old('no_resi', $order->tracking_number) }}"
-                                   placeholder="Masukkan nomor resi resmi pengiriman..."
-                                   class="w-full rounded-xl border border-[#E8E4DC] bg-[#FAF7F2]/40 px-3.5 py-2.5 text-xs font-mono font-bold text-[#1E1B18] placeholder:text-stone-400 focus:border-[#C59A53] focus:outline-none focus:ring-1 focus:ring-[#C59A53]/30 shadow-2xs">
+                    @elseif (in_array($order->status, ['Dibatalkan', 'Batal']))
+                        <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-4 text-xs font-semibold text-rose-700">
+                            Pesanan telah dibatalkan. Input resi dan pengiriman dinonaktifkan.
                         </div>
+                    @elseif (in_array($order->status, ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi']))
+                        <div class="rounded-xl border border-[#E8E4DC] bg-[#FAF7F2] p-4 text-xs font-semibold text-stone-600">
+                            Pesanan masih menunggu pembayaran. Verifikasi pembayaran terlebih dahulu sebelum memasukkan nomor resi &amp; menandai Dikirim.
+                        </div>
+                    @else
+                        <form action="{{ route('admin.orders.update-pengiriman', $order) }}" method="POST" class="space-y-4 pt-1">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="status_pengiriman" value="Dikirim">
 
-                        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E1B18] py-3 text-xs font-bold text-white shadow-xs hover:bg-black transition">
-                            <svg class="w-4 h-4 text-[#C59A53]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 17a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4zM3 9h11v8H3V9zm11 3h4l3 3v2h-7v-5z" />
-                            </svg>
-                            <span>Simpan Resi &amp; Tandai Dikirim</span>
-                        </button>
-                    </form>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+                                    PILIHAN EKSPEDISI / KURIR
+                                </label>
+                                <select name="ekspedisi" class="w-full rounded-xl border border-[#E8E4DC] bg-[#FAF7F2]/40 px-3.5 py-2.5 text-xs font-semibold text-[#1E1B18] focus:border-[#C59A53] focus:outline-none shadow-2xs">
+                                    <option value="JNE Reguler" {{ str_contains(strtolower($order->pengiriman->ekspedisi ?? ''), 'jne') ? 'selected' : '' }}>JNE Express (Reguler / OKE / YES)</option>
+                                    <option value="POS Reguler" {{ str_contains(strtolower($order->pengiriman->ekspedisi ?? ''), 'pos') ? 'selected' : '' }}>POS Indonesia (Pos Reguler / Kilat Khusus)</option>
+                                    <option value="TIKI Reguler" {{ str_contains(strtolower($order->pengiriman->ekspedisi ?? ''), 'tiki') ? 'selected' : '' }}>TIKI (Reguler / ONS)</option>
+                                    <option value="{{ $order->pengiriman->ekspedisi ?? 'JNE Reguler' }}" selected>{{ $order->pengiriman->ekspedisi ?? 'JNE Reguler' }}</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+                                    NOMOR RESI / AWB PENGIRIMAN
+                                </label>
+                                <input type="text" name="no_resi" value="{{ old('no_resi', $order->tracking_number) }}"
+                                       placeholder="Masukkan nomor resi resmi pengiriman..."
+                                       class="w-full rounded-xl border border-[#E8E4DC] bg-[#FAF7F2]/40 px-3.5 py-2.5 text-xs font-mono font-bold text-[#1E1B18] placeholder:text-stone-400 focus:border-[#C59A53] focus:outline-none focus:ring-1 focus:ring-[#C59A53]/30 shadow-2xs">
+                            </div>
+
+                            <label class="flex items-center gap-2 text-xs text-stone-600 cursor-pointer">
+                                <input type="checkbox" name="notify_wa" value="1" checked class="rounded border-[#E8E4DC] text-[#1E1B18] focus:ring-0">
+                                <span>Kirim notifikasi nomor resi otomatis ke WhatsApp pembeli</span>
+                            </label>
+
+                            <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E1B18] py-3 text-xs font-bold text-white shadow-xs hover:bg-black transition">
+                                <svg class="w-4 h-4 text-[#C59A53]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 17a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4zM3 9h11v8H3V9zm11 3h4l3 3v2h-7v-5z" />
+                                </svg>
+                                <span>Simpan Resi &amp; Tandai Dikirim</span>
+                            </button>
+                        </form>
+                    @endif
                 </div>
             </div>
         </div>
