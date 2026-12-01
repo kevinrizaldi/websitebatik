@@ -32,6 +32,17 @@ class Address extends Model
         'latitude',
         'longitude',
         'is_utama',
+        // English compatibility aliases (mapped via mutators):
+        'user_id',
+        'label',
+        'recipient_name',
+        'phone',
+        'full_address',
+        'city',
+        'province',
+        'district',
+        'postal_code',
+        'is_primary',
     ];
 
     protected $casts = [

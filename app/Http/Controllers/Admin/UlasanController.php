@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\Review;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,6 +27,11 @@ class UlasanController extends Controller
         // Filter rating bintang
         if ($request->filled('rating')) {
             $query->where('rating', $request->rating);
+        }
+
+        // Filter per produk
+        if ($request->filled('produk_id')) {
+            $query->where('produk_id', $request->integer('produk_id'));
         }
 
         // Pencarian nama pelanggan, komentar, nama produk, atau SKU produk
@@ -63,7 +69,9 @@ class UlasanController extends Controller
             'bintang_5' => $bintang5Count,
         ];
 
-        return view('admin.ulasans.index', compact('ulasans', 'counts'));
+        $produks = Product::query()->orderBy('nama')->get();
+
+        return view('admin.ulasans.index', compact('ulasans', 'counts', 'produks'));
     }
 
     /**

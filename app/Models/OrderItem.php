@@ -21,6 +21,13 @@ class OrderItem extends Model
         'harga',
         'jumlah',
         'subtotal',
+        // Compatibility aliases (mapped via mutators):
+        'order_id',
+        'product_id',
+        'product_name',
+        'produk_name',
+        'price',
+        'quantity',
     ];
 
     protected $casts = [

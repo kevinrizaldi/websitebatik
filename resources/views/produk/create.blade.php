@@ -509,19 +509,7 @@
 
 
                         {{-- Panduan Ukuran Produk --}}
-                        <div x-show="!isKain" x-transition>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-bold text-[#1E1B18]">
-                                    Panduan Ukuran Produk <span class="text-stone-400 font-normal">(Size Guide)</span>
-                                </label>
-                            </div>
-                            <textarea name="panduan_ukuran"
-                                      rows="3"
-                                      maxlength="1000"
-                                      placeholder="Contoh rincian dimensi (lingkar dada, panjang baju, panjang lengan):&#10;S: LD 104 cm, PB 72 cm, PL 60 cm&#10;M: LD 108 cm, PB 74 cm, PL 61 cm&#10;L: LD 112 cm, PB 76 cm, PL 62 cm&#10;XL: LD 116 cm, PB 78 cm, PL 63 cm&#10;XXL: LD 120 cm, PB 80 cm, PL 64 cm"
-                                      class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] placeholder-[#9C948A] focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition leading-relaxed">{{ old('panduan_ukuran') }}</textarea>
-                            <p class="text-[10px] text-stone-400 mt-1">Panduan ini akan ditampilkan saat pembeli menekan tombol &ldquo;Panduan Ukuran&rdquo; di etalase toko.</p>
-                        </div>
+                        @include('produk.partials.panduan-ukuran-table', ['initialGuide' => old('panduan_ukuran')])
                     </div>
 
                     {{-- Card 3: Deskripsi Produk --}}
@@ -541,23 +529,6 @@
                                   maxlength="255"
                                   placeholder="Tuliskan deskripsi lengkap mengenai produk batik ini..."
                                   class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] leading-relaxed placeholder-[#9C948A] focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">{{ old('deskripsi') }}</textarea>
-                    </div>
-
-                    {{-- Card 4: Status Tampilan Produk --}}
-                    <div class="bg-white rounded-2xl border border-[#ECE5D8] p-5 sm:p-6 shadow-xs space-y-3">
-                        <h3 class="font-bold text-sm text-[#1E1B18]">Status Tampilan Produk</h3>
-
-                        <div class="grid grid-cols-1 gap-4">
-                            <label class="flex items-start gap-3 p-3.5 rounded-xl border border-[#D9D0C5] bg-[#FAF7F2] hover:bg-white cursor-pointer transition">
-                                <input type="radio" name="publish_mode" value="publish" checked class="mt-0.5 text-[#1E1B18] focus:ring-[#8C6D58]">
-                                <div>
-                                    <div class="font-bold text-xs text-[#1E1B18]">Langsung Tampilkan di Katalog</div>
-                                    <p class="text-[10px] text-[#7A7269] mt-0.5 leading-normal">
-                                        Produk langsung dapat dilihat dan dibeli oleh pelanggan di website.
-                                    </p>
-                                </div>
-                            </label>
-                        </div>
                     </div>
 
                     {{-- Card 5: Opsi Produk Utama (Unggulan) --}}

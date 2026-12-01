@@ -27,9 +27,9 @@ class OrderController extends Controller
         'Belum Dibayar' => ['Menunggu Pembayaran', 'Menunggu Diproses', 'Diproses', 'Dibatalkan'],
         'Menunggu Konfirmasi' => ['Menunggu Pembayaran', 'Menunggu Diproses', 'Diproses', 'Dibatalkan'],
         'Menunggu Verifikasi' => ['Menunggu Diproses', 'Diproses', 'Sudah Dibayar', 'Dibatalkan'],
-        'Menunggu Diproses' => ['Diproses', 'Dibatalkan'],
-        'Sudah Dibayar' => ['Menunggu Diproses', 'Diproses', 'Dibatalkan'],
-        'Diproses' => ['Dikirim', 'Dibatalkan'],
+        'Menunggu Diproses' => ['Diproses'],
+        'Sudah Dibayar' => ['Menunggu Diproses', 'Diproses'],
+        'Diproses' => ['Dikirim'],
         'Dikirim' => ['Selesai'],
         'Selesai' => [],
         'Batal' => [],
@@ -242,13 +242,17 @@ class OrderController extends Controller
                 default => 'Menunggu Pengiriman',
             };
 
+            $shipmentData = [
+                'no_resi' => $payload['tracking_number'] ?? $order->tracking_number,
+                'status_pengiriman' => $pengirimanStatus,
+            ];
+            if ($newStatus === 'Dikirim') {
+                $shipmentData['tanggal_kirim'] = now();
+            }
+
             Shipment::updateOrCreate(
                 ['pesanan_id' => $order->id_pesanan],
-                [
-                    'no_resi' => $payload['no_resi'] ?? $order->no_resi,
-                    'status_pengiriman' => $pengirimanStatus,
-                    'tanggal_kirim' => $newStatus === 'Dikirim' ? now() : null,
-                ]
+                $shipmentData
             );
 
             if ($order->user) {

@@ -53,7 +53,7 @@
                             <span class="text-[11px] text-[#7A7269] font-medium ml-1">{{ $counts['all'] }} total ulasan</span>
                         </div>
                         <div class="w-full bg-[#F3EDE6] h-1.5 rounded-full mt-3 overflow-hidden">
-                            <div class="bg-amber-500 h-full rounded-full" style="width: 96%"></div>
+                            <div class="bg-amber-500 h-full rounded-full" style="width: {{ min(100, max(0, round((($counts['avg_rating'] ?? 0) / 5) * 100))) }}%"></div>
                         </div>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 shrink-0">
@@ -64,19 +64,21 @@
                 </div>
             </div>
 
-            {{-- Card 2: Ulasan Terverifikasi --}}
+            {{-- Card 2: Ulasan Pelanggan Terdaftar --}}
             <div class="bg-white rounded-2xl border border-[#ECE5D8] p-5 shadow-xs relative overflow-hidden">
                 <div class="flex items-start justify-between">
                     <div>
-                        <p class="text-[10px] font-bold tracking-wider uppercase text-[#8C827A]">Ulasan Terverifikasi</p>
+                        <p class="text-[10px] font-bold tracking-wider uppercase text-[#8C827A]">Ulasan Pembeli Terdaftar</p>
                         <h3 class="text-2xl sm:text-3xl font-bold text-[#1E1B18] mt-2 font-serif">
                             {{ $counts['verified_count'] }} <span class="text-base font-sans font-normal text-[#7A7269]">Ulasan</span>
                         </h3>
                         <div class="flex items-center gap-2 mt-3 text-xs">
-                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-[10px]">98.1%</span>
-                            <span class="text-[#5A544E] text-[11px]">Pembeli sah &amp; riil</span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-[10px]">
+                                {{ ($counts['all'] ?? 0) > 0 ? number_format((($counts['verified_count'] ?? 0) / $counts['all']) * 100, 1) : '0.0' }}%
+                            </span>
+                            <span class="text-[#5A544E] text-[11px]">Dari total ulasan</span>
                         </div>
-                        <p class="text-[10px] text-[#8C827A] mt-2">Ulasan terverifikasi</p>
+                        <p class="text-[10px] text-[#8C827A] mt-2">Memiliki akun atau riwayat pesanan</p>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
                         <svg class="w-5 h-5 fill-none" stroke="currentColor" viewBox="0 0 24 24">
@@ -95,10 +97,12 @@
                             {{ $counts['bintang_5'] ?? 0 }} <span class="text-base font-sans font-normal text-[#D9A694]">Ulasan</span>
                         </h3>
                         <div class="flex items-center gap-2 mt-3 text-xs">
-                            <span class="px-2 py-0.5 rounded-full bg-[#5A291E] text-[#FFC4B2] font-semibold text-[10px]">Paling Puas</span>
-                            <span class="text-[#D9A694] text-[11px]">Rating sempurna</span>
+                            <span class="px-2 py-0.5 rounded-full bg-[#5A291E] text-[#FFC4B2] font-semibold text-[10px]">
+                                {{ ($counts['all'] ?? 0) > 0 ? number_format((($counts['bintang_5'] ?? 0) / $counts['all']) * 100, 1) : '0.0' }}%
+                            </span>
+                            <span class="text-[#D9A694] text-[11px]">Dari total ulasan</span>
                         </div>
-                        <p class="text-[10px] text-[#D9A694] mt-2">Kepuasan tertinggi pelanggan</p>
+                        <p class="text-[10px] text-[#D9A694] mt-2">Pelanggan sangat puas</p>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-[#5A291E] flex items-center justify-center text-[#FFC4B2] shrink-0">
                         <svg class="w-5 h-5 fill-current text-amber-400" viewBox="0 0 20 20">
@@ -126,10 +130,31 @@
                            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] placeholder-[#9C948A] focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                 </div>
 
+                {{-- Product Filter --}}
+                <div class="w-full md:w-44 shrink-0">
+                    <select name="produk_id" onchange="this.form.submit()" class="w-full py-2.5 px-3 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] font-medium focus:outline-none focus:ring-2 focus:ring-[#8C6D58]">
+                        <option value="">Semua Produk</option>
+                        @foreach ($produks as $p)
+                            <option value="{{ $p->getKey() }}" {{ (string) request('produk_id') === (string) $p->getKey() ? 'selected' : '' }}>
+                                {{ \Illuminate\Support\Str::limit($p->nama, 26) }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                {{-- Status Filter --}}
+                <div class="w-full md:w-40 shrink-0">
+                    <select name="status" onchange="this.form.submit()" class="w-full py-2.5 px-3 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] font-medium focus:outline-none focus:ring-2 focus:ring-[#8C6D58]">
+                        <option value="">Semua Status ({{ $counts['all'] ?? 0 }})</option>
+                        <option value="Disetujui" {{ request('status') === 'Disetujui' ? 'selected' : '' }}>Dipublikasikan ({{ $counts['disetujui'] ?? 0 }})</option>
+                        <option value="Ditolak" {{ request('status') === 'Ditolak' ? 'selected' : '' }}>Disembunyikan ({{ $counts['ditolak'] ?? 0 }})</option>
+                    </select>
+                </div>
+
                 {{-- Rating Filter --}}
-                <div class="w-full md:w-48">
+                <div class="w-full md:w-36 shrink-0">
                     <select name="rating" onchange="this.form.submit()" class="w-full py-2.5 px-3 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] font-medium focus:outline-none focus:ring-2 focus:ring-[#8C6D58]">
-                        <option value="">Semua Rating (5.0 - 1.0)</option>
+                        <option value="">Semua Rating</option>
                         <option value="5" {{ request('rating') == '5' ? 'selected' : '' }}>Bintang 5 (5.0)</option>
                         <option value="4" {{ request('rating') == '4' ? 'selected' : '' }}>Bintang 4 (4.0)</option>
                         <option value="3" {{ request('rating') == '3' ? 'selected' : '' }}>Bintang 3 (3.0)</option>
@@ -163,13 +188,6 @@
                                 <div class="flex-1">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <h4 class="font-bold text-sm text-[#1E1B18]">{{ $ulasan->customer_name }}</h4>
-                                        <span class="text-xs text-[#8C827A]">• {{ $ulasan->user->alamat ?? 'Jakarta Selatan' }}</span>
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                            <svg class="w-3 h-3 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                                            </svg>
-                                            Pembeli Terverifikasi
-                                        </span>
                                     </div>
 
                                     {{-- Product info tag --}}

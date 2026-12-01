@@ -104,108 +104,83 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {{-- ==================== LEFT COLUMN (7 / 12) ==================== --}}
             <div class="lg:col-span-7 space-y-6">
-                {{-- 1. VERIFIKASI & STATUS PEMBAYARAN MIDTRANS --}}
+                @php
+                    $adminStep = match(true) {
+                        in_array($order->status, ['Dibatalkan', 'Batal'], true) => 0,
+                        in_array($order->status, ['Dikirim', 'Selesai'], true) => 4,
+                        in_array($order->status, ['Diproses', 'Sudah Dibayar'], true) => 3,
+                        $order->status === 'Menunggu Diproses' => 2,
+                        default => 1,
+                    };
+                    $stepsList = [
+                        1 => 'Pembayaran',
+                        2 => 'Siapkan Pesanan',
+                        3 => 'Kemas & Input Resi',
+                        4 => 'Dikirim / Selesai',
+                    ];
+                @endphp
+
+                {{-- 1. PANEL AKSI & STATUS PESANAN BERTAHAP (FOKUS KERJA ADMIN) --}}
                 <div class="rounded-2xl border border-[#EFECE6] bg-white p-5 sm:p-6 shadow-2xs space-y-5">
                     <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2.5">
-                            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FAF0E4] text-[#A86544] text-xs">
-                                
-                            </span>
-                            <div>
-                                <h3 class="text-sm font-bold text-[#1E1B18]">Status Pembayaran Gateway Midtrans</h3>
-                                <p class="text-[11px] text-stone-400">Status pembayaran otomatis via Midtrans.</p>
-                            </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-[#1E1B18]">Tahapan &amp; Aksi Admin</h3>
+                            <p class="text-[11px] text-stone-400">Ikuti tahapan berurutan dari kiri ke kanan.</p>
                         </div>
-                        <span class="rounded bg-[#FAF0E4] px-2.5 py-1 text-[10px] font-extrabold uppercase text-[#8C5E28]">
-                            {{ strtoupper($order->payment_method ?? ($order->payment?->payment_type ? 'MIDTRANS '.strtoupper($order->payment->payment_type) : 'MIDTRANS SNAP')) }}
+                        <span class="rounded-full border border-[#E8E4DC] bg-[#FAF7F2] px-3 py-1 text-[11px] font-bold text-[#1E1B18]">
+                            {{ $order->status }}
                         </span>
                     </div>
 
-                    {{-- 3 Info Columns --}}
-                    <div class="grid grid-cols-3 gap-3 rounded-xl bg-[#FAF7F2] p-3.5 text-xs">
-                        <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">ID TRANSAKSI MIDTRANS</span>
-                            <p class="mt-1 font-bold text-[#1E1B18] font-mono truncate" title="{{ $order->midtrans_order_id ?? $order->payment?->midtrans_order_id ?? 'MIDTRANS-'.$order->code }}">
-                                {{ $order->midtrans_order_id ?? $order->payment?->midtrans_order_id ?? 'MIDTRANS-'.$order->code }}
-                            </p>
-                            <p class="text-[10px] text-stone-400 font-mono truncate">ID: {{ $order->transaction_id ?? $order->payment?->transaction_id ?? 'TRX-'.substr(md5($order->code), 0, 10) }}</p>
-                        </div>
-                        <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">TOTAL TAGIHAN GATEWAY</span>
-                            <p class="mt-1 font-extrabold text-[#1E1B18]">Rp {{ number_format($order->total_price, 0, ',', '.') }}</p>
-                            <p class="text-[10px] text-[#A86544] font-semibold truncate">Kanal: {{ $order->payment_type ?? $order->payment?->payment_type ?? $order->payment_method ?? 'Midtrans Snap' }}</p>
-                        </div>
-                        <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">STATUS &amp; WAKTU TRANSAKSI</span>
-                            <p class="mt-1 font-bold text-[#1E1B18]">
-                                @if (in_array($order->status, ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai']))
-                                    <span class="text-emerald-700 font-bold">● Settlement (Lunas)</span>
-                                @elseif (in_array($order->status, ['Batal', 'Dibatalkan']))
-                                    <span class="text-rose-700 font-bold">● Expired / Batal</span>
-                                @else
-                                    <span class="text-[#A86544] font-bold">● Pending (Menunggu)</span>
-                                @endif
-                            </p>
-                            <p class="text-[10px] text-stone-400">{{ ($order->paid_at ?? $order->created_at)->format('d M Y, H:i') }} WIB</p>
-                        </div>
-                    </div>
-
-                    {{-- Preview Box Midtrans Transaction Status --}}
-                    <div class="rounded-xl border border-[#EFECE6] bg-[#FAF7F2]/60 p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="h-12 w-12 shrink-0 rounded-xl border border-[#E8E4DC] bg-white shadow-2xs flex items-center justify-center text-center p-2 text-xl text-[#A86544]">
-                                
-                            </div>
-                            <div class="min-w-0 text-xs">
-                                <div class="flex items-center gap-2">
-                                    <p class="font-bold text-[#1E1B18] truncate">
-                                        Midtrans Snap Payment Integration
-                                    </p>
-                                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-extrabold">
-                                        Webhook Secure
+                    {{-- 4-Step Progress Indicator --}}
+                    @if ($adminStep > 0)
+                        <div class="grid grid-cols-4 gap-2 pt-1">
+                            @foreach ($stepsList as $stepNum => $stepTitle)
+                                @php
+                                    $isDone = $adminStep > $stepNum || ($stepNum === 4 && $order->status === 'Selesai');
+                                    $isCurrent = $adminStep === $stepNum && ! ($stepNum === 4 && $order->status === 'Selesai');
+                                @endphp
+                                <div class="flex flex-col items-center text-center gap-1.5">
+                                    <div class="w-full flex items-center">
+                                        <div class="h-1 flex-1 rounded-full {{ $stepNum === 1 ? 'bg-transparent' : ($adminStep >= $stepNum ? 'bg-[#1E1B18]' : 'bg-[#EFECE6]') }}"></div>
+                                        <div class="h-7 w-7 shrink-0 rounded-full flex items-center justify-center text-[11px] font-bold border transition
+                                            {{ $isDone ? 'bg-emerald-600 border-emerald-600 text-white' : ($isCurrent ? 'bg-[#1E1B18] border-[#1E1B18] text-[#C59A53] ring-4 ring-[#FAF0E4]' : 'bg-[#FAF7F2] border-[#E8E4DC] text-stone-400') }}">
+                                            @if ($isDone)
+                                                ✓
+                                            @else
+                                                {{ $stepNum }}
+                                            @endif
+                                        </div>
+                                        <div class="h-1 flex-1 rounded-full {{ $stepNum === 4 ? 'bg-transparent' : ($adminStep > $stepNum ? 'bg-[#1E1B18]' : 'bg-[#EFECE6]') }}"></div>
+                                    </div>
+                                    <span class="text-[10px] leading-tight {{ $isCurrent ? 'font-bold text-[#1E1B18]' : ($isDone ? 'font-semibold text-emerald-700' : 'text-stone-400') }}">
+                                        {{ $stepTitle }}
                                     </span>
                                 </div>
-                                <p class="text-[11px] text-stone-400 mt-0.5">
-                                    Token Snap: <span class="font-mono">{{ substr((string)($order->snap_token ?? $order->payment?->snap_token ?? 'MIDTRANS-TOKEN-AVAILABLE'), 0, 24) }}...</span>
-                                </p>
-                            </div>
+                            @endforeach
                         </div>
+                    @endif
 
-                        {{-- Sync Button --}}
-                        <form action="{{ route('admin.orders.sync-payment', $order) }}" method="POST" class="shrink-0">
-                            @csrf
-                            <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1E1B18] text-white text-xs font-semibold hover:bg-black transition shadow-xs">
-                                <svg class="w-3.5 h-3.5 text-[#C59A53]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                                </svg>
-                                <span>Sinkronisasi Midtrans</span>
-                            </button>
-                        </form>
-                    </div>
-
-                    {{-- Action Buttons: Setujui / Tolak --}}
                     @if ($order->cancel_requested_at)
-                        <div class="rounded-xl border border-[#FFCDD2] bg-[#FFEBEE] p-3 text-xs text-[#C62828] space-y-1 mb-2">
+                        <div class="rounded-xl border border-[#FFCDD2] bg-[#FFEBEE] p-3 text-xs text-[#C62828] space-y-1">
                             <strong>Permintaan pembatalan dari customer</strong>
                             <span class="block text-[11px]">Diajukan {{ $order->cancel_requested_at->diffForHumans() }} — stok dikembalikan bila disetujui.</span>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                            {{-- Form Setujui Pembatalan --}}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                             <form action="{{ route('admin.orders.cancel', $order) }}" method="POST" onsubmit="return confirm('Setujui pembatalan pesanan ini? Stok akan dikembalikan dan refund diproses manual.')">
                                 @csrf
                                 @method('PATCH')
                                 <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#C62828] py-3 text-xs font-bold text-white shadow-xs hover:bg-[#B71C1C] transition">
-                                    <svg class="w-4 h-4 inline-block text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                    <svg class="w-4 h-4 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                                     <span>Setujui Pembatalan</span>
                                 </button>
                             </form>
 
-                            {{-- Form Tolak Pembatalan --}}
                             <form action="{{ route('admin.orders.reject-cancellation', $order) }}" method="POST">
                                 @csrf
                                 @method('PATCH')
                                 <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 py-3 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition">
-                                    <svg class="w-4 h-4 inline-block text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                    <svg class="w-4 h-4 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                     <span>Tolak Pembatalan</span>
                                 </button>
                             </form>
@@ -213,57 +188,104 @@
                     @elseif ($order->status === 'Menunggu Diproses')
                         <div class="rounded-xl bg-blue-50 border border-blue-200 p-4 text-xs space-y-3">
                             <div class="flex items-center gap-2 text-blue-900 font-bold">
-                                
-                                <span>Pembayaran Terverifikasi (Lunas). Pesanan sedang menunggu diproses oleh toko.</span>
+                                <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>Pembayaran Terverifikasi (Lunas). Pesanan siap disiapkan dan dikemas oleh toko.</span>
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                                <form action="{{ route('admin.orders.update-status', $order) }}" method="POST">
-                                    @csrf
-                                    @method('PATCH')
-                                    <input type="hidden" name="status" value="Diproses">
-                                    <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E1B18] py-3 text-xs font-bold text-white shadow-xs hover:bg-black transition">
-                                        
-                                        <span>Proses Pesanan (Mulai Siapkan Batik)</span>
-                                    </button>
-                                </form>
-
-                                <form action="{{ route('admin.orders.cancel', $order) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan ini? Stok akan dikembalikan.')">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#C62828] py-3 text-xs font-bold text-white shadow-xs hover:bg-[#B71C1C] transition">
-                                        <svg class="w-4 h-4 inline-block text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                                        <span>Batalkan Pesanan</span>
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    @elseif (in_array($order->status, ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi']))
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                            {{-- Form Setujui --}}
                             <form action="{{ route('admin.orders.update-status', $order) }}" method="POST">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="Diproses">
                                 <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E1B18] py-3 text-xs font-bold text-white shadow-xs hover:bg-black transition">
-                                    <svg class="w-4 h-4 inline-block text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                    <span>Verifikasi &amp; Tandai Lunas (Diproses)</span>
+                                    <span>Proses Pesanan (Mulai Siapkan Batik)</span>
                                 </button>
                             </form>
-
-                            {{-- Form Tolak --}}
+                        </div>
+                    @elseif (in_array($order->status, ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi']))
+                        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 font-medium space-y-1">
+                            <p class="font-bold">Menunggu pelanggan menyelesaikan pembayaran via Midtrans.</p>
+                            <p class="text-[11px] text-amber-800/90">Status akan otomatis berpindah ke <strong>Menunggu Diproses</strong> setelah pembayaran terkonfirmasi oleh Midtrans.</p>
+                        </div>
+                        <div class="pt-1">
                             <form action="{{ route('admin.orders.cancel', $order) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan ini?')">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#C62828] py-3 text-xs font-bold text-white shadow-xs hover:bg-[#B71C1C] transition">
-                                    <svg class="w-4 h-4 inline-block text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#C62828] py-2.5 px-4 text-xs font-bold text-white shadow-xs hover:bg-[#B71C1C] transition">
+                                    <svg class="w-4 h-4 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                     <span>Batalkan Pesanan (Expire)</span>
+                                </button>
+                            </form>
+                        </div>
+                    @elseif ($order->status === 'Diproses')
+                        <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-4 space-y-4">
+                            <div class="text-xs text-indigo-900 font-semibold flex items-center gap-2">
+                                <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                                <span>Pesanan sedang dikemas. Masukkan nomor resi pengiriman di bawah ini untuk menandai pesanan <strong>Dikirim</strong>.</span>
+                            </div>
+
+                            <form action="{{ route('admin.orders.update-pengiriman', $order) }}" method="POST" class="space-y-3">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="status_pengiriman" value="Dikirim">
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    @php
+                                        $ekspedisiCustomer = $order->pengiriman->ekspedisi ?? 'JNE Reguler';
+                                    @endphp
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1">
+                                            EKSPEDISI / KURIR (PILIHAN CUSTOMER)
+                                        </label>
+                                        <input type="hidden" name="ekspedisi" value="{{ $ekspedisiCustomer }}">
+                                        <div class="w-full rounded-xl border border-[#E8E4DC] bg-[#FAF7F2] px-3 py-2.5 text-xs font-bold text-[#1E1B18] flex items-center justify-between">
+                                            <span>{{ $ekspedisiCustomer }}</span>
+                                            <span class="text-[10px] font-semibold text-stone-400">Otomatis</span>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1">
+                                            NOMOR RESI / AWB
+                                        </label>
+                                        <input type="text" name="no_resi" value="{{ old('no_resi', $order->tracking_number) }}"
+                                               maxlength="30"
+                                               oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9\-]/g, '')"
+                                               placeholder="Masukkan nomor resi..."
+                                               class="w-full rounded-xl border border-[#E8E4DC] bg-white px-3 py-2.5 text-xs font-mono font-bold text-[#1E1B18] placeholder:text-stone-400 focus:border-[#C59A53] focus:outline-none focus:ring-1 focus:ring-[#C59A53]/30 shadow-2xs">
+                                    </div>
+                                </div>
+
+                                <p class="text-[11px] text-stone-500">
+                                    Notifikasi nomor resi akan otomatis dikirim ke akun website &amp; aplikasi mobile pembeli.
+                                </p>
+
+                                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E1B18] py-3 text-xs font-bold text-white shadow-xs hover:bg-black transition">
+                                    <svg class="w-4 h-4 text-[#C59A53]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 17a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4zM3 9h11v8H3V9zm11 3h4l3 3v2h-7v-5z" />
+                                    </svg>
+                                    <span>Simpan Resi &amp; Tandai Dikirim</span>
+                                </button>
+                            </form>
+                        </div>
+                    @elseif ($order->status === 'Dikirim')
+                        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-3 text-xs">
+                            <div class="flex items-center gap-2 text-emerald-800 font-semibold">
+                                <svg class="w-4 h-4 inline-block text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span>Pesanan sedang dalam pengiriman. Menunggu konfirmasi diterima dari pembeli (otomatis selesai setelah 7 hari).</span>
+                            </div>
+                            <form action="{{ route('admin.orders.update-status', $order) }}" method="POST" onsubmit="return confirm('Pastikan paket sudah benar-benar diterima pembeli menurut pelacakan kurir. Tandai pesanan sebagai Selesai?')">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="status" value="Selesai">
+                                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E1B18] py-2.5 px-4 text-xs font-bold text-white shadow-xs hover:bg-black transition">
+                                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                    <span>Tandai Selesai (Sudah Diterima)</span>
                                 </button>
                             </form>
                         </div>
                     @else
                         <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800 flex items-center gap-2 font-semibold">
-                            <svg class="w-4 h-4 inline-block text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                            <span>Pembayaran pesanan ini telah terverifikasi otomatis oleh gateway Midtrans dengan status pesanan: <strong>{{ $order->status }}</strong>.</span>
+                            <svg class="w-4 h-4 inline-block text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <span>Status pesanan saat ini: <strong>{{ $order->status }}</strong>.</span>
                         </div>
                     @endif
                 </div>
@@ -352,7 +374,6 @@
                         </div>
                         <div class="flex justify-between text-stone-500">
                             <span class="flex items-center gap-1.5">
-                                
                                 <span>Ongkos Kirim ({{ $order->pengiriman->ekspedisi ?? $order->shipment->courier ?? 'RajaOngkir' }})</span>
                             </span>
                             <span class="font-semibold text-stone-800">
@@ -363,12 +384,70 @@
                         <div class="pt-3 border-t border-[#EFECE6] flex justify-between items-baseline">
                             <div>
                                 <p class="text-xs font-bold uppercase tracking-wider text-[#1E1B18]">Total Tagihan Pesanan</p>
-                                <p class="text-[10px] text-stone-400">Status Pembayaran: {{ $order->status }}</p>
+                                <p class="text-[10px] text-stone-400">Status Pesanan: {{ $order->status }}</p>
                             </div>
                             <p class="font-serif text-xl sm:text-2xl font-extrabold text-[#1E1B18]">
                                 Rp {{ number_format($order->total_price, 0, ',', '.') }}
                             </p>
                         </div>
+                    </div>
+                </div>
+
+                {{-- 3. DETAIL TEKNIS PEMBAYARAN MIDTRANS (TERPISAH & RINGKAS) --}}
+                <div x-data="{ openGateway: false }" class="rounded-2xl border border-[#EFECE6] bg-white p-5 sm:p-6 shadow-2xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-[#1E1B18]">Detail Gateway Midtrans</h3>
+                            <p class="text-[11px] text-stone-400">
+                                @if (in_array($order->status, ['Menunggu Diproses', 'Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai']) || $order->payment_status === 'paid')
+                                    <span class="text-emerald-700 font-bold">● Settlement (Lunas)</span>
+                                @elseif (in_array($order->status, ['Batal', 'Dibatalkan']))
+                                    <span class="text-rose-700 font-bold">● Expired / Batal</span>
+                                @else
+                                    <span class="text-[#A86544] font-bold">● Pending (Menunggu)</span>
+                                @endif
+                                • {{ strtoupper($order->payment_method ?? ($order->payment?->payment_type ? 'MIDTRANS '.strtoupper($order->payment->payment_type) : 'MIDTRANS SNAP')) }}
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <form action="{{ route('admin.orders.sync-payment', $order) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1E1B18] text-white text-xs font-semibold hover:bg-black transition shadow-xs">
+                                    <svg class="w-3.5 h-3.5 text-[#C59A53]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                    </svg>
+                                    <span>Sinkronisasi Midtrans</span>
+                                </button>
+                            </form>
+                            <button type="button" @click="openGateway = !openGateway" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#E8E4DC] bg-[#FAF7F2] text-xs font-semibold text-[#1E1B18] hover:bg-[#EFECE6] transition">
+                                <span x-text="openGateway ? 'Sembunyikan' : 'Detail Teknis'">Detail Teknis</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div x-show="openGateway" x-cloak class="space-y-3 pt-2 border-t border-[#EFECE6]">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-[#FAF7F2] p-3.5 text-xs">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">ID TRANSAKSI MIDTRANS</span>
+                                <p class="mt-1 font-bold text-[#1E1B18] font-mono truncate" title="{{ $order->midtrans_order_id ?? $order->payment?->midtrans_order_id ?? 'MIDTRANS-'.$order->code }}">
+                                    {{ $order->midtrans_order_id ?? $order->payment?->midtrans_order_id ?? 'MIDTRANS-'.$order->code }}
+                                </p>
+                                <p class="text-[10px] text-stone-400 font-mono truncate">ID: {{ $order->transaction_id ?? $order->payment?->transaction_id ?? 'TRX-'.substr(md5($order->code), 0, 10) }}</p>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">TOTAL TAGIHAN GATEWAY</span>
+                                <p class="mt-1 font-extrabold text-[#1E1B18]">Rp {{ number_format($order->total_price, 0, ',', '.') }}</p>
+                                <p class="text-[10px] text-[#A86544] font-semibold truncate">Kanal: {{ $order->payment_type ?? $order->payment?->payment_type ?? $order->payment_method ?? 'Midtrans Snap' }}</p>
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">WAKTU TRANSAKSI</span>
+                                <p class="mt-1 font-bold text-[#1E1B18]">{{ ($order->paid_at ?? $order->created_at)->format('d M Y, H:i') }} WIB</p>
+                                <p class="text-[10px] text-emerald-700 font-semibold">Webhook Secure</p>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-stone-400 font-mono">
+                            Token Snap: {{ substr((string)($order->snap_token ?? $order->payment?->snap_token ?? 'MIDTRANS-TOKEN-AVAILABLE'), 0, 24) }}...
+                        </p>
                     </div>
                 </div>
 
@@ -595,49 +674,16 @@
                         </div>
                     @elseif (in_array($order->status, ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi']))
                         <div class="rounded-xl border border-[#E8E4DC] bg-[#FAF7F2] p-4 text-xs font-semibold text-stone-600">
-                            Pesanan masih menunggu pembayaran. Verifikasi pembayaran terlebih dahulu sebelum memasukkan nomor resi &amp; menandai Dikirim.
+                            <strong>Tahap 1:</strong> Pesanan masih menunggu pembayaran. Selesaikan verifikasi pembayaran terlebih dahulu.
+                        </div>
+                    @elseif ($order->status === 'Menunggu Diproses')
+                        <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-4 text-xs font-semibold text-blue-900">
+                            <strong>Tahap 2:</strong> Klik <strong>Proses Pesanan (Mulai Siapkan Batik)</strong> di panel <em>Tahapan &amp; Aksi Admin</em> terlebih dahulu.
                         </div>
                     @else
-                        <form action="{{ route('admin.orders.update-pengiriman', $order) }}" method="POST" class="space-y-4 pt-1">
-                            @csrf
-                            @method('PATCH')
-                            <input type="hidden" name="status_pengiriman" value="Dikirim">
-
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
-                                    PILIHAN EKSPEDISI / KURIR
-                                </label>
-                                <select name="ekspedisi" class="w-full rounded-xl border border-[#E8E4DC] bg-[#FAF7F2]/40 px-3.5 py-2.5 text-xs font-semibold text-[#1E1B18] focus:border-[#C59A53] focus:outline-none shadow-2xs">
-                                    <option value="JNE Reguler" {{ str_contains(strtolower($order->pengiriman->ekspedisi ?? ''), 'jne') ? 'selected' : '' }}>JNE Express (Reguler / OKE / YES)</option>
-                                    <option value="POS Reguler" {{ str_contains(strtolower($order->pengiriman->ekspedisi ?? ''), 'pos') ? 'selected' : '' }}>POS Indonesia (Pos Reguler / Kilat Khusus)</option>
-                                    <option value="TIKI Reguler" {{ str_contains(strtolower($order->pengiriman->ekspedisi ?? ''), 'tiki') ? 'selected' : '' }}>TIKI (Reguler / ONS)</option>
-                                    <option value="{{ $order->pengiriman->ekspedisi ?? 'JNE Reguler' }}" selected>{{ $order->pengiriman->ekspedisi ?? 'JNE Reguler' }}</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
-                                    NOMOR RESI / AWB PENGIRIMAN
-                                </label>
-                                <input type="text" name="no_resi" value="{{ old('no_resi', $order->tracking_number) }}"
-                                       maxlength="30"
-                                       oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9\-]/g, '')"
-                                       placeholder="Masukkan nomor resi resmi pengiriman..."
-                                       class="w-full rounded-xl border border-[#E8E4DC] bg-[#FAF7F2]/40 px-3.5 py-2.5 text-xs font-mono font-bold text-[#1E1B18] placeholder:text-stone-400 focus:border-[#C59A53] focus:outline-none focus:ring-1 focus:ring-[#C59A53]/30 shadow-2xs">
-                            </div>
-
-                            <label class="flex items-center gap-2 text-xs text-stone-600 cursor-pointer">
-                                <input type="checkbox" name="notify_wa" value="1" checked class="rounded border-[#E8E4DC] text-[#1E1B18] focus:ring-0">
-                                <span>Kirim notifikasi nomor resi otomatis ke WhatsApp pembeli</span>
-                            </label>
-
-                            <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E1B18] py-3 text-xs font-bold text-white shadow-xs hover:bg-black transition">
-                                <svg class="w-4 h-4 text-[#C59A53]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 17a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4zM3 9h11v8H3V9zm11 3h4l3 3v2h-7v-5z" />
-                                </svg>
-                                <span>Simpan Resi &amp; Tandai Dikirim</span>
-                            </button>
-                        </form>
+                        <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 text-xs font-semibold text-indigo-900">
+                            <strong>Tahap 3:</strong> Form input nomor resi tersedia langsung di panel <strong>Tahapan &amp; Aksi Admin</strong> di sebelah kiri atas.
+                        </div>
                     @endif
                 </div>
             </div>

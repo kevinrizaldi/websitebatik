@@ -41,6 +41,11 @@ class User extends Authenticatable implements MustVerifyEmail
         'password',
         'kode_pelanggan',
         'peran',
+        // English compatibility aliases (mapped via mutators):
+        'name',
+        'phone',
+        'customer_code',
+        'role',
     ];
 
     /**

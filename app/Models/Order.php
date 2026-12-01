@@ -84,18 +84,34 @@ class Order extends Model
         'total_harga',
         'ongkos_kirim',
         'metode_pembayaran',
-        'bukti_pembayaran',
         'status',
         'no_resi',
-        // Midtrans columns set by server code only:
-        'midtrans_order_id',
-        'snap_token',
         'status_pembayaran',
-        'tipe_pembayaran',
-        'transaction_id',
         'tanggal_bayar',
         'batas_pembayaran',
         'tanggal_pengajuan_batal',
+        // English compatibility aliases (mapped via mutators):
+        'user_id',
+        'code',
+        'customer_name',
+        'address',
+        'phone',
+        'total_price',
+        'shipping_cost',
+        'payment_method',
+        'payment_proof',
+        'tracking_number',
+        'payment_status',
+        'payment_type',
+        'paid_at',
+        'payment_deadline',
+        'cancel_requested_at',
+        'raw_notification',
+        'midtrans_order_id',
+        'snap_token',
+        'transaction_id',
+        'bukti_pembayaran',
+        'tipe_pembayaran',
         'notifikasi_mentah',
     ];
 
@@ -105,7 +121,6 @@ class Order extends Model
         'tanggal_bayar' => 'datetime',
         'batas_pembayaran' => 'datetime',
         'tanggal_pengajuan_batal' => 'datetime',
-        'notifikasi_mentah' => 'array',
     ];
 
     /**
@@ -342,9 +357,6 @@ class Order extends Model
     public function getPaymentStatusAttribute(): ?string { return $this->attributes['status_pembayaran'] ?? null; }
     public function setPaymentStatusAttribute(mixed $v): void { $this->attributes['status_pembayaran'] = $v; }
 
-    public function getPaymentTypeAttribute(): ?string { return $this->attributes['tipe_pembayaran'] ?? null; }
-    public function setPaymentTypeAttribute(mixed $v): void { $this->attributes['tipe_pembayaran'] = $v; }
-
     public function getPaidAtAttribute(): mixed { return $this->tanggal_bayar; }
     public function setPaidAtAttribute(mixed $v): void { $this->tanggal_bayar = $v; }
 
@@ -354,14 +366,8 @@ class Order extends Model
     public function getCancelRequestedAtAttribute(): mixed { return $this->tanggal_pengajuan_batal; }
     public function setCancelRequestedAtAttribute(mixed $v): void { $this->tanggal_pengajuan_batal = $v; }
 
-    public function getRawNotificationAttribute(): mixed { return $this->notifikasi_mentah; }
-    public function setRawNotificationAttribute(mixed $v): void { $this->notifikasi_mentah = $v; }
-
     public function getPaymentMethodAttribute(): ?string { return $this->attributes['metode_pembayaran'] ?? null; }
     public function setPaymentMethodAttribute(mixed $v): void { $this->attributes['metode_pembayaran'] = $v; }
-
-    public function getPaymentProofAttribute(): ?string { return $this->attributes['bukti_pembayaran'] ?? null; }
-    public function setPaymentProofAttribute(mixed $v): void { $this->attributes['bukti_pembayaran'] = $v; }
 
     public function getTrackingNumberAttribute(): ?string { return $this->attributes['no_resi'] ?? null; }
     public function setTrackingNumberAttribute(mixed $v): void { $this->attributes['no_resi'] = $v; }

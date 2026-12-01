@@ -41,6 +41,15 @@ class Payment extends Model
         'kedaluwarsa_pada',
         'tanggal_bayar',
         'payment_response',
+        // English compatibility aliases (mapped via mutators):
+        'order_id',
+        'status',
+        'payment_type',
+        'payment_details',
+        'gross_amount',
+        'expires_at',
+        'paid_at',
+        'raw_notification',
     ];
 
     protected $casts = [

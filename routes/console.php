@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Jadwal otomatis membatalkan pesanan yang melewati batas pembayaran 24 jam
 Schedule::command('orders:expire-overdue')->everyFifteenMinutes();
+
+// Jadwal otomatis menyelesaikan pesanan Dikirim setelah 7 hari tanpa konfirmasi pembeli
+Schedule::command('orders:complete-overdue')->hourly();

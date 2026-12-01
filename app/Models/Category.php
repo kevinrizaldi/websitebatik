@@ -22,6 +22,10 @@ class Category extends Model
         'slug',
         'deskripsi',
         'gambar',
+        // English compatibility aliases (mapped via mutators):
+        'name',
+        'description',
+        'image',
     ];
 
     protected $appends = [

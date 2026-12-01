@@ -23,6 +23,13 @@ class Shipment extends Model
         'tanggal_kirim',
         'status_pengiriman',
         'catatan',
+        // English compatibility aliases (mapped via mutators):
+        'order_id',
+        'courier',
+        'tracking_number',
+        'shipped_at',
+        'shipping_status',
+        'notes',
     ];
 
     protected $casts = [

@@ -84,6 +84,7 @@
                       harga: {{ (float) $p->harga }},
                       hargaFormatted: {{ json_encode('Rp ' . number_format($p->harga, 0, ',', '.')) }},
                       hargaCoret: {{ (!empty($p->harga_coret) && (float)$p->harga_coret > (float)$p->harga) ? json_encode('Rp ' . number_format((float)$p->harga_coret, 0, ',', '.')) : 'null' }},
+                      discountPercent: {{ (int) ($p->discount_percentage ?? 0) }},
                       rating: '{{ $p->avg_rating > 0 ? number_format($p->avg_rating, 1) : '-' }}',
                       reviews: {{ $p->reviews_count }},
                       terjualFormatted: {{ json_encode(number_format((int) $p->terjual, 0, ',', '.')) }},
@@ -295,6 +296,10 @@
                             <img :src="item.gambar" 
                                  :alt="item.nama" 
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <template x-if="item.discountPercent > 0">
+                                <span class="absolute top-3 right-3 bg-rose-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow-md"
+                                      x-text="'Diskon ' + item.discountPercent + '%'"></span>
+                            </template>
                         </a>
 
                         <!-- Card Body -->
@@ -316,26 +321,28 @@
                                 </template>
 
                                 <!-- Product Title -->
-                                <h3 class="font-bold text-stone-900 text-sm leading-snug line-clamp-1 mb-1.5">
+                                <h3 class="font-bold text-stone-900 text-sm leading-snug line-clamp-1 mb-2">
                                     <a :href="item.detailUrl" x-text="item.nama" :title="item.fullName"></a>
                                 </h3>
-
-                                <!-- Price -->
-                                <div class="flex items-baseline gap-2 mb-3">
-                                    <p class="text-sm sm:text-base font-extrabold text-stone-900" x-text="item.hargaFormatted"></p>
-                                    <p class="text-[11px] font-semibold text-stone-500 whitespace-nowrap" x-text="item.terjualFormatted + ' terjual'"></p>
-                                    <template x-if="item.hargaCoret">
-                                        <p class="text-xs text-stone-400 line-through" x-text="item.hargaCoret"></p>
-                                    </template>
-                                </div>
                             </div>
 
-                            <!-- Action Button: Lihat Produk -->
-                            <div class="pt-1 border-t border-stone-100">
-                                <a :href="item.detailUrl" 
-                                   class="w-full block py-2.5 px-3 rounded-xl bg-[#201A17] hover:bg-stone-800 text-white text-xs font-semibold transition text-center shadow-2xs">
-                                    Lihat Produk
-                                </a>
+                            <div class="mt-auto">
+                                <!-- Price -->
+                                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mb-3">
+                                    <p class="text-sm sm:text-base font-extrabold text-stone-900 whitespace-nowrap" x-text="item.hargaFormatted"></p>
+                                    <template x-if="item.hargaCoret">
+                                        <p class="text-xs text-stone-400 line-through whitespace-nowrap" x-text="item.hargaCoret"></p>
+                                    </template>
+                                    <p class="text-[11px] font-semibold text-stone-500 whitespace-nowrap ml-auto" x-text="item.terjualFormatted + ' terjual'"></p>
+                                </div>
+
+                                <!-- Action Button: Lihat Produk -->
+                                <div class="pt-1 border-t border-stone-100">
+                                    <a :href="item.detailUrl"
+                                       class="w-full block py-2.5 px-3 rounded-xl bg-[#201A17] hover:bg-stone-800 text-white text-xs font-semibold transition text-center shadow-2xs">
+                                        Lihat Produk
+                                    </a>
+                                </div>
                             </div>
                         </div>
 

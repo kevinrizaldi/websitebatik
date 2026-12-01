@@ -50,6 +50,12 @@ class CartItem extends Model
         'varian',
         'qty',
         'selected',
+        // English compatibility aliases (mapped via mutators):
+        'user_id',
+        'product_id',
+        'size',
+        'variant',
+        'quantity',
     ];
 
     protected $casts = [

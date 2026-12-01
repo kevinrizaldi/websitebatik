@@ -186,15 +186,16 @@
         {{-- TABLE ORDERS --}}
         <div class="rounded-2xl border border-[#EFECE6] bg-white shadow-2xs overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
+                <table class="w-full table-fixed min-w-[980px] text-left text-xs">
                     <thead>
                         <tr class="border-b border-[#EFECE6] bg-[#FAF7F2]/60 text-[10px] font-bold uppercase tracking-wider text-stone-400">
-                            <th class="py-3.5 px-6">ORDER ID &amp; WAKTU</th>
-                            <th class="py-3.5 px-6">DATA PELANGGAN</th>
-                            <th class="py-3.5 px-6">RINGKASAN ITEM PESANAN</th>
-                            <th class="py-3.5 px-6">TOTAL TAGIHAN</th>
-                            <th class="py-3.5 px-6">STATUS PEMBAYARAN</th>
-                            <th class="py-3.5 px-6 text-center">STATUS PESANAN</th>
+                            <th class="py-3.5 px-3 w-[125px]">ORDER ID &amp; WAKTU</th>
+                            <th class="py-3.5 px-3 w-[155px]">DATA PELANGGAN</th>
+                            <th class="py-3.5 px-3 w-[210px]">RINGKASAN ITEM</th>
+                            <th class="py-3.5 px-3 w-[115px]">TOTAL</th>
+                            <th class="py-3.5 px-3 w-[145px]">PEMBAYARAN</th>
+                            <th class="py-3.5 px-3 w-[120px] text-center">STATUS</th>
+                            <th class="py-3.5 px-3 w-[135px] text-right">AKSI</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#EFECE6]/70">
@@ -234,85 +235,143 @@
                             @endphp
                             <tr class="hover:bg-[#FAF7F2] transition group">
                                 {{-- ORDER ID & WAKTU --}}
-                                <td class="py-4 px-6 font-mono">
-                                    <a href="{{ route('admin.orders.show', $order) }}" class="font-extrabold text-xs text-[#1E1B18] hover:text-[#A86544] hover:underline block">
+                                <td class="py-4 px-3 font-mono align-top">
+                                    <a href="{{ route('admin.orders.show', $order) }}" class="font-extrabold text-[11px] text-[#1E1B18] hover:text-[#A86544] hover:underline block truncate" title="#{{ $order->code }}">
                                         #{{ $order->code }}
                                     </a>
                                     @if ($order->cancel_requested_at)
                                         <span class="mt-1 inline-flex items-center gap-1 rounded-full border border-[#FFCDD2] bg-[#FFEBEE] px-2 py-0.5 text-[9px] font-bold text-[#C62828]">
-                                            Ajukan Pembatalan
+                                            Ajukan Batal
                                         </span>
                                     @endif
                                     <p class="text-[10px] text-stone-400 mt-1 font-sans">
-                                        {{ $order->created_at->format('d M Y') }} • {{ $order->created_at->format('H:i') }} WIB
+                                        {{ $order->created_at->format('d M Y') }} • {{ $order->created_at->format('H:i') }}
                                     </p>
                                 </td>
 
                                 {{-- DATA PELANGGAN --}}
-                                <td class="py-4 px-6">
-                                    <p class="font-bold text-xs text-[#1E1B18]">{{ $order->customer_name }}</p>
-                                    <a href="https://wa.me/{{ $cleanPhone }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-mono text-[#A86544] hover:underline mt-0.5">
-                                        
+                                @php
+                                    $cleanOrderAddress = rtrim(trim(preg_replace('/\[Kurir:.*?\]/i', '', (string) $order->address)), ' ,•-');
+                                @endphp
+                                <td class="py-4 px-3 align-top">
+                                    <p class="font-bold text-xs text-[#1E1B18] truncate" title="{{ $order->customer_name }}">{{ $order->customer_name }}</p>
+                                    <a href="https://wa.me/{{ $cleanPhone }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-mono text-[#A86544] hover:underline mt-0.5 truncate max-w-full">
                                         <span>{{ $order->phone }}</span>
                                     </a>
-                                    <p class="text-[10px] text-stone-400 mt-0.5 truncate max-w-xs">
-                                        {{ $order->address }}
+                                    <p class="text-[10px] text-stone-400 mt-0.5 truncate" title="{{ $cleanOrderAddress }}">
+                                        {{ \Illuminate\Support\Str::limit($cleanOrderAddress, 36) }}
                                     </p>
                                 </td>
 
                                 {{-- RINGKASAN ITEM PESANAN --}}
-                                <td class="py-4 px-6">
-                                    <div class="flex items-center gap-3">
-                                        <div class="h-12 w-12 shrink-0 rounded-xl overflow-hidden bg-stone-100 border border-[#EFECE6]">
+                                <td class="py-4 px-3 align-top">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="h-10 w-10 shrink-0 rounded-xl overflow-hidden bg-stone-100 border border-[#EFECE6]">
                                             @if ($firstItem?->produk)
                                                 <img src="{{ $firstItem->produk->gambar_url }}" alt="{{ $firstItem->produk_name }}" class="h-full w-full object-cover">
                                             @else
-                                                <div class="h-full w-full bg-[#FAF0E4] flex items-center justify-center text-xs font-bold text-[#A86544]">
+                                                <div class="h-full w-full bg-[#FAF0E4] flex items-center justify-center text-[10px] font-bold text-[#A86544]">
                                                     Batik
                                                 </div>
                                             @endif
                                         </div>
-                                        <div class="min-w-0">
-                                            <p class="font-bold text-xs text-[#1E1B18] truncate max-w-xs">
+                                        <div class="min-w-0 flex-1">
+                                            <p class="font-bold text-xs text-[#1E1B18] truncate" title="{{ $firstItem->produk_name ?? 'Pesanan Busana Batik' }}">
                                                 {{ $firstItem->produk_name ?? 'Pesanan Busana Batik' }}
-                                                @if ($itemCount > 1)
-                                                    <span class="text-stone-400 font-normal">(+ {{ $itemCount - 1 }} item)</span>
-                                                @endif
                                             </p>
-                                            <span class="inline-block rounded bg-[#FAF0E4] px-1.5 py-0.5 text-[9px] font-bold text-[#8C5E28] mt-1">
-                                                {{ $firstItem?->produk?->kategori ?? 'Koleksi Batik' }}
-                                            </span>
+                                            <div class="flex items-center gap-1 mt-1">
+                                                <span class="inline-block rounded bg-[#FAF0E4] px-1.5 py-0.5 text-[9px] font-bold text-[#8C5E28] truncate">
+                                                    {{ $firstItem?->produk?->kategori ?? 'Koleksi Batik' }}
+                                                </span>
+                                                @if ($itemCount > 1)
+                                                    <span class="text-[9px] text-stone-400 font-semibold shrink-0">+{{ $itemCount - 1 }}</span>
+                                                @endif
+                                            </div>
                                         </div>
                                     </div>
                                 </td>
 
                                 {{-- TOTAL TAGIHAN --}}
-                                <td class="py-4 px-6">
-                                    <p class="font-bold text-xs text-[#1E1B18]">
+                                <td class="py-4 px-3 align-top">
+                                    <p class="font-bold text-xs text-[#1E1B18] whitespace-nowrap">
                                         Rp {{ number_format($order->total_price, 0, ',', '.') }}
                                     </p>
-                                    <span class="inline-block rounded bg-[#FAF0E4] px-2 py-0.5 text-[9px] font-bold text-[#8C5E28] border border-[#E9DFD0] mt-1">
+                                    <span class="inline-block rounded bg-[#FAF0E4] px-1.5 py-0.5 text-[9px] font-bold text-[#8C5E28] border border-[#E9DFD0] mt-1 truncate max-w-full" title="{{ $methodBadge }}">
                                         {{ $methodBadge }}
                                     </span>
                                 </td>
 
                                 {{-- STATUS PEMBAYARAN --}}
-                                <td class="py-4 px-6">
-                                    <span class="inline-block rounded-lg px-2.5 py-1 text-[10px] font-bold leading-snug border {{ $paymentStatusPill[1] }}">
+                                <td class="py-4 px-3 align-top">
+                                    <span class="inline-block rounded-lg px-2 py-1 text-[10px] font-bold leading-snug border {{ $paymentStatusPill[1] }}">
                                         {{ $paymentStatusPill[0] }}
                                     </span>
                                 </td>
 
                                 {{-- STATUS PESANAN --}}
-                                <td class="py-4 px-6 text-center">
-                                    <a href="{{ route('admin.orders.show', $order) }}" class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1 text-[10px] font-extrabold border {{ $statusStyle }} hover:scale-105 transition">
+                                <td class="py-4 px-3 text-center align-top">
+                                    <a href="{{ route('admin.orders.show', $order) }}" class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1 text-[10px] font-extrabold border {{ $statusStyle }} hover:scale-105 transition">
                                         <span>{{ $order->status }}</span>
                                     </a>
+                                </td>
+
+                                {{-- AKSI CEPAT --}}
+                                <td class="py-4 px-3 text-right align-top">
+                                    <div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                                        @if ($order->cancel_requested_at)
+                                            <a href="{{ route('admin.orders.show', $order) }}"
+                                               class="inline-flex items-center gap-1 rounded-lg bg-[#C62828] px-2.5 py-1.5 text-[10px] font-bold text-white hover:bg-[#B71C1C] transition">
+                                                <span>Tinjau Batal</span>
+                                            </a>
+                                        @elseif ($order->status === 'Menunggu Diproses')
+                                            <form action="{{ route('admin.orders.update-status', $order) }}" method="POST" class="inline">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="status" value="Diproses">
+                                                <button type="submit"
+                                                        class="inline-flex items-center gap-1 rounded-lg bg-[#1E1B18] px-2.5 py-1.5 text-[10px] font-bold text-white hover:bg-black transition cursor-pointer">
+                                                    <span>Proses</span>
+                                                </button>
+                                            </form>
+                                        @elseif ($order->status === 'Diproses')
+                                            <a href="{{ route('admin.orders.show', $order) }}"
+                                               class="inline-flex items-center gap-1 rounded-lg bg-[#1E1B18] px-2.5 py-1.5 text-[10px] font-bold text-white hover:bg-black transition">
+                                                <span>Input Resi</span>
+                                            </a>
+                                        @elseif ($order->status === 'Dikirim')
+                                            <form action="{{ route('admin.orders.update-status', $order) }}" method="POST" class="inline"
+                                                  onsubmit="return confirm('Pastikan paket sudah diterima pembeli. Tandai pesanan #{{ $order->code }} sebagai Selesai?')">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="status" value="Selesai">
+                                                <button type="submit"
+                                                        class="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-2.5 py-1.5 text-[10px] font-bold text-white hover:bg-emerald-800 transition cursor-pointer">
+                                                    <span>Selesai</span>
+                                                </button>
+                                            </form>
+                                        @elseif (in_array($order->status, ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi']))
+                                            <form action="{{ route('admin.orders.cancel', $order) }}" method="POST" class="inline"
+                                                  onsubmit="return confirm('Batalkan pesanan #{{ $order->code }}?')">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                        class="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[10px] font-bold text-[#C62828] hover:bg-rose-100 transition cursor-pointer">
+                                                    <span>Batalkan</span>
+                                                </button>
+                                            </form>
+                                        @endif
+
+                                        <a href="{{ route('admin.orders.show', $order) }}"
+                                           class="inline-flex items-center gap-1 rounded-lg border border-[#E8E4DC] bg-white px-2.5 py-1.5 text-[10px] font-bold text-stone-700 hover:bg-[#FAF7F2] transition"
+                                           title="Lihat Detail Pesanan">
+                                            <span>Detail</span>
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-12 text-center text-xs text-stone-400">
+                                <td colspan="7" class="py-12 text-center text-xs text-stone-400">
                                     Tidak ada data transaksi pesanan yang sesuai filter.
                                 </td>
                             </tr>

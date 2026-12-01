@@ -305,6 +305,12 @@
                              class="w-full h-full object-cover transition-all duration-500 group-hover:scale-105 cursor-pointer"
                              @click="imageZoomModal = true">
 
+                        @if(!empty($produk->harga_coret) && (float)$produk->harga_coret > (float)$produk->harga && $produk->discount_percentage > 0)
+                            <span class="absolute top-4 right-4 bg-rose-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">
+                                Diskon {{ $produk->discount_percentage }}%
+                            </span>
+                        @endif
+
                         <!-- Zoom Indicator Pill (Bottom Right) -->
                         <button @click="imageZoomModal = true"
                                 class="absolute bottom-4 right-4 w-9 h-9 rounded-full bg-white/90 backdrop-blur-md text-stone-800 hover:text-stone-950 flex items-center justify-center shadow-md hover:bg-white transition-all border border-stone-200"
@@ -382,6 +388,11 @@
                                     <span class="text-sm sm:text-base text-stone-400 line-through">
                                         {{ $hargaCoret }}
                                     </span>
+                                    @if($produk->discount_percentage > 0)
+                                        <span class="rounded-full bg-rose-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                                            Diskon {{ $produk->discount_percentage }}%
+                                        </span>
+                                    @endif
                                 @endif
                             </div>
                         </div>

@@ -251,14 +251,13 @@ class LaporanController extends Controller
                 'pesanan.kode_pesanan',
                 'pesanan.nama_pelanggan',
                 'pesanan.metode_pembayaran',
-                'pesanan.tipe_pembayaran',
                 'pesanan.status',
                 'pesanan.total_harga',
                 'pesanan.created_at',
             ]);
 
         $rows = $orders->map(function (Order $order): array {
-            $method = $order->payment_type ?: $order->payment_method ?: '-';
+            $method = $order->payment_method ?: '-';
 
             return [
                 'code' => $order->code,
@@ -348,10 +347,10 @@ class LaporanController extends Controller
     private function paymentMethodsReport(?string $startDate, ?string $endDate, ?string $status): array
     {
         $orders = $this->applyOrderFilters(Order::query(), $startDate, $endDate, $status)
-            ->get(['pesanan.metode_pembayaran', 'pesanan.tipe_pembayaran', 'pesanan.total_harga']);
+            ->get(['pesanan.metode_pembayaran', 'pesanan.total_harga']);
 
         $rows = $orders->groupBy(function (Order $order): string {
-            $method = $order->payment_type ?: $order->payment_method ?: 'Lainnya';
+            $method = $order->payment_method ?: 'Lainnya';
 
             return Str::headline((string) $method);
         })->map(function ($methodOrders, string $methodName): array {

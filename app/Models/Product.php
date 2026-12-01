@@ -39,6 +39,20 @@ class Product extends Model
         'gambar',
         'gambar_lainnya',
         'unggulan',
+        // English compatibility aliases (mapped via mutators):
+        'category_id',
+        'name',
+        'product_type',
+        'category',
+        'price',
+        'stock',
+        'weight',
+        'description',
+        'size',
+        'size_stock',
+        'image',
+        'other_images',
+        'is_featured',
     ];
 
     protected $casts = [
@@ -112,11 +126,6 @@ class Product extends Model
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class, 'produk_id');
-    }
-
-    public function admin(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'admin_id');
     }
 
     public function orderItems(): HasMany

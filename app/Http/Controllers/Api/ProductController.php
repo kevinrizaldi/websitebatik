@@ -198,6 +198,8 @@ class ProductController extends Controller
             ],
             'product_type' => $product->product_type ?: $product->jenis_produk,
             'price' => (float) ($product->price ?? $product->harga ?? 0),
+            'harga_coret' => $product->harga_coret !== null ? (float) $product->harga_coret : null,
+            'original_price' => $product->harga_coret !== null ? (float) $product->harga_coret : null,
             'stock' => (int) ($product->stock ?? $product->stok ?? 0),
             'status' => $product->status,
             'description' => $product->description ?: $product->deskripsi,

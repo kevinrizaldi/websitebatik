@@ -250,18 +250,6 @@
                             </label>
                         </div>
 
-                        {{-- CHECKBOXES --}}
-                        <div class="space-y-2 pt-1 text-xs text-stone-700">
-                            <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" name="show_nav" value="1" checked class="rounded border-[#E8E4DC] text-[#1E1B18] focus:ring-0">
-                                <span>Tampilkan di Menu Navigasi Utama Pelanggan</span>
-                            </label>
-                            <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" name="is_featured" value="1" class="rounded border-[#E8E4DC] text-[#1E1B18] focus:ring-0">
-                                <span>Kategori Pilihan / Rekomendasi</span>
-                            </label>
-                        </div>
-
                         {{-- SUBMIT BUTTON --}}
                         <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E1B18] py-3 text-xs font-bold text-white shadow-xs hover:bg-black transition">
                             <svg class="w-4 h-4 text-[#C59A53]" fill="none" stroke="currentColor" viewBox="0 0 24 24">

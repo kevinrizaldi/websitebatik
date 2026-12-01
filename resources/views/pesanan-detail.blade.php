@@ -5,6 +5,7 @@
     $statusRaw = $isExpired ? 'dibatalkan' : strtolower(trim($order->status));
     $statusKey = match($statusRaw) {
         'belum dibayar', 'menunggu pembayaran' => 'menunggu_pembayaran',
+        'menunggu diproses' => 'menunggu_diproses',
         'menunggu verifikasi', 'sudah dibayar' => 'diproses',
         'diproses', 'sedang diproses' => 'diproses',
         'dikirim', 'sedang dikirim' => 'dikirim',
@@ -16,7 +17,7 @@
         'menunggu verifikasi' => 'bg-amber-50 text-amber-800 border-amber-300',
         default => match($statusKey) {
             'menunggu_pembayaran' => 'bg-amber-100 text-amber-900 border-amber-300',
-            'diproses' => 'bg-blue-100 text-blue-900 border-blue-300',
+            'menunggu_diproses', 'diproses' => 'bg-blue-100 text-blue-900 border-blue-300',
             'dikirim' => 'bg-indigo-100 text-indigo-900 border-indigo-300',
             'selesai' => 'bg-emerald-100 text-emerald-900 border-emerald-300',
             'dibatalkan' => 'bg-rose-100 text-rose-900 border-rose-300',
@@ -27,6 +28,7 @@
         'menunggu verifikasi' => 'Menunggu Verifikasi',
         default => match($statusKey) {
             'menunggu_pembayaran' => 'Menunggu Pembayaran',
+            'menunggu_diproses' => 'Menunggu Diproses',
             'diproses' => 'Sedang Diproses',
             'dikirim' => 'Sedang Dikirim',
             'selesai' => 'Selesai',
@@ -53,7 +55,7 @@
     $ongkir = (float) ($order->shipping_cost ?? max(0, $order->total_price - $subtotal));
     $diskon = (float) max(0, ($subtotal + $ongkir) - $order->total_price);
     $total = (float) $order->total_price;
-    $isPaid = in_array($statusKey, ['diproses', 'dikirim', 'selesai'], true);
+    $isPaid = in_array($statusKey, ['menunggu_diproses', 'diproses', 'dikirim', 'selesai'], true);
 
     // Estimasi tiba (hanya dari data pengiriman asli jika tersedia)
     $estimasiTiba = !empty($order->shipment?->estimasi_tiba) ? $order->shipment->estimasi_tiba : null;
@@ -61,6 +63,7 @@
     // Tahapan stepper tracking (1 s/d 5)
     $currentStep = match($statusKey) {
         'menunggu_pembayaran' => 1,
+        'menunggu_diproses' => 2,
         'diproses' => 3,
         'dikirim' => 4,
         'selesai' => 5,
@@ -79,8 +82,11 @@
     // Teks status terkini
     $statusTerkiniWaktu = $order->updated_at->format('d M Y, H:i') . ' WIB';
     if ($statusKey === 'dikirim') {
-        $statusTerkiniJudul = 'Paket tiba di hub sortir kota tujuan';
-        $statusTerkiniDeskripsi = 'Sedang dalam proses pemilahan untuk pengantaran ke alamat tujuan oleh kurir ' . $kurir . '.';
+        $statusTerkiniJudul = 'Pesanan Sedang Dalam Pengiriman';
+        $statusTerkiniDeskripsi = 'Paket telah diserahkan ke kurir ' . $kurir . '. Gunakan nomor resi di atas untuk melacak posisi paket di situs resmi kurir.';
+    } elseif ($statusKey === 'menunggu_diproses') {
+        $statusTerkiniJudul = 'Pembayaran Terverifikasi — Menunggu Diproses';
+        $statusTerkiniDeskripsi = 'Pembayaran Anda sudah diterima. Penjual akan segera menyiapkan dan mengemas pesanan Anda.';
     } elseif ($statusKey === 'diproses') {
         $statusTerkiniJudul = 'Pesanan Sedang Dipersiapkan & Dikemas';
         $statusTerkiniDeskripsi = 'Tim Hamzah Style sedang melakukan Quality Control dan mengemas busana batik Anda dengan eco packaging ramah lingkungan.';
@@ -151,11 +157,22 @@
                             </div>
 
                             @if($statusKey === 'menunggu_pembayaran')
-                                <a href="{{ url('/pembayaran/' . $order->code) }}"
-                                   class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B58742] hover:bg-[#966E33] px-4 py-2 text-xs font-semibold text-white shadow-xs transition shrink-0">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/></svg>
-                                    <span>Bayar Sekarang</span>
-                                </a>
+                                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                                    <form action="{{ route('pesanan.batal', $order) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan ini?')">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit"
+                                                class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-600 transition">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                            <span>Batalkan Pesanan</span>
+                                        </button>
+                                    </form>
+                                    <a href="{{ url('/pembayaran/' . $order->code) }}"
+                                       class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B58742] hover:bg-[#966E33] px-4 py-2 text-xs font-semibold text-white shadow-xs transition">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/></svg>
+                                        <span>Bayar Sekarang</span>
+                                    </a>
+                                </div>
                             @endif
                         </div>
 
@@ -286,16 +303,14 @@
                     @endif
 
                     {{-- Grid 2 Kolom: Informasi Pengiriman & Resi | Rincian Pembayaran --}}
-                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-
-                        {{-- Kolom Kiri: Informasi Pengiriman & Resi --}}
-                        <div class="rounded-3xl border border-[#ECE4D8] bg-white p-6 shadow-xs sm:p-7 flex flex-col justify-between">
+                    {{-- Card 2: Informasi Pengiriman & Resi --}}
+                    <div class="rounded-3xl border border-[#ECE4D8] bg-white p-6 shadow-xs sm:p-7">
                             <div>
                                 <div class="flex items-center gap-2.5 pb-4 border-b border-stone-100">
                                     <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FAF7F2] border border-[#ECE4D8] text-stone-800">
                                         <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m16.5 0v10.5m-16.5-10.5h16.5M3.75 7.5l8.25 4.5 8.25-4.5"/></svg>
                                     </div>
-                                    <h3 class="text-base font-bold text-stone-900">Informasi Pengiriman & Resi</h3>
+                                    <h3 class="text-base font-bold text-stone-900">Informasi Pengiriman &amp; Resi</h3>
                                 </div>
 
                                 {{-- Baris Kurir & Resi --}}
@@ -359,93 +374,9 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
-
-                        {{-- Kolom Kanan: Rincian Pembayaran --}}
-                        <div class="rounded-3xl border border-[#ECE4D8] bg-white p-6 shadow-xs sm:p-7 flex flex-col justify-between">
-                            <div>
-                                <div class="flex items-center justify-between pb-4 border-b border-stone-100">
-                                    <div class="flex items-center gap-2.5">
-                                        <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FAF7F2] border border-[#ECE4D8] text-stone-800">
-                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m16.5 0h.375c.621 0 1.125-.504 1.125-1.125V18M3.75 18v.75c0 .414-.336.75-.75.75H3m1.5-1.5H3.75a.75.75 0 01-.75-.75V6.75m0 0v-.75C3 5.586 3.336 5.25 3.75 5.25H4.5m15 0h.75c.414 0 .75.336.75.75v.75"/></svg>
-                                        </div>
-                                        <h3 class="text-base font-bold text-stone-900">Rincian Pembayaran</h3>
-                                    </div>
-                                    <span class="text-[11px] font-mono text-stone-400">Faktur #INV-{{ $order->code }}</span>
-                                </div>
-
-                                {{-- Box Metode Pembayaran --}}
-                                <div class="mt-4 rounded-2xl bg-[#FAF7F2] border border-[#ECE4D8] p-3 flex items-center justify-between text-xs">
-                                    <div class="flex items-center gap-2 text-stone-700">
-                                        <svg class="h-4 w-4 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.5H4.5V21m16.5 0H3"/></svg>
-                                        <span>Metode: <strong class="text-stone-900">{{ $order->payment_method ?: 'Belum dipilih' }}</strong></span>
-                                    </div>
-                                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold {{ $isPaid ? 'bg-emerald-100 text-emerald-800' : ($statusKey === 'dibatalkan' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800') }}">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-                                        <span>{{ $isPaid ? 'Lunas' : ($statusKey === 'dibatalkan' ? 'Dibatalkan' : 'Belum Bayar') }}</span>
-                                    </span>
-                                </div>
-
-                                {{-- Baris Rincian Biaya --}}
-                                <div class="mt-4 space-y-2 text-xs">
-                                    <div class="flex justify-between text-stone-600">
-                                        <span>Subtotal ({{ $order->items->sum('quantity') }} Barang)</span>
-                                        <span class="font-medium text-stone-900">Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
-                                    </div>
-                                    <div class="flex justify-between text-stone-600">
-                                        <span>Ongkos Kirim ({{ $kurir }})</span>
-                                        <span class="font-medium text-stone-900">Rp {{ number_format($ongkir, 0, ',', '.') }}</span>
-                                    </div>
-                                    @if($diskon > 0)
-                                        <div class="flex justify-between text-emerald-700">
-                                            <span>Diskon Voucher</span>
-                                            <span class="font-medium">- Rp {{ number_format($diskon, 0, ',', '.') }}</span>
-                                        </div>
-                                    @endif
-                                    <div class="flex justify-between text-stone-600">
-                                        <span>Biaya Layanan</span>
-                                        <span class="font-medium text-stone-900">Rp 0</span>
-                                    </div>
-
-                                    <div class="pt-3 border-t border-stone-200 flex items-baseline justify-between">
-                                        <div>
-                                            <span class="text-sm font-bold text-stone-900 block">Total Bayar</span>
-                                            <span class="text-[10px] text-stone-400">Termasuk PPN 11%</span>
-                                        </div>
-                                        <span class="text-xl font-black text-stone-900">Rp {{ number_format($total, 0, ',', '.') }}</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {{-- Tombol Aksi di Bawah Rincian Pembayaran --}}
-                            <div class="mt-6 pt-4 border-t border-stone-100 space-y-2">
-                                @if($statusKey === 'menunggu_pembayaran')
-                                    <a href="{{ url('/pembayaran/' . $order->code) }}"
-                                       class="w-full flex items-center justify-center gap-2 rounded-xl bg-[#201A17] hover:bg-stone-800 py-2.5 px-4 text-xs font-semibold text-white shadow-xs transition">
-                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/></svg>
-                                        <span>Bayar Sekarang (Batas Tersisa)</span>
-                                    </a>
-                                @endif
-
-                                <a href="https://wa.me/6281234567890?text=Halo%20Hamzah%20Style,%20saya%20ingin%20menanyakan%20status%20pesanan%20saya%20dengan%20nomor%20pesanan%20#{{ $order->code }}"
-                                   target="_blank"
-                                   class="w-full flex items-center justify-center gap-2 rounded-xl border border-stone-300 hover:bg-stone-50 py-2.5 px-4 text-xs font-semibold text-stone-800 transition">
-                                    <svg class="h-4 w-4 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-                                    <span>Hubungi Penjual via WhatsApp</span>
-                                </a>
-
-                                <div class="text-center">
-                                    <a href="{{ route('home') }}#kontak" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-stone-500 hover:text-stone-800 transition">
-                                        <svg class="h-3.5 w-3.5 text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/></svg>
-                                        <span>Bantuan Pesanan & Pengembalian</span>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-
                     </div>
 
-                    {{-- Card Bawah: Produk yang Dibeli --}}
+                    {{-- Card 3: Produk yang Dibeli --}}
                     <div class="rounded-3xl border border-[#ECE4D8] bg-white p-6 shadow-xs sm:p-7">
                         <div class="flex items-center justify-between pb-5 border-b border-stone-100">
                             <div>
@@ -505,6 +436,80 @@
                             </div>
                             @endforeach
                         </div>
+                    </div>
+
+                    {{-- Card 4 (Paling Bawah): Rincian Pembayaran --}}
+                    <div class="rounded-3xl border border-[#ECE4D8] bg-white p-6 shadow-xs sm:p-7">
+                            <div>
+                                <div class="flex items-center gap-2.5 pb-4 border-b border-stone-100">
+                                    <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FAF7F2] border border-[#ECE4D8] text-stone-800 shrink-0">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m16.5 0h.375c.621 0 1.125-.504 1.125-1.125V18M3.75 18v.75c0 .414-.336.75-.75.75H3m1.5-1.5H3.75a.75.75 0 01-.75-.75V6.75m0 0v-.75C3 5.586 3.336 5.25 3.75 5.25H4.5m15 0h.75c.414 0 .75.336.75.75v.75"/></svg>
+                                    </div>
+                                    <h3 class="text-base font-bold text-stone-900">Rincian Pembayaran</h3>
+                                </div>
+
+                                {{-- Box Metode Pembayaran --}}
+                                <div class="mt-4 rounded-2xl bg-[#FAF7F2] border border-[#ECE4D8] p-3 flex items-center justify-between text-xs">
+                                    <div class="flex items-center gap-2 text-stone-700">
+                                        <svg class="h-4 w-4 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.5H4.5V21m16.5 0H3"/></svg>
+                                        <span>Metode: <strong class="text-stone-900">{{ $order->payment_method ?: 'Belum dipilih' }}</strong></span>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold {{ $isPaid ? 'bg-emerald-100 text-emerald-800' : ($statusKey === 'dibatalkan' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800') }}">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                        <span>{{ $isPaid ? 'Lunas' : ($statusKey === 'dibatalkan' ? 'Dibatalkan' : 'Belum Bayar') }}</span>
+                                    </span>
+                                </div>
+
+                                {{-- Baris Rincian Biaya --}}
+                                <div class="mt-4 space-y-2 text-xs">
+                                    <div class="flex justify-between gap-4 text-stone-600">
+                                        <span>Subtotal ({{ $order->items->sum('quantity') }} Barang)</span>
+                                        <span class="font-medium text-stone-900 whitespace-nowrap shrink-0">Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
+                                    </div>
+                                    <div class="flex justify-between gap-4 text-stone-600">
+                                        <span>Ongkos Kirim ({{ $kurir }})</span>
+                                        <span class="font-medium text-stone-900 whitespace-nowrap shrink-0">Rp {{ number_format($ongkir, 0, ',', '.') }}</span>
+                                    </div>
+                                    @if($diskon > 0)
+                                        <div class="flex justify-between gap-4 text-emerald-700">
+                                            <span>Diskon Voucher</span>
+                                            <span class="font-medium whitespace-nowrap shrink-0">- Rp {{ number_format($diskon, 0, ',', '.') }}</span>
+                                        </div>
+                                    @endif
+
+                                    <div class="pt-3 border-t border-stone-200 flex items-center justify-between">
+                                        <span class="text-sm font-bold text-stone-900">Total Bayar</span>
+                                        <span class="text-xl font-black text-stone-900">Rp {{ number_format($total, 0, ',', '.') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{-- Tombol Aksi di Bawah Rincian Pembayaran --}}
+                            <div class="mt-6 pt-4 border-t border-stone-100 flex flex-col sm:flex-row gap-2.5">
+                                @if($statusKey === 'menunggu_pembayaran')
+                                    <a href="{{ url('/pembayaran/' . $order->code) }}"
+                                       class="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#201A17] hover:bg-stone-800 py-2.5 px-4 text-xs font-semibold text-white shadow-xs transition">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/></svg>
+                                        <span>Bayar Sekarang (Batas Tersisa)</span>
+                                    </a>
+                                    <form action="{{ route('pesanan.batal', $order) }}" method="POST" class="sm:w-auto" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan ini?')">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit"
+                                                class="w-full sm:w-auto flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 py-2.5 px-4 text-xs font-semibold text-rose-600 transition">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                            <span>Batalkan Pesanan</span>
+                                        </button>
+                                    </form>
+                                @endif
+
+                                <a href="https://wa.me/6281234567890?text=Halo%20Hamzah%20Style,%20saya%20ingin%20menanyakan%20status%20pesanan%20saya%20dengan%20nomor%20pesanan%20#{{ $order->code }}"
+                                   target="_blank"
+                                   class="flex-1 flex items-center justify-center gap-2 rounded-xl border border-stone-300 hover:bg-stone-50 py-2.5 px-4 text-xs font-semibold text-stone-800 transition">
+                                    <svg class="h-4 w-4 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                                    <span>Hubungi Penjual via WhatsApp</span>
+                                </a>
+                            </div>
                     </div>
 
                 </div>

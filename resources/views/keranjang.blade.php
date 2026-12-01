@@ -594,17 +594,14 @@
                         </h2>
                     </div>
 
-                    <!-- Carousel Navigation Arrows -->
-                    <div class="flex items-center gap-2">
-                        <button @click="showToast('Rekomendasi sebelumnya')"
-                                class="w-9 h-9 rounded-xl border border-[#ECE4D8] hover:border-stone-400 bg-white flex items-center justify-center text-stone-700 transition shadow-2xs cursor-pointer">
-                            &lt;
-                        </button>
-                        <button @click="showToast('Rekomendasi berikutnya')"
-                                class="w-9 h-9 rounded-xl border border-[#ECE4D8] hover:border-stone-400 bg-white flex items-center justify-center text-stone-700 transition shadow-2xs cursor-pointer">
-                            &gt;
-                        </button>
-                    </div>
+                    <!-- Link ke Katalog Koleksi -->
+                    <a href="{{ route('koleksi.index') }}"
+                       class="inline-flex items-center gap-1.5 rounded-full border border-[#ECE4D8] bg-white px-4 py-2 text-xs font-semibold text-stone-800 hover:bg-[#FAF7F2] hover:border-stone-400 transition shadow-2xs">
+                        <span>Lihat Produk Lainnya</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </svg>
+                    </a>
                 </div>
 
                 <!-- Product Cards Grid from Database -->

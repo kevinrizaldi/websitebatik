@@ -26,6 +26,14 @@ class Review extends Model
         'tags',
         'foto',
         'status',
+        // English compatibility aliases (mapped via mutators):
+        'order_id',
+        'product_id',
+        'user_id',
+        'customer_name',
+        'comment',
+        'photos',
+        'image_path',
     ];
 
     protected $casts = [

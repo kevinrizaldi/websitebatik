@@ -56,21 +56,6 @@ class PelangganController extends Controller
             $primaryAddress = $user->alamats->first();
             $city = $primaryAddress ? ($primaryAddress->kota.', '.$primaryAddress->provinsi) : 'Indonesia';
 
-            // Derive customer status
-            if ($ordersCount >= 2) {
-                $tierName = 'Pelanggan Terverifikasi';
-                $tierSub = 'Pelanggan Aktif';
-                $tierBadgeClass = 'bg-[#F2F4F7] text-[#344054] border-[#E4E7EC]';
-            } elseif ($ordersCount === 1) {
-                $tierName = 'Pembeli Baru';
-                $tierSub = 'Pesanan Pertama';
-                $tierBadgeClass = 'bg-[#F8EDE2] text-[#A86544] border-[#F2DECD]';
-            } else {
-                $tierName = 'Pelanggan Reguler';
-                $tierSub = 'Terdaftar';
-                $tierBadgeClass = 'bg-stone-100 text-stone-600 border-stone-200';
-            }
-
             return (object) [
                 'id' => $user->id,
                 'patron_code' => $user->customer_code ? '#'.$user->customer_code : '#CST-'.str_pad((string) $user->id, 5, '0', STR_PAD_LEFT),
@@ -82,16 +67,11 @@ class PelangganController extends Controller
                 'city' => $city,
                 'orders_count' => $ordersCount,
                 'total_spent' => $totalSpent,
-                'tier_name' => $tierName,
-                'tier_sub' => $tierSub,
-                'tier_badge_class' => $tierBadgeClass,
                 'has_pending' => $orders->whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi'])->isNotEmpty(),
             ];
         });
 
-        // Summary counts (computed before tier filter)
-        $verifiedCount = $patrons->filter(fn ($p) => $p->tier_name === 'Pelanggan Terverifikasi')->count();
-        $newCount = $patrons->filter(fn ($p) => $p->tier_name === 'Pembeli Baru')->count();
+        // Summary counts
         $repeatCount = $patrons->filter(fn ($p) => $p->orders_count >= 2)->count();
         $repeatRate = $totalPelanggan > 0 ? round(($repeatCount / $totalPelanggan) * 100, 1) : 0;
         $totalOmzet = (float) $patrons->sum('total_spent');
@@ -103,13 +83,6 @@ class PelangganController extends Controller
             'name_asc' => $patrons->sortBy('name'),
             default => $patrons->sortByDesc('total_spent'),
         };
-
-        // Filter status if selected
-        if ($tier === 'verified') {
-            $patrons = $patrons->filter(fn ($p) => $p->tier_name === 'Pelanggan Terverifikasi');
-        } elseif ($tier === 'new') {
-            $patrons = $patrons->filter(fn ($p) => $p->tier_name === 'Pembeli Baru');
-        }
 
         // Customer growth calculation
         $startThisMonth = now()->startOfMonth();
@@ -133,12 +106,9 @@ class PelangganController extends Controller
             'totalPelanggan' => $totalPelanggan,
             'customersThisMonth' => $customersThisMonth,
             'growthPercent' => $growthPercent,
-            'verifiedCount' => $verifiedCount,
-            'newCount' => $newCount,
             'repeatRate' => $repeatRate,
             'totalOmzet' => $totalOmzet,
             'search' => $search,
-            'tier' => $tier,
             'sort' => $sort,
         ]);
     }

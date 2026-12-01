@@ -166,7 +166,7 @@
                                                 Rp {{ number_format((float) $produk->harga_coret, 0, ',', '.') }}
                                             </span>
                                             <span class="rounded-full bg-rose-600/90 px-2.5 py-1 text-[10px] font-bold text-white">
-                                                {{ $produk->discount_percentage }}% OFF
+                                                Diskon {{ $produk->discount_percentage }}%
                                             </span>
                                         @endif
                                     </div>
@@ -374,6 +374,11 @@
                                     Produk Utama
                                 </span>
                             @endif
+                            @if(!empty($p->harga_coret) && (float)$p->harga_coret > (float)$p->harga && $p->discount_percentage > 0)
+                                <span class="absolute top-3 right-3 bg-rose-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow-md">
+                                    Diskon {{ $p->discount_percentage }}%
+                                </span>
+                            @endif
                         </a>
                         <div class="p-5 flex-1 flex flex-col justify-between">
                             <div>
@@ -391,36 +396,38 @@
                                     </div>
                                 @endif
                                 <!-- Title -->
-                                <h4 class="font-bold text-stone-900 text-sm leading-snug line-clamp-2 mb-2 group-hover:text-amber-800 transition">
+                                <h4 class="font-bold text-stone-900 text-sm leading-snug line-clamp-2 min-h-[2.5rem] mb-2 group-hover:text-amber-800 transition">
                                     <a href="{{ route('produk.detail', ['id' => $p->id]) }}">
                                         {{ $p->nama }}
                                     </a>
                                 </h4>
+                            </div>
+                            <div class="mt-auto">
                                 <!-- Price -->
-                                <div class="flex items-baseline gap-2 mb-4">
-                                    <p class="text-base font-extrabold text-stone-900">
+                                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mb-3">
+                                    <p class="text-base font-extrabold text-stone-900 whitespace-nowrap">
                                         Rp {{ number_format($p->harga, 0, ',', '.') }}
                                     </p>
-                                    <p class="text-[11px] font-semibold text-stone-500 whitespace-nowrap">
-                                        {{ number_format($p->terjual, 0, ',', '.') }} terjual
-                                    </p>
                                     @if(!empty($p->harga_coret) && (float)$p->harga_coret > (float)$p->harga)
-                                        <p class="text-xs text-stone-400 line-through">
+                                        <p class="text-xs text-stone-400 line-through whitespace-nowrap">
                                             Rp {{ number_format($p->harga_coret, 0, ',', '.') }}
                                         </p>
                                     @endif
+                                    <p class="text-[11px] font-semibold text-stone-500 whitespace-nowrap ml-auto">
+                                        {{ number_format($p->terjual, 0, ',', '.') }} terjual
+                                    </p>
                                 </div>
+                                <a href="{{ route('produk.detail', ['id' => $p->id]) }}"
+                                   class="w-full py-2.5 px-4 rounded-full bg-[#201A17] hover:bg-stone-800 text-white text-xs font-semibold transition duration-200 shadow-xs flex items-center justify-center gap-1.5 text-center">
+                                    Lihat Detail
+                                </a>
                             </div>
-                            <a href="{{ route('produk.detail', ['id' => $p->id]) }}"
-                               class="w-full py-2.5 px-4 rounded-full bg-[#201A17] hover:bg-stone-800 text-white text-xs font-semibold transition duration-200 shadow-xs flex items-center justify-center gap-1.5 text-center">
-                                Lihat Detail
-                            </a>
                         </div>
                     </div>
                 @empty
                     <div class="col-span-full py-12 text-center bg-white rounded-2xl border border-[#EDE6DB] p-8">
-                        <p class="font-bold text-sm text-[#1F1916]">Belum ada Produk Utama yang dipilih.</p>
-                        <p class="text-xs text-stone-500 mt-1">Admin dapat memilih maksimal 8 produk utama melalui panel kelola produk.</p>
+                        <p class="font-bold text-sm text-[#1F1916]">Koleksi Pilihan Sedang Disiapkan</p>
+                        <p class="text-xs text-stone-500 mt-1">Jelajahi seluruh koleksi batik autentik kami melalui tombol di bawah ini.</p>
                     </div>
                 @endforelse
             </div>

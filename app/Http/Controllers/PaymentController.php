@@ -189,7 +189,11 @@ class PaymentController extends Controller
         // Mode simulasi Sandbox untuk testing: tandai lunas lalu ke pesanan.
         // `?mock=1` hanya berlaku di luar production — production mengikuti status normal.
         if ($request->query('mock') && ! config('midtrans.is_production') && in_array($order->payment_status, [null, Order::PAYMENT_PENDING], true)) {
-            $order->update(['status' => 'Menunggu Diproses']);
+            $order->update([
+                'status' => 'Menunggu Diproses',
+                'status_pembayaran' => Order::PAYMENT_PAID,
+                'tanggal_bayar' => now(),
+            ]);
             Payment::updateOrCreate(
                 ['pesanan_id' => $order->id_pesanan],
                 [

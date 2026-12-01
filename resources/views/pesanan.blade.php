@@ -89,6 +89,25 @@
                 ];
             }
 
+            $ordCourierTrackUrl = null;
+            if ($trackingNo && $statusKey !== 'dibatalkan') {
+                $kurirLower = strtolower((string) $ordCourier);
+                $ordCourierTrackUrl = match (true) {
+                    str_contains($kurirLower, 'jne') => 'https://www.jne.co.id/tracking-package',
+                    str_contains($kurirLower, 'j&t'), str_contains($kurirLower, 'jnt') => 'https://www.jet.co.id/track',
+                    str_contains($kurirLower, 'sicepat') => 'https://www.sicepat.com/checkAwb',
+                    str_contains($kurirLower, 'pos') => 'https://www.posindonesia.co.id/id/tracking',
+                    str_contains($kurirLower, 'tiki') => 'https://www.tiki.id/id/track',
+                    str_contains($kurirLower, 'anteraja') => 'https://anteraja.id/tracking',
+                    str_contains($kurirLower, 'ninja') => 'https://www.ninjaxpress.co/id-id/tracking',
+                    str_contains($kurirLower, 'id express'), str_contains($kurirLower, 'idx') => 'https://idexpress.com/tracking/',
+                    default => 'https://cekresi.com/?noresi=' . urlencode((string) $trackingNo),
+                };
+            }
+            $ordShippedAt = $ord->shipment?->tanggal_kirim
+                ? \Illuminate\Support\Carbon::parse($ord->shipment->tanggal_kirim)->format('d M Y, H:i') . ' WIB'
+                : null;
+
             $ordersData[] = [
                 'id' => (string) $ord->code,
                 'dbId' => (int) $ord->id,
@@ -108,7 +127,8 @@
                 'deadlineTimestamp' => $deadline->getTimestamp() * 1000,
                 'kurir' => (string) $ordCourier,
                 'noResi' => $trackingNo ? (string) $trackingNo : null,
-                'estimasi' => 'Estimasi tiba besok di Jakarta Selatan',
+                'tanggalKirim' => $ordShippedAt,
+                'courierTrackUrl' => $ordCourierTrackUrl,
                 'penerima' => (string) ($ord->customer_name ?? ''),
                 'telepon' => (string) ($ord->phone ?? ''),
                 'metodePembayaran' => (string) ($ord->payment_method ?? 'Transfer Bank'),
@@ -302,13 +322,8 @@
                                             </div>
                                             <div>
                                                 <p class="text-xs font-bold text-stone-800" x-text="'Paket dalam perjalanan via ' + (order.kurir || 'JNE Reguler')"></p>
-                                                <p class="text-[11px] text-stone-500" x-text="order.estimasi || 'Estimasi tiba besok di Jakarta Selatan'"></p>
+                                                <p class="text-[11px] text-stone-500" x-text="order.noResi ? ('No. Resi: ' + order.noResi) : 'Klik Lacak Pengiriman untuk info status'"></p>
                                             </div>
-                                        </div>
-                                        <div class="flex items-center gap-1.5 pr-2">
-                                            <span class="h-2 w-2 rounded-full bg-stone-800"></span>
-                                            <span class="h-2 w-2 rounded-full bg-stone-800"></span>
-                                            <span class="h-2 w-2 rounded-full bg-stone-300"></span>
                                         </div>
                                     </div>
                                 </template>
@@ -398,14 +413,27 @@
                                         {{-- Tombol Status Dikirim -> Lacak Pengiriman & Pesanan Diterima --}}
                                         <template x-if="order.status === 'dikirim'">
                                             <div class="flex items-center gap-2">
-                                                <button @click="openTracking(order)"
-                                                        type="button"
-                                                        class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-50">
-                                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/>
-                                                    </svg>
-                                                    <span>Lacak Pengiriman</span>
-                                                </button>
+                                                <template x-if="order.courierTrackUrl">
+                                                    <a :href="order.courierTrackUrl"
+                                                       target="_blank"
+                                                       rel="noopener noreferrer"
+                                                       class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-50">
+                                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
+                                                        </svg>
+                                                        <span>Lacak Pengiriman</span>
+                                                    </a>
+                                                </template>
+                                                <template x-if="!order.courierTrackUrl">
+                                                    <button @click="openTracking(order)"
+                                                            type="button"
+                                                            class="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-50">
+                                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/>
+                                                        </svg>
+                                                        <span>Lacak Pengiriman</span>
+                                                    </button>
+                                                </template>
                                                 <form :action="'{{ url('/pesanan') }}/' + (order.dbId || order.id) + '/terima'"
                                                       method="POST"
                                                       onsubmit="return confirm('Konfirmasi bahwa Anda telah menerima paket pesanan ini dengan baik?')">
@@ -655,43 +683,81 @@
 
                 <template x-if="selectedOrder">
                     <div class="mt-5 space-y-5">
-                        <div class="rounded-2xl bg-[#FAF7F2] p-4 flex items-center justify-between text-xs">
-                            <div>
-                                <span class="text-stone-500 block">Ekspedisi / Kurir:</span>
-                                <span class="font-bold text-stone-900 text-sm" x-text="selectedOrder.kurir"></span>
-                            </div>
-                            <div class="text-right">
-                                <span class="text-stone-500 block">Nomor Resi:</span>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="font-mono font-bold text-stone-900 text-sm" x-text="selectedOrder.noResi"></span>
-                                    <button @click="copyText(selectedOrder.noResi)" class="text-stone-400 hover:text-stone-700">
-                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                                    </button>
+                        <div class="rounded-2xl bg-[#FAF7F2] p-4 space-y-3 text-xs">
+                            <div class="flex items-center justify-between gap-3">
+                                <div>
+                                    <span class="text-stone-500 block">Ekspedisi / Kurir:</span>
+                                    <span class="font-bold text-stone-900 text-sm" x-text="selectedOrder.kurir"></span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-stone-500 block">Nomor Resi:</span>
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        <span class="font-mono font-bold text-stone-900 text-sm" x-text="selectedOrder.noResi || 'Belum tersedia'"></span>
+                                        <template x-if="selectedOrder.noResi">
+                                            <button type="button" @click="copyText(selectedOrder.noResi)" class="text-stone-400 hover:text-stone-700" title="Salin Nomor Resi">
+                                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                            </button>
+                                        </template>
+                                    </div>
                                 </div>
                             </div>
+                            <template x-if="selectedOrder.courierTrackUrl">
+                                <div class="pt-2 border-t border-stone-200/70 flex items-center justify-between gap-2">
+                                    <span class="text-[11px] text-stone-500">Cek posisi paket langsung di ekspedisi:</span>
+                                    <a :href="selectedOrder.courierTrackUrl"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="inline-flex items-center gap-1 rounded-lg bg-[#201A17] hover:bg-stone-800 px-3 py-1.5 text-[11px] font-semibold text-white transition">
+                                        <span>Lacak di Situs Kurir</span>
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+                                    </a>
+                                </div>
+                            </template>
                         </div>
 
-                        {{-- Timeline Pelacakan --}}
-                        <div class="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-stone-200 text-xs">
+                        {{-- Timeline Pelacakan Berbasis Status Pesanan --}}
+                        <div class="relative pl-6 space-y-5 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-stone-200 text-xs">
                             <div class="relative flex items-start gap-4">
                                 <div class="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full bg-emerald-600 border-2 border-white"></div>
                                 <div>
-                                    <p class="font-bold text-stone-900">Paket Diterima Kurir JNE</p>
+                                    <p class="font-bold text-stone-900">Pesanan Dibuat</p>
                                     <p class="text-stone-500 mt-0.5" x-text="selectedOrder.tanggal"></p>
                                 </div>
                             </div>
+
                             <div class="relative flex items-start gap-4">
-                                <div class="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full bg-emerald-600 border-2 border-white"></div>
+                                <div class="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full border-2 border-white"
+                                     :class="['menunggu_diproses', 'diproses', 'dikirim', 'selesai'].includes(selectedOrder.status) ? 'bg-emerald-600' : 'bg-stone-300'"></div>
                                 <div>
-                                    <p class="font-bold text-stone-900">Dalam Perjalanan ke Kota Tujuan</p>
-                                    <p class="text-stone-500 mt-0.5">Manifest transit gateway Solo - Jakarta</p>
+                                    <p class="font-bold" :class="['menunggu_diproses', 'diproses', 'dikirim', 'selesai'].includes(selectedOrder.status) ? 'text-stone-900' : 'text-stone-400'">Pembayaran Terverifikasi</p>
+                                    <p class="text-stone-500 mt-0.5" x-text="['menunggu_diproses', 'diproses', 'dikirim', 'selesai'].includes(selectedOrder.status) ? 'Pembayaran telah diterima sistem' : 'Menunggu penyelesaian pembayaran'"></p>
                                 </div>
                             </div>
+
                             <div class="relative flex items-start gap-4">
-                                <div class="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full bg-amber-600 ring-4 ring-amber-100 border-2 border-white"></div>
+                                <div class="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full border-2 border-white"
+                                     :class="['diproses', 'dikirim', 'selesai'].includes(selectedOrder.status) ? 'bg-emerald-600' : 'bg-stone-300'"></div>
                                 <div>
-                                    <p class="font-bold text-amber-900">Sedang Diantar ke Alamat Tujuan</p>
-                                    <p class="text-stone-500 mt-0.5" x-text="selectedOrder.estimasi"></p>
+                                    <p class="font-bold" :class="['diproses', 'dikirim', 'selesai'].includes(selectedOrder.status) ? 'text-stone-900' : 'text-stone-400'">Pesanan Dikemas</p>
+                                    <p class="text-stone-500 mt-0.5" x-text="['diproses', 'dikirim', 'selesai'].includes(selectedOrder.status) ? 'Pesanan disiapkan dan dikemas oleh penjual' : 'Menunggu proses pengemasan'"></p>
+                                </div>
+                            </div>
+
+                            <div class="relative flex items-start gap-4">
+                                <div class="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full border-2 border-white"
+                                     :class="selectedOrder.status === 'dikirim' ? 'bg-amber-600 ring-4 ring-amber-100' : (selectedOrder.status === 'selesai' ? 'bg-emerald-600' : 'bg-stone-300')"></div>
+                                <div>
+                                    <p class="font-bold" :class="selectedOrder.status === 'dikirim' ? 'text-amber-900' : (selectedOrder.status === 'selesai' ? 'text-stone-900' : 'text-stone-400')">Dikirim ke Ekspedisi</p>
+                                    <p class="text-stone-500 mt-0.5" x-text="['dikirim', 'selesai'].includes(selectedOrder.status) ? ('Diserahkan ke ' + selectedOrder.kurir + (selectedOrder.tanggalKirim ? ' (' + selectedOrder.tanggalKirim + ')' : '')) : 'Menunggu penyerahan ke kurir'"></p>
+                                </div>
+                            </div>
+
+                            <div class="relative flex items-start gap-4">
+                                <div class="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full border-2 border-white"
+                                     :class="selectedOrder.status === 'selesai' ? 'bg-emerald-600' : 'bg-stone-300'"></div>
+                                <div>
+                                    <p class="font-bold" :class="selectedOrder.status === 'selesai' ? 'text-stone-900' : 'text-stone-400'">Pesanan Diterima</p>
+                                    <p class="text-stone-500 mt-0.5" x-text="selectedOrder.status === 'selesai' ? 'Paket telah diterima oleh pembeli' : 'Menunggu konfirmasi penerimaan paket'"></p>
                                 </div>
                             </div>
                         </div>
