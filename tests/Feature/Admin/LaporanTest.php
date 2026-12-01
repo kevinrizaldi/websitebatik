@@ -155,7 +155,7 @@ class LaporanTest extends TestCase
         $product = Product::create([
             'admin_id' => $admin->id,
             'name' => 'Batik Parang Klasik',
-            'sku' => 'BTK-PRG-01',
+            'kode_produk' => 'BTK-PRG-01',
             'category' => 'Batik Tulis',
             'price' => 250000,
             'stock' => 8,

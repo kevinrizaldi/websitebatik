@@ -19,7 +19,7 @@ class DashboardTest extends TestCase
     {
         return Product::create([
             'nama' => $name,
-            'sku' => 'SKU-'.strtoupper(uniqid()),
+            'kode_produk' => 'SKU-'.strtoupper(uniqid()),
             'kategori' => 'Batik',
             'harga' => 100000,
             'stok' => $stock,
@@ -223,7 +223,7 @@ class DashboardTest extends TestCase
         $fabricCategory = Category::create(['name' => 'Kain Batik', 'slug' => 'kain-batik']);
         $clothingProduct = Product::create([
             'name' => 'Kemeja Batik',
-            'sku' => 'SKU-CHART-CLOTHING',
+            'kode_produk' => 'SKU-CHART-CLOTHING',
             'category_id' => $clothingCategory->id,
             'category' => $clothingCategory->name,
             'price' => 100000,
@@ -231,7 +231,7 @@ class DashboardTest extends TestCase
         ]);
         $fabricProduct = Product::create([
             'name' => 'Kain Batik Tulis',
-            'sku' => 'SKU-CHART-FABRIC',
+            'kode_produk' => 'SKU-CHART-FABRIC',
             'category_id' => $fabricCategory->id,
             'category' => $fabricCategory->name,
             'price' => 100000,

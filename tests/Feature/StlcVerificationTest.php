@@ -33,7 +33,7 @@ class StlcVerificationTest extends TestCase
 
         return Product::create([
             'nama' => 'Batik Sutra Parang Kusumo',
-            'sku' => 'BTK-TEST-'.uniqid(),
+            'kode_produk' => 'BTK-TEST-'.uniqid(),
             'kategori' => 'Kain Batik',
             'harga' => 250000,
             'stok' => $stock,

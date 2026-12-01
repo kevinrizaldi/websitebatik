@@ -25,7 +25,7 @@ class StokController extends Controller
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
-                    ->orWhere('sku', 'like', "%{$search}%")
+                    ->orWhere('kode_produk', 'like', "%{$search}%")
                     ->orWhere('material', 'like', "%{$search}%")
                     ->orWhere('kategori', 'like', "%{$search}%");
             });
@@ -53,13 +53,13 @@ class StokController extends Controller
             return response()->stream(function () use ($exportProducts) {
                 $handle = fopen('php://output', 'w');
                 fputs($handle, "\xEF\xBB\xBF");
-                fputcsv($handle, ['ID', 'SKU', 'Nama Produk', 'Kategori', 'Harga (Rp)', 'Stok', 'Status Stok']);
+                fputcsv($handle, ['ID', 'Kode Produk', 'Nama Produk', 'Kategori', 'Harga (Rp)', 'Stok', 'Status Stok']);
 
                 foreach ($exportProducts as $p) {
                     $statusStok = $p->stok > Product::LOW_STOCK_THRESHOLD ? 'Aman' : ($p->stok > 0 ? 'Menipis' : 'Habis');
                     fputcsv($handle, [
                         $p->id,
-                        $p->sku ?? '-',
+                        $p->kode_produk ?? '-',
                         $p->nama,
                         $p->kategori ?? '-',
                         $p->harga,

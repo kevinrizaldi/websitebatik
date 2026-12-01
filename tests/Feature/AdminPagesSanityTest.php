@@ -36,7 +36,7 @@ class AdminPagesSanityTest extends TestCase
 
         $this->product = Product::create([
             'nama' => 'Batik Tulis Parang Kencana',
-            'sku' => 'BTK-PRG-001',
+            'kode_produk' => 'BTK-PRG-001',
             'kategori' => 'Kain Batik',
             'kategori_id' => $this->category->id,
             'harga' => 250000,
@@ -147,7 +147,7 @@ class AdminPagesSanityTest extends TestCase
         // Test store product with berat
         $response = $this->actingAs($this->admin)->post(route('produk.store'), [
             'nama' => 'Batik Tulis Mega Mendung Spesial',
-            'sku' => 'BTK-MGM-' . uniqid(),
+            'kode_produk' => 'BTK-MGM-' . uniqid(),
             'kategori' => 'Kain Batik',
             'harga' => 450000,
             'harga_coret' => 500000,

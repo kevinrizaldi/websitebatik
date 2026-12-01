@@ -19,7 +19,7 @@ class ReviewPhotoUploadTest extends TestCase
     {
         return Product::create([
             'name' => 'Batik Uji Foto',
-            'sku' => 'SKU-FOTO-'.uniqid(),
+            'kode_produk' => 'SKU-FOTO-'.uniqid(),
             'category' => 'Kain Batik',
             'price' => 100000,
             'stock' => 10,

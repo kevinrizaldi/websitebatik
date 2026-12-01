@@ -258,8 +258,8 @@
                                     Kode Produk <span class="text-rose-500">*</span>
                                 </label>
                                 <input type="text"
-                                       name="sku"
-                                       value="{{ old('sku') }}"
+                                       name="kode_produk"
+                                       value="{{ old('kode_produk') }}"
                                        placeholder="# HSO-BJK-024"
                                        maxlength="30"
                                        required

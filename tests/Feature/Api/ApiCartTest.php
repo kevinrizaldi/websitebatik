@@ -16,7 +16,7 @@ class ApiCartTest extends TestCase
     {
         return Product::create(array_merge([
             'name' => 'Batik Cart Test',
-            'sku' => 'SKU-'.uniqid(),
+            'kode_produk' => 'SKU-'.uniqid(),
             'category' => 'Kain Batik',
             'price' => 100000,
             'stock' => 10,

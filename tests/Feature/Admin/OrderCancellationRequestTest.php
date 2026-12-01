@@ -30,7 +30,7 @@ class OrderCancellationRequestTest extends TestCase
     {
         return Product::create([
             'nama' => 'Batik Pembatalan Uji',
-            'sku' => 'BTK-CANCEL-'.uniqid(),
+            'kode_produk' => 'BTK-CANCEL-'.uniqid(),
             'kategori' => 'Kain Batik',
             'harga' => 250000,
             'stok' => $stock,

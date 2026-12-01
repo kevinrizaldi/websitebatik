@@ -27,7 +27,7 @@ class WebReviewMultiPhotoUploadTest extends TestCase
     {
         return Product::create([
             'name' => 'Batik Tulis Premium',
-            'sku' => 'SKU-WEB-'.uniqid(),
+            'kode_produk' => 'SKU-WEB-'.uniqid(),
             'category' => 'Kain Batik',
             'price' => 150000,
             'stock' => 10,

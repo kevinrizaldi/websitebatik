@@ -35,7 +35,7 @@ class SecurityAndRobustnessTest extends TestCase
     {
         Product::create([
             'nama' => 'Batik Tulis Solo',
-            'sku' => 'BTK-SKU-'.uniqid(),
+            'kode_produk' => 'BTK-SKU-'.uniqid(),
             'harga' => 250000,
             'stok' => 10,
             'kategori' => 'Pria',

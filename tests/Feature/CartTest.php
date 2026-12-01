@@ -16,7 +16,7 @@ class CartTest extends TestCase
     {
         return Product::create([
             'nama' => 'Batik Tulis Sogan Klasik',
-            'sku' => 'BTK-'.uniqid(),
+            'kode_produk' => 'BTK-'.uniqid(),
             'kategori' => 'Kain Batik',
             'harga' => 350000,
             'stok' => 10,

@@ -17,7 +17,7 @@ class ProdukSeeder extends Seeder
 
         $produks = [
             [
-                'sku' => 'BTK-PRG-001',
+                'kode_produk' => 'BTK-PRG-001',
                 'name' => 'Kemeja Batik Parang Kusumo Pria',
                 'nama' => 'Kemeja Batik Parang Kusumo Pria',
                 'category' => 'Baju Batik',
@@ -36,7 +36,7 @@ class ProdukSeeder extends Seeder
                 'gambar' => 'produk/batik-kemeja-pria.jpg',
             ],
             [
-                'sku' => 'BTK-MGM-002',
+                'kode_produk' => 'BTK-MGM-002',
                 'name' => 'Blouse Batik Megamendung Modern',
                 'nama' => 'Blouse Batik Megamendung Modern',
                 'category' => 'Baju Batik',
@@ -57,7 +57,7 @@ class ProdukSeeder extends Seeder
                 'gambar' => 'produk/batik-blouse-modern.jpg',
             ],
             [
-                'sku' => 'BTK-KWG-003',
+                'kode_produk' => 'BTK-KWG-003',
                 'name' => 'Kain Batik Tulis Motif Kawung Solo',
                 'nama' => 'Kain Batik Tulis Motif Kawung Solo',
                 'category' => 'Kain Batik',
@@ -76,7 +76,7 @@ class ProdukSeeder extends Seeder
                 'gambar' => 'produk/batik-kain-parang.jpg',
             ],
             [
-                'sku' => 'BTK-TRN-004',
+                'kode_produk' => 'BTK-TRN-004',
                 'name' => 'Dress Batik Tulis Motif Truntum',
                 'nama' => 'Dress Batik Tulis Motif Truntum',
                 'category' => 'Baju Batik',
@@ -95,7 +95,7 @@ class ProdukSeeder extends Seeder
                 'gambar' => 'produk/batik-dress-kawung.jpg',
             ],
             [
-                'sku' => 'BTK-TNN-005',
+                'kode_produk' => 'BTK-TNN-005',
                 'name' => 'Outer Batik Kombinasi Tenun Etnik',
                 'nama' => 'Outer Batik Kombinasi Tenun Etnik',
                 'category' => 'Baju Batik',
@@ -114,7 +114,7 @@ class ProdukSeeder extends Seeder
                 'gambar' => 'produk/batik-blouse-modern.jpg',
             ],
             [
-                'sku' => 'BTK-SDM-006',
+                'kode_produk' => 'BTK-SDM-006',
                 'name' => 'Sarung Batik Sido Mulyo Klasik',
                 'nama' => 'Sarung Batik Sido Mulyo Klasik',
                 'category' => 'Kain Batik',
@@ -133,7 +133,7 @@ class ProdukSeeder extends Seeder
                 'gambar' => 'produk/batik-kain-parang.jpg',
             ],
             [
-                'sku' => 'BTK-OLH-007',
+                'kode_produk' => 'BTK-OLH-007',
                 'name' => 'Artisan Patchwork Batik Canvas Tote Bag',
                 'nama' => 'Artisan Patchwork Batik Canvas Tote Bag',
                 'category' => 'Olahan Kain Sisa',
@@ -152,7 +152,7 @@ class ProdukSeeder extends Seeder
                 'gambar' => 'produk/batik-tas-patchwork.jpg',
             ],
             [
-                'sku' => 'BTK-OLH-008',
+                'kode_produk' => 'BTK-OLH-008',
                 'name' => 'Dompet & Zipper Pouch Batik Multifungsi',
                 'nama' => 'Dompet & Zipper Pouch Batik Multifungsi',
                 'category' => 'Olahan Kain Sisa',
@@ -171,7 +171,7 @@ class ProdukSeeder extends Seeder
                 'gambar' => 'produk/batik-tas-patchwork.jpg',
             ],
             [
-                'sku' => 'BTK-PRG-009',
+                'kode_produk' => 'BTK-PRG-009',
                 'name' => 'Kemeja Batik Parang Seling Slim Fit',
                 'nama' => 'Kemeja Batik Parang Seling Slim Fit',
                 'category' => 'Baju Batik',
@@ -190,7 +190,7 @@ class ProdukSeeder extends Seeder
                 'gambar' => 'produk/batik-kemeja-pria.jpg',
             ],
             [
-                'sku' => 'BTK-DRS-010',
+                'kode_produk' => 'BTK-DRS-010',
                 'name' => 'Dress Asimetris Kawung Gold Foil Pesta',
                 'nama' => 'Dress Asimetris Kawung Gold Foil Pesta',
                 'category' => 'Baju Batik',
@@ -209,7 +209,7 @@ class ProdukSeeder extends Seeder
                 'gambar' => 'produk/batik-dress-kawung.jpg',
             ],
             [
-                'sku' => 'BTK-KAN-011',
+                'kode_produk' => 'BTK-KAN-011',
                 'name' => 'Kain Batik Cap Parang Kusumo Tradisional',
                 'nama' => 'Kain Batik Cap Parang Kusumo Tradisional',
                 'category' => 'Kain Batik',
@@ -228,7 +228,7 @@ class ProdukSeeder extends Seeder
                 'gambar' => 'produk/batik-kain-parang.jpg',
             ],
             [
-                'sku' => 'BTK-BLS-012',
+                'kode_produk' => 'BTK-BLS-012',
                 'name' => 'Blouse Batik Cap Kontemporer V-Neck',
                 'nama' => 'Blouse Batik Cap Kontemporer V-Neck',
                 'category' => 'Baju Batik',
@@ -247,7 +247,7 @@ class ProdukSeeder extends Seeder
                 'gambar' => 'produk/batik-blouse-modern.jpg',
             ],
             [
-                'sku' => 'BTK-OLH-013',
+                'kode_produk' => 'BTK-OLH-013',
                 'name' => 'Sling Bag & Passport Case Kulit Batik',
                 'nama' => 'Sling Bag & Passport Case Kulit Batik',
                 'category' => 'Olahan Kain Sisa',
@@ -266,7 +266,7 @@ class ProdukSeeder extends Seeder
                 'gambar' => 'produk/batik-tas-patchwork.jpg',
             ],
             [
-                'sku' => 'BTK-KAN-014',
+                'kode_produk' => 'BTK-KAN-014',
                 'name' => 'Kain Batik Tulis Motif Parang Lereng Solo',
                 'nama' => 'Kain Batik Tulis Motif Parang Lereng Solo',
                 'category' => 'Kain Batik',
@@ -285,7 +285,7 @@ class ProdukSeeder extends Seeder
                 'gambar' => 'produk/batik-kain-parang.jpg',
             ],
             [
-                'sku' => 'BTK-OLH-015',
+                'kode_produk' => 'BTK-OLH-015',
                 'name' => 'Hampers Gift Box Batik & Pouch Artisan',
                 'nama' => 'Hampers Gift Box Batik & Pouch Artisan',
                 'category' => 'Olahan Kain Sisa',
@@ -304,7 +304,7 @@ class ProdukSeeder extends Seeder
                 'gambar' => 'produk/batik-hampers-box.jpg',
             ],
             [
-                'sku' => 'sku-01',
+                'kode_produk' => 'sku-01',
                 'name' => 'Kemeja Batik Pria Modern Fit',
                 'nama' => 'Kemeja Batik Pria Modern Fit',
                 'category' => 'Baju Batik',
@@ -330,7 +330,7 @@ class ProdukSeeder extends Seeder
 
         foreach ($produks as $item) {
             Product::updateOrCreate(
-                ['sku' => $item['sku']],
+                ['kode_produk' => $item['kode_produk']],
                 $item
             );
         }

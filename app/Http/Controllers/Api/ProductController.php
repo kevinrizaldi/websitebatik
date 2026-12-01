@@ -185,7 +185,7 @@ class ProductController extends Controller
 
         $data = [
             'id' => $product->id,
-            'sku' => $product->sku,
+            'kode_produk' => $product->kode_produk,
             'name' => $product->name ?: $product->nama,
             'category' => [
                 'id' => $categoryRelation?->id ?? $product->category_id ?? $product->kategori_id ?? null,
@@ -196,7 +196,6 @@ class ProductController extends Controller
                 'id' => $categoryRelation?->id ?? $product->category_id ?? $product->kategori_id ?? null,
                 'name' => $categoryName,
             ],
-            'product_type' => $product->product_type ?: $product->jenis_produk,
             'price' => (float) ($product->price ?? $product->harga ?? 0),
             'harga_coret' => $product->harga_coret !== null ? (float) $product->harga_coret : null,
             'original_price' => $product->harga_coret !== null ? (float) $product->harga_coret : null,

@@ -302,7 +302,7 @@ class LaporanController extends Controller
                 'item_pesanan.harga',
                 'item_pesanan.jumlah',
                 'item_pesanan.subtotal',
-                'produk.sku as product_sku',
+                'produk.kode_produk as product_code',
                 'produk.kategori as product_category',
                 'produk.stok as product_stock',
             ]);
@@ -320,7 +320,7 @@ class LaporanController extends Controller
 
             return [
                 'product_name' => $first->product_name ?? 'Produk Dihapus',
-                'sku' => $first->product_sku ?? '-',
+                'kode_produk' => $first->product_code ?? '-',
                 'category' => $first->product_category ?? '-',
                 'price' => (float) ($first->price ?? 0),
                 'qty_sold' => $qtySold,
@@ -332,7 +332,7 @@ class LaporanController extends Controller
         return [
             'columns' => [
                 ['key' => 'product_name', 'label' => 'Produk'],
-                ['key' => 'sku', 'label' => 'SKU'],
+                ['key' => 'kode_produk', 'label' => 'Kode Produk'],
                 ['key' => 'category', 'label' => 'Kategori'],
                 ['key' => 'price', 'label' => 'Harga Satuan', 'type' => 'currency'],
                 ['key' => 'qty_sold', 'label' => 'Terjual', 'type' => 'number'],
@@ -377,7 +377,7 @@ class LaporanController extends Controller
         $products = Product::query()
             ->orderBy('stok')
             ->orderBy('nama')
-            ->get(['sku', 'nama', 'kategori', 'harga', 'stok', 'status']);
+            ->get(['kode_produk', 'nama', 'kategori', 'harga', 'stok', 'status']);
 
         $rows = $products->map(function (Product $product): array {
             $stock = (int) $product->stock;
@@ -388,7 +388,7 @@ class LaporanController extends Controller
             };
 
             return [
-                'sku' => $product->sku ?? '-',
+                'kode_produk' => $product->kode_produk ?? '-',
                 'name' => $product->name,
                 'category' => $product->category ?? '-',
                 'price' => (float) $product->price,
@@ -399,7 +399,7 @@ class LaporanController extends Controller
 
         return [
             'columns' => [
-                ['key' => 'sku', 'label' => 'SKU'],
+                ['key' => 'kode_produk', 'label' => 'Kode Produk'],
                 ['key' => 'name', 'label' => 'Nama Produk'],
                 ['key' => 'category', 'label' => 'Kategori'],
                 ['key' => 'price', 'label' => 'Harga', 'type' => 'currency'],

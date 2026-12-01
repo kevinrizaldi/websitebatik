@@ -38,7 +38,7 @@ class ProdukController extends Controller
         $query = Product::query()
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $query) use ($search): void {
-                    foreach (['nama', 'sku', 'kategori', 'jenis_produk', 'deskripsi', 'ukuran', 'status'] as $column) {
+                    foreach (['nama', 'kode_produk', 'kategori', 'deskripsi', 'ukuran', 'status'] as $column) {
                         $query->orWhere($column, 'like', '%'.$search.'%');
                     }
                 });
@@ -113,7 +113,7 @@ class ProdukController extends Controller
 
         $validated = $request->validate([
             'nama' => 'required|string|max:100|unique:produk,nama|regex:/^[a-zA-Z0-9\s]+$/',
-            'sku' => 'required|string|max:30|unique:produk,sku',
+            'kode_produk' => 'required|string|max:30|unique:produk,kode_produk',
             'kategori' => 'required|string|max:100',
             'kategori_id' => 'nullable|exists:kategori,id_kategori',
             'harga' => 'required|numeric|min:0|max:10000000',
@@ -251,7 +251,7 @@ class ProdukController extends Controller
 
         $validated = $request->validate([
             'nama' => 'required|string|max:100|unique:produk,nama,'.$produk->id_produk.',id_produk|regex:/^[a-zA-Z0-9\s]+$/',
-            'sku' => 'required|string|max:30|unique:produk,sku,'.$produk->id_produk.',id_produk',
+            'kode_produk' => 'required|string|max:30|unique:produk,kode_produk,'.$produk->id_produk.',id_produk',
             'kategori' => 'required|string|max:100',
             'kategori_id' => 'nullable|exists:kategori,id_kategori',
             'harga' => 'required|numeric|min:0|max:10000000',

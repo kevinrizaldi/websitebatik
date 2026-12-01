@@ -23,7 +23,7 @@ class StokManagementTest extends TestCase
     {
         Product::create([
             'nama' => 'Kemeja Batik Parang Seling',
-            'sku' => 'HSO-BJK-001',
+            'kode_produk' => 'HSO-BJK-001',
             'kategori' => 'Baju Batik',
             'harga' => 385000,
             'stok' => 14,

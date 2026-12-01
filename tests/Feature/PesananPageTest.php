@@ -117,7 +117,7 @@ class PesananPageTest extends TestCase
         $user = User::factory()->create(['role' => 'customer']);
         $produk = Product::create([
             'nama' => 'Batik Tulis Sogan Klasik',
-            'sku' => 'BTK-EXP-001',
+            'kode_produk' => 'BTK-EXP-001',
             'kategori' => 'Kain Batik',
             'harga' => 150000,
             'stok' => 5,
@@ -217,7 +217,7 @@ class PesananPageTest extends TestCase
         $user = User::factory()->create(['role' => 'customer']);
         $product = Product::create([
             'nama' => 'Artisan Batik Tote Bag',
-            'sku' => 'ART-TOT-01',
+            'kode_produk' => 'ART-TOT-01',
             'kategori' => 'Kain Batik',
             'harga' => 245000,
             'stok' => 10,

@@ -23,8 +23,7 @@ class Product extends Model
         'admin_id',
         'kategori_id',
         'nama',
-        'jenis_produk',
-        'sku',
+        'kode_produk',
         'kategori',
         'harga',
         'harga_coret',
@@ -42,7 +41,6 @@ class Product extends Model
         // English compatibility aliases (mapped via mutators):
         'category_id',
         'name',
-        'product_type',
         'category',
         'price',
         'stock',
@@ -237,16 +235,6 @@ class Product extends Model
     public function setSizeAttribute(mixed $value): void
     {
         $this->attributes['ukuran'] = $value;
-    }
-
-    public function getProductTypeAttribute(): ?string
-    {
-        return $this->attributes['jenis_produk'] ?? null;
-    }
-
-    public function setProductTypeAttribute(mixed $value): void
-    {
-        $this->attributes['jenis_produk'] = $value;
     }
 
     public function getSizeStockAttribute(): mixed

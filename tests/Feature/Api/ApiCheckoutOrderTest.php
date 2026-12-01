@@ -19,7 +19,7 @@ class ApiCheckoutOrderTest extends TestCase
     {
         return Product::create(array_merge([
             'name' => 'Batik Checkout Test',
-            'sku' => 'SKU-'.uniqid(),
+            'kode_produk' => 'SKU-'.uniqid(),
             'category' => 'Kain Batik',
             'price' => 100000,
             'stock' => 10,

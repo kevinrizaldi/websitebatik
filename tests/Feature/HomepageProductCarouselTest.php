@@ -48,7 +48,7 @@ class HomepageProductCarouselTest extends TestCase
     {
         return Product::create([
             'nama' => $name,
-            'sku' => $sku,
+            'kode_produk' => $sku,
             'kategori' => 'Batik',
             'harga' => 150000,
             'harga_coret' => $crossedOutPrice,

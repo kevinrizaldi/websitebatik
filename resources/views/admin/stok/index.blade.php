@@ -225,7 +225,7 @@
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="border-b border-[#ECE5D8] bg-[#FAF7F2] text-[10px] font-bold uppercase tracking-wider text-[#8C827A]">
-                            <th class="py-3 px-4">Produk &amp; Identitas SKU</th>
+                            <th class="py-3 px-4">Produk &amp; Kode Produk</th>
                             <th class="py-3 px-4">Kategori Produk</th>
                             <th class="py-3 px-4 text-center">Stok Saat Ini</th>
                             <th class="py-3 px-4">Status Ketersediaan</th>
@@ -258,7 +258,7 @@
                                                 @endif
                                             </div>
                                             <div class="flex items-center gap-2 mt-1 text-[11px] text-[#7A7269]">
-                                                <span class="font-mono font-semibold">{{ $produk->sku }}</span>
+                                                <span class="font-mono font-semibold">{{ $produk->kode_produk }}</span>
                                                 <span>•</span>
                                                 <span>{{ $produk->material ?? 'Katun Primissima' }}</span>
                                             </div>

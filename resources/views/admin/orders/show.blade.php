@@ -332,7 +332,7 @@
                                             <span>Material: <strong class="text-stone-700">{{ $item->produk->material }}</strong></span>
                                             <span>•</span>
                                         @endif
-                                        <span>SKU: <span class="font-mono text-stone-600">{{ $item->produk?->sku ?? ('SKU-'.str_pad((string) ($item->produk_id ?? 1), 4, '0', STR_PAD_LEFT)) }}</span></span>
+                                        <span>Kode: <span class="font-mono text-stone-600">{{ $item->produk?->kode_produk ?? ('KODE-'.str_pad((string) ($item->produk_id ?? 1), 4, '0', STR_PAD_LEFT)) }}</span></span>
                                     </div>
                                 </div>
 

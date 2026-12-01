@@ -16,7 +16,7 @@
                         Edit Produk: {{ $produk->nama }}
                     </h1>
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FCECE6] text-[#B85D3B] tracking-wider uppercase">
-                        SKU: {{ $produk->sku }}
+                        Kode: {{ $produk->kode_produk }}
                     </span>
                 </div>
                 <p class="text-sm text-[#7A7269] mt-1">
@@ -293,8 +293,8 @@
                                     Kode Produk <span class="text-rose-500">*</span>
                                 </label>
                                 <input type="text"
-                                       name="sku"
-                                       value="{{ old('sku', $produk->sku) }}"
+                                       name="kode_produk"
+                                       value="{{ old('kode_produk', $produk->kode_produk) }}"
                                        maxlength="30"
                                        required
                                        class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] font-mono focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">

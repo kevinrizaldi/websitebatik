@@ -15,7 +15,7 @@ class ApiCatalogTest extends TestCase
     {
         return Product::create(array_merge([
             'name' => 'Batik Test',
-            'sku' => 'SKU-'.uniqid(),
+            'kode_produk' => 'SKU-'.uniqid(),
             'category' => 'Kain Batik',
             'price' => 100000,
             'stock' => 10,
@@ -78,9 +78,9 @@ class ApiCatalogTest extends TestCase
 
     public function test_products_list_sorts_price_asc_and_price_low_alias(): void
     {
-        $expensive = $this->createProduct(['price' => 300000, 'sku' => 'SKU-'.uniqid()]);
-        $cheap = $this->createProduct(['price' => 100000, 'sku' => 'SKU-'.uniqid()]);
-        $middle = $this->createProduct(['price' => 200000, 'sku' => 'SKU-'.uniqid()]);
+        $expensive = $this->createProduct(['price' => 300000, 'kode_produk' => 'SKU-'.uniqid()]);
+        $cheap = $this->createProduct(['price' => 100000, 'kode_produk' => 'SKU-'.uniqid()]);
+        $middle = $this->createProduct(['price' => 200000, 'kode_produk' => 'SKU-'.uniqid()]);
 
         $canonical = $this->getJson('/api/products?sort=price_asc');
         $canonical->assertOk();
@@ -97,9 +97,9 @@ class ApiCatalogTest extends TestCase
 
     public function test_products_list_sorts_price_desc_and_price_high_alias(): void
     {
-        $expensive = $this->createProduct(['price' => 300000, 'sku' => 'SKU-'.uniqid()]);
-        $this->createProduct(['price' => 100000, 'sku' => 'SKU-'.uniqid()]);
-        $this->createProduct(['price' => 200000, 'sku' => 'SKU-'.uniqid()]);
+        $expensive = $this->createProduct(['price' => 300000, 'kode_produk' => 'SKU-'.uniqid()]);
+        $this->createProduct(['price' => 100000, 'kode_produk' => 'SKU-'.uniqid()]);
+        $this->createProduct(['price' => 200000, 'kode_produk' => 'SKU-'.uniqid()]);
 
         $canonical = $this->getJson('/api/products?sort=price_desc');
         $canonical->assertOk();

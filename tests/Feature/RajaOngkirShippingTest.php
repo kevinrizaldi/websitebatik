@@ -166,7 +166,7 @@ class RajaOngkirShippingTest extends TestCase
         $user = User::factory()->create();
         $produk = Product::create([
             'nama' => 'Kemeja Batik Solo Parang',
-            'sku' => 'BTK-SOLO-01',
+            'kode_produk' => 'BTK-SOLO-01',
             'kategori' => 'Kemeja Pria',
             'harga' => 250000,
             'stok' => 10,

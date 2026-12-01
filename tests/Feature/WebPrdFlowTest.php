@@ -142,7 +142,7 @@ class WebPrdFlowTest extends TestCase
         $user = $this->customer();
         $produk = Product::create([
             'nama' => 'Batik Produk Terima',
-            'sku' => 'BTK-'.uniqid(),
+            'kode_produk' => 'BTK-'.uniqid(),
             'kategori' => 'Baju Batik',
             'harga' => 100000,
             'stok' => 5,
@@ -249,7 +249,7 @@ class WebPrdFlowTest extends TestCase
         $user = $this->customer();
         $produk = Product::create([
             'nama' => 'Batik Checkout Midtrans',
-            'sku' => 'BTK-'.uniqid(),
+            'kode_produk' => 'BTK-'.uniqid(),
             'kategori' => 'Baju Batik',
             'harga' => 200000,
             'stok' => 5,
@@ -307,7 +307,7 @@ class WebPrdFlowTest extends TestCase
     {
         return Product::create([
             'nama' => 'Batik Ulasan '.$suffix,
-            'sku' => 'BTK-'.uniqid(),
+            'kode_produk' => 'BTK-'.uniqid(),
             'kategori' => 'Baju Batik',
             'harga' => 100000,
             'stok' => 5,
@@ -739,7 +739,7 @@ class WebPrdFlowTest extends TestCase
         $kategori = Category::create(['nama_kategori' => 'Kain Batik', 'slug' => 'kain-batik']);
         Product::create([
             'nama' => 'Kain Batik Test Pill',
-            'sku' => 'BTK-'.uniqid(),
+            'kode_produk' => 'BTK-'.uniqid(),
             'kategori' => 'Kain Batik',
             'kategori_id' => $kategori->id,
             'harga' => 100000,

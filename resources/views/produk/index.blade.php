@@ -110,7 +110,7 @@
                 {{-- Title & Subtitle --}}
                 <h1 class="font-serif text-2xl sm:text-3xl font-extrabold text-[#1E1B18] tracking-tight">
                     Manajemen Produk &amp; Stok
-                    <span class="sr-only">Kelola Produk, Stok, &amp; SKU</span>
+                    <span class="sr-only">Kelola Produk, Stok, &amp; Kode Produk</span>
                 </h1>
 
             </div>
@@ -182,7 +182,7 @@
                         </svg>
                     </div>
                     <input type="search" name="search" value="{{ $search }}" maxlength="100"
-                           placeholder="Cari nama produk, SKU, ukuran..."
+                           placeholder="Cari nama produk, kode produk, ukuran..."
                            class="w-full rounded-2xl border border-[#E8E4DC] bg-[#FAF0E4]/30 py-2.5 pl-10 pr-4 text-xs placeholder:text-stone-400 focus:border-[#C59A53] focus:outline-none focus:ring-1 focus:ring-[#C59A53]/30 shadow-2xs">
                 </form>
 
@@ -233,7 +233,7 @@
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="border-b border-[#EFECE6] bg-[#FAF7F2]/60 text-[10px] font-bold uppercase tracking-wider text-stone-400">
-                            <th class="py-3.5 px-4">PRODUK &amp; SKU</th>
+                            <th class="py-3.5 px-4">PRODUK &amp; KODE PRODUK</th>
                             <th class="py-3.5 px-4">KATEGORI</th>
                             <th class="py-3.5 px-4">HARGA</th>
                             <th class="py-3.5 px-4">STOK &amp; UKURAN</th>
@@ -263,7 +263,7 @@
                                 $stokUkuran = $p->stok_ukuran ?? $p->size_stock ?? [];
                             @endphp
                             <tr class="hover:bg-[#FAF7F2]/60 transition group">
-                                {{-- PRODUK & SKU --}}
+                                {{-- PRODUK & KODE PRODUK --}}
                                 <td class="py-4 px-4 align-top">
                                     <div class="flex items-start gap-3">
                                         <div class="relative h-14 w-14 shrink-0 rounded-xl overflow-hidden bg-stone-100 border border-[#EFECE6]">
@@ -280,7 +280,7 @@
                                             </p>
                                             <div class="flex items-center gap-2 mt-1">
                                                 <span class="rounded bg-[#FAF0E4] px-1.5 py-0.5 text-[9px] font-mono font-bold text-[#8C5E28]">
-                                                    {{ $p->sku ?: 'HSO-BJK-'.str_pad((string)$p->id, 3, '0', STR_PAD_LEFT) }}
+                                                    {{ $p->kode_produk ?: 'HSO-BJK-'.str_pad((string)$p->id, 3, '0', STR_PAD_LEFT) }}
                                                 </span>
                                                 @if ($p->is_featured)
                                                     <span class="inline-flex items-center gap-1 rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800" title="Produk Utama">
@@ -289,9 +289,6 @@
                                                         </svg>
                                                         <span>Utama</span>
                                                     </span>
-                                                @endif
-                                                @if (!empty($p->jenis_produk))
-                                                    <span class="text-[10px] text-stone-400">• {{ $p->jenis_produk }}</span>
                                                 @endif
                                             </div>
                                         </div>

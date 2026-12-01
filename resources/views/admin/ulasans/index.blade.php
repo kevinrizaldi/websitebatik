@@ -195,9 +195,9 @@
                                         <span class="font-semibold text-[#1E1B18]">
                                             {{ $ulasan->produk->nama ?? 'Produk Dihapus' }}
                                         </span>
-                                        @if (!empty($ulasan->produk?->sku))
+                                        @if (!empty($ulasan->produk?->kode_produk))
                                             <span class="px-1.5 py-0.5 rounded bg-[#FAF7F2] border border-[#ECE5D8] text-[10px] font-mono text-[#7A7269]">
-                                                SKU: {{ $ulasan->produk->sku }}
+                                                Kode: {{ $ulasan->produk->kode_produk }}
                                             </span>
                                         @endif
                                         @if (!empty($ulasan->produk?->ukuran))

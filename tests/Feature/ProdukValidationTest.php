@@ -26,7 +26,7 @@ class ProdukValidationTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->post(route('produk.store'), [
             'nama' => 'Batik Tulis Premium',
-            'sku' => 'BTK-001',
+            'kode_produk' => 'BTK-001',
             'kategori' => 'Kain Batik',
             'harga' => 1000000,
             'harga_coret' => 1200000,
@@ -36,7 +36,7 @@ class ProdukValidationTest extends TestCase
 
         $response->assertRedirect(route('produk.index'));
         $this->assertDatabaseHas('products', [
-            'sku' => 'BTK-001',
+            'kode_produk' => 'BTK-001',
             'harga' => 1000000,
             'stok' => 1000,
         ]);
@@ -46,7 +46,7 @@ class ProdukValidationTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->post(route('produk.store'), [
             'nama' => 'Batik Sampel Gratis',
-            'sku' => 'BTK-002',
+            'kode_produk' => 'BTK-002',
             'kategori' => 'Kain Batik',
             'harga' => 0,
             'harga_coret' => 100000,
@@ -56,7 +56,7 @@ class ProdukValidationTest extends TestCase
 
         $response->assertRedirect(route('produk.index'));
         $this->assertDatabaseHas('products', [
-            'sku' => 'BTK-002',
+            'kode_produk' => 'BTK-002',
             'harga' => 0,
             'stok' => 0,
         ]);
@@ -66,7 +66,7 @@ class ProdukValidationTest extends TestCase
     {
         $this->actingAs($this->admin)->post(route('produk.store'), [
             'nama' => 'Batik Batas Menipis',
-            'sku' => 'BTK-LOW-010',
+            'kode_produk' => 'BTK-LOW-010',
             'kategori' => 'Kain Batik',
             'harga' => 200000,
             'harga_coret' => 250000,
@@ -75,22 +75,22 @@ class ProdukValidationTest extends TestCase
 
         $this->actingAs($this->admin)->post(route('produk.store'), [
             'nama' => 'Batik Batas Aman',
-            'sku' => 'BTK-LOW-011',
+            'kode_produk' => 'BTK-LOW-011',
             'kategori' => 'Kain Batik',
             'harga' => 200000,
             'harga_coret' => 250000,
             'stok' => 11,
         ])->assertRedirect(route('produk.index'));
 
-        $this->assertDatabaseHas('products', ['sku' => 'BTK-LOW-010', 'status' => 'Stok Menipis']);
-        $this->assertDatabaseHas('products', ['sku' => 'BTK-LOW-011', 'status' => 'Tersedia']);
+        $this->assertDatabaseHas('products', ['kode_produk' => 'BTK-LOW-010', 'status' => 'Stok Menipis']);
+        $this->assertDatabaseHas('products', ['kode_produk' => 'BTK-LOW-011', 'status' => 'Tersedia']);
     }
 
     public function test_product_status_updates_when_stock_crosses_the_low_stock_threshold(): void
     {
         $product = Product::create([
             'nama' => 'Batik Ubah Stok',
-            'sku' => 'BTK-LOW-EDIT',
+            'kode_produk' => 'BTK-LOW-EDIT',
             'kategori' => 'Kain Batik',
             'harga' => 200000,
             'harga_coret' => 250000,
@@ -99,7 +99,7 @@ class ProdukValidationTest extends TestCase
         ]);
         $productDetails = [
             'nama' => $product->nama,
-            'sku' => $product->sku,
+            'kode_produk' => $product->kode_produk,
             'kategori' => $product->kategori,
             'harga' => $product->harga,
             'harga_coret' => $product->harga_coret,
@@ -121,7 +121,7 @@ class ProdukValidationTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->post(route('produk.store'), [
             'nama' => 'Batik Mahal',
-            'sku' => 'BTK-003',
+            'kode_produk' => 'BTK-003',
             'kategori' => 'Kain Batik',
             'harga' => 100000001,
             'stok' => 10,
@@ -135,7 +135,7 @@ class ProdukValidationTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->post(route('produk.store'), [
             'nama' => 'Batik Minus',
-            'sku' => 'BTK-004',
+            'kode_produk' => 'BTK-004',
             'kategori' => 'Kain Batik',
             'harga' => -5000,
             'stok' => 10,
@@ -149,7 +149,7 @@ class ProdukValidationTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->post(route('produk.store'), [
             'nama' => 'Batik Harga Coret Tidak Valid',
-            'sku' => 'BTK-PRICE-CROSS-INVALID',
+            'kode_produk' => 'BTK-PRICE-CROSS-INVALID',
             'kategori' => 'Kain Batik',
             'harga' => 100000,
             'harga_coret' => 90000,
@@ -163,7 +163,7 @@ class ProdukValidationTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->post(route('produk.store'), [
             'nama' => 'Batik Tanpa Harga Coret',
-            'sku' => 'BTK-PRICE-CROSS-OPTIONAL',
+            'kode_produk' => 'BTK-PRICE-CROSS-OPTIONAL',
             'kategori' => 'Kain Batik',
             'harga' => 100000,
             'harga_coret' => '',
@@ -172,7 +172,7 @@ class ProdukValidationTest extends TestCase
 
         $response->assertSessionHasNoErrors();
         $this->assertDatabaseHas('products', [
-            'sku' => 'BTK-PRICE-CROSS-OPTIONAL',
+            'kode_produk' => 'BTK-PRICE-CROSS-OPTIONAL',
             'harga_coret' => null,
         ]);
     }
@@ -181,7 +181,7 @@ class ProdukValidationTest extends TestCase
     {
         $product = Product::create([
             'nama' => 'Batik Edit Tanpa Harga Coret',
-            'sku' => 'BTK-PRICE-CROSS-EDIT',
+            'kode_produk' => 'BTK-PRICE-CROSS-EDIT',
             'kategori' => 'Kain Batik',
             'harga' => 100000,
             'harga_coret' => 150000,
@@ -191,7 +191,7 @@ class ProdukValidationTest extends TestCase
 
         $response = $this->actingAs($this->admin)->put(route('produk.update', $product), [
             'nama' => $product->nama,
-            'sku' => $product->sku,
+            'kode_produk' => $product->kode_produk,
             'kategori' => $product->kategori,
             'harga' => $product->harga,
             'harga_coret' => '',
@@ -209,7 +209,7 @@ class ProdukValidationTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->post(route('produk.store'), [
             'nama' => 'Batik Stok Melimpah',
-            'sku' => 'BTK-005',
+            'kode_produk' => 'BTK-005',
             'kategori' => 'Kain Batik',
             'harga' => 50000,
             'stok' => 100001,
@@ -223,7 +223,7 @@ class ProdukValidationTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->post(route('produk.store'), [
             'nama' => 'Batik Stok Minus',
-            'sku' => 'BTK-006',
+            'kode_produk' => 'BTK-006',
             'kategori' => 'Kain Batik',
             'harga' => 50000,
             'stok' => -1,
@@ -237,7 +237,7 @@ class ProdukValidationTest extends TestCase
     {
         $produk = Product::create([
             'nama' => 'Batik Awal',
-            'sku' => 'BTK-007',
+            'kode_produk' => 'BTK-007',
             'kategori' => 'Kain Batik',
             'harga' => 200000,
             'stok' => 50,
@@ -247,7 +247,7 @@ class ProdukValidationTest extends TestCase
         // Price > 100jt
         $response = $this->actingAs($this->admin)->put(route('produk.update', $produk), [
             'nama' => 'Batik Awal',
-            'sku' => 'BTK-007',
+            'kode_produk' => 'BTK-007',
             'kategori' => 'Kain Batik',
             'harga' => 100000001,
             'stok' => 50,
@@ -258,7 +258,7 @@ class ProdukValidationTest extends TestCase
         // Price < 0
         $response = $this->actingAs($this->admin)->put(route('produk.update', $produk), [
             'nama' => 'Batik Awal',
-            'sku' => 'BTK-007',
+            'kode_produk' => 'BTK-007',
             'kategori' => 'Kain Batik',
             'harga' => -100,
             'stok' => 50,
@@ -269,7 +269,7 @@ class ProdukValidationTest extends TestCase
         // Stock > 100k
         $response = $this->actingAs($this->admin)->put(route('produk.update', $produk), [
             'nama' => 'Batik Awal',
-            'sku' => 'BTK-007',
+            'kode_produk' => 'BTK-007',
             'kategori' => 'Kain Batik',
             'harga' => 200000,
             'stok' => 100001,
@@ -280,7 +280,7 @@ class ProdukValidationTest extends TestCase
         // Stock < 0
         $response = $this->actingAs($this->admin)->put(route('produk.update', $produk), [
             'nama' => 'Batik Awal',
-            'sku' => 'BTK-007',
+            'kode_produk' => 'BTK-007',
             'kategori' => 'Kain Batik',
             'harga' => 200000,
             'stok' => -10,
@@ -293,7 +293,7 @@ class ProdukValidationTest extends TestCase
     {
         $produk = Product::create([
             'nama' => 'Batik Valid',
-            'sku' => 'BTK-008',
+            'kode_produk' => 'BTK-008',
             'kategori' => 'Kain Batik',
             'harga' => 200000,
             'stok' => 50,
@@ -302,7 +302,7 @@ class ProdukValidationTest extends TestCase
 
         $response = $this->actingAs($this->admin)->put(route('produk.update', $produk), [
             'nama' => 'Batik Valid Diperbarui',
-            'sku' => 'BTK-008',
+            'kode_produk' => 'BTK-008',
             'kategori' => 'Kain Batik',
             'harga' => 1000000,
             'harga_coret' => 1200000,
@@ -322,7 +322,7 @@ class ProdukValidationTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->post(route('produk.store'), [
             'nama' => 'Kemeja Batik Modern',
-            'sku' => 'KMT-001',
+            'kode_produk' => 'KMT-001',
             'kategori' => 'Baju Batik',
             'harga' => 350000,
             'harga_coret' => 400000,
@@ -336,7 +336,7 @@ class ProdukValidationTest extends TestCase
         ]);
 
         $response->assertRedirect(route('produk.index'));
-        $produk = Product::where('sku', 'KMT-001')->first();
+        $produk = Product::where('kode_produk', 'KMT-001')->first();
         $this->assertNotNull($produk);
         $this->assertSame(10, $produk->stok);
         $this->assertSame('Stok Menipis', $produk->status);
@@ -348,7 +348,7 @@ class ProdukValidationTest extends TestCase
         // Update with modified sizes
         $updateResp = $this->actingAs($this->admin)->put(route('produk.update', $produk), [
             'nama' => 'Kemeja Batik Modern V2',
-            'sku' => 'KMT-001',
+            'kode_produk' => 'KMT-001',
             'kategori' => 'Baju Batik',
             'harga' => 375000,
             'harga_coret' => 425000,
@@ -373,7 +373,7 @@ class ProdukValidationTest extends TestCase
         $customer = User::factory()->create(['role' => 'customer']);
         $produk = Product::create([
             'nama' => 'Kemeja Eksklusif Sutra',
-            'sku' => 'SUTRA-001',
+            'kode_produk' => 'SUTRA-001',
             'kategori' => 'Baju Batik',
             'harga' => 450000,
             'stok' => 4,
@@ -411,7 +411,7 @@ class ProdukValidationTest extends TestCase
         $customer = User::factory()->create(['role' => 'customer']);
         $produk = Product::create([
             'nama' => 'Kemeja Katun Klasik',
-            'sku' => 'KLASIK-001',
+            'kode_produk' => 'KLASIK-001',
             'kategori' => 'Baju Batik',
             'harga' => 250000,
             'stok' => 7,
@@ -449,7 +449,7 @@ class ProdukValidationTest extends TestCase
     {
         $matchedProduct = Product::create([
             'nama' => 'Batik Motif Parang',
-            'sku' => 'SKU-CARI-PARANG',
+            'kode_produk' => 'SKU-CARI-PARANG',
             'kategori' => 'Kain Batik',
             'harga' => 250000,
             'stok' => 24,
@@ -458,7 +458,7 @@ class ProdukValidationTest extends TestCase
         ]);
         Product::create([
             'nama' => 'Batik Motif Kawung',
-            'sku' => 'SKU-CARI-KAWUNG',
+            'kode_produk' => 'SKU-CARI-KAWUNG',
             'kategori' => 'Kain Batik',
             'harga' => 250000,
             'stok' => 24,
@@ -470,7 +470,7 @@ class ProdukValidationTest extends TestCase
 
         $response->assertOk()
             ->assertSee($matchedProduct->nama)
-            ->assertSee($matchedProduct->sku)
+            ->assertSee($matchedProduct->kode_produk)
             ->assertDontSee('Batik Motif Kawung');
     }
 
@@ -484,7 +484,7 @@ class ProdukValidationTest extends TestCase
         ] as [$name, $sku, $stock]) {
             Product::create([
                 'nama' => $name,
-                'sku' => $sku,
+                'kode_produk' => $sku,
                 'kategori' => 'Kain Batik',
                 'harga' => 250000,
                 'stok' => $stock,
@@ -513,7 +513,7 @@ class ProdukValidationTest extends TestCase
         ] as [$name, $sku, $stock]) {
             Product::create([
                 'nama' => $name,
-                'sku' => $sku,
+                'kode_produk' => $sku,
                 'kategori' => 'Kain Batik',
                 'harga' => 250000,
                 'stok' => $stock,
@@ -536,7 +536,7 @@ class ProdukValidationTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->post(route('produk.store'), [
             'nama' => 'Kemeja Batik Keraton',
-            'sku' => 'BJU-GUIDE-001',
+            'kode_produk' => 'BJU-GUIDE-001',
             'kategori' => 'Baju Batik',
             'harga' => 350000,
             'harga_coret' => 400000,
@@ -555,15 +555,15 @@ class ProdukValidationTest extends TestCase
 
         $response->assertRedirect(route('produk.index'));
         $this->assertDatabaseHas('products', [
-            'sku' => 'BJU-GUIDE-001',
+            'kode_produk' => 'BJU-GUIDE-001',
             'panduan_ukuran' => "S: LD 104 cm, PB 72 cm\nM: LD 108 cm, PB 74 cm",
         ]);
 
-        $product = Product::where('sku', 'BJU-GUIDE-001')->firstOrFail();
+        $product = Product::where('kode_produk', 'BJU-GUIDE-001')->firstOrFail();
 
         $updateResponse = $this->actingAs($this->admin)->put(route('produk.update', $product), [
             'nama' => 'Kemeja Batik Keraton Edisi Revisi',
-            'sku' => 'BJU-GUIDE-001',
+            'kode_produk' => 'BJU-GUIDE-001',
             'kategori' => 'Baju Batik',
             'harga' => 375000,
             'harga_coret' => 425000,
@@ -582,7 +582,7 @@ class ProdukValidationTest extends TestCase
 
         $updateResponse->assertRedirect(route('produk.index'));
         $this->assertDatabaseHas('products', [
-            'sku' => 'BJU-GUIDE-001',
+            'kode_produk' => 'BJU-GUIDE-001',
             'panduan_ukuran' => 'Panduan Baru: LD toleransi 1-2 cm',
         ]);
     }
@@ -591,7 +591,7 @@ class ProdukValidationTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->post(route('produk.store'), [
             'nama' => 'Outer Batik Etnik Multi Ukuran',
-            'sku' => 'BJU-CUSTOM-SIZES',
+            'kode_produk' => 'BJU-CUSTOM-SIZES',
             'kategori' => 'Baju Batik',
             'harga' => 450000,
             'harga_coret' => 500000,
@@ -606,7 +606,7 @@ class ProdukValidationTest extends TestCase
 
         $response->assertRedirect(route('produk.index'));
 
-        $product = Product::where('sku', 'BJU-CUSTOM-SIZES')->firstOrFail();
+        $product = Product::where('kode_produk', 'BJU-CUSTOM-SIZES')->firstOrFail();
         $this->assertEquals(16, $product->stok);
         $this->assertEquals('XS, S, 3XL, All Size', $product->ukuran);
 

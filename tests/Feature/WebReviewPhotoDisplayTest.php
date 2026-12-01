@@ -34,7 +34,7 @@ class WebReviewPhotoDisplayTest extends TestCase
     {
         $product = Product::create([
             'name' => 'Batik Uji Tampil Web',
-            'sku' => 'SKU-WEB-'.uniqid(),
+            'kode_produk' => 'SKU-WEB-'.uniqid(),
             'category' => 'Kain Batik',
             'price' => 100000,
             'stock' => 10,
@@ -93,7 +93,7 @@ class WebReviewPhotoDisplayTest extends TestCase
     {
         $product = Product::create([
             'name' => 'Batik Uji Tampil Web Image Path',
-            'sku' => 'SKU-WEB-IMG-'.uniqid(),
+            'kode_produk' => 'SKU-WEB-IMG-'.uniqid(),
             'category' => 'Kain Batik',
             'price' => 100000,
             'stock' => 10,

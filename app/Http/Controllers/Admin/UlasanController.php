@@ -42,7 +42,7 @@ class UlasanController extends Controller
                     ->orWhere('komentar', 'like', "%{$search}%")
                     ->orWhereHas('produk', function ($p) use ($search) {
                         $p->where('nama', 'like', "%{$search}%")
-                            ->orWhere('sku', 'like', "%{$search}%");
+                            ->orWhere('kode_produk', 'like', "%{$search}%");
                     });
             });
         }

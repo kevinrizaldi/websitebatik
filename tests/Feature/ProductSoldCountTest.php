@@ -95,7 +95,7 @@ class ProductSoldCountTest extends TestCase
     {
         return Product::create([
             'nama' => $name,
-            'sku' => 'SKU-'.strtoupper(uniqid()),
+            'kode_produk' => 'SKU-'.strtoupper(uniqid()),
             'kategori' => 'Batik',
             'harga' => 300000,
             'stok' => 10,
