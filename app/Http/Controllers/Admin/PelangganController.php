@@ -58,7 +58,7 @@ class PelangganController extends Controller
 
             return (object) [
                 'id' => $user->id,
-                'patron_code' => $user->kode_pengguna ? '#'.$user->kode_pengguna : '#CST-'.str_pad((string) $user->id, 5, '0', STR_PAD_LEFT),
+                'patron_code' => $user->kode_pengguna ? '#'.$user->kode_pengguna : '#'.User::roleCodePrefix($user->peran).'-'.str_pad((string) $user->id, 5, '0', STR_PAD_LEFT),
                 'name' => $user->name,
                 'initials' => strtoupper(substr($user->name, 0, 2)),
                 'email' => $user->email,

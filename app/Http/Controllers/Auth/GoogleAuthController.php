@@ -61,7 +61,7 @@ class GoogleAuthController extends Controller
                         'email' => $googleUser->getEmail(),
                         'google_id' => $googleUser->getId(),
                         'avatar' => $googleUser->getAvatar(),
-                        'kode_pengguna' => User::generateUserCode(),
+                        'kode_pengguna' => User::generateKodePengguna('customer'),
                     ]);
                 }
             }

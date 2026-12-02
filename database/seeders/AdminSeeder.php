@@ -25,8 +25,8 @@ class AdminSeeder extends Seeder
             'peran' => 'admin',
             'email_verified_at' => now(),
         ]);
-        if (! str_starts_with((string) $admin->kode_pengguna, 'ADM-')) {
-            $admin->kode_pengguna = User::generateUserCode('admin');
+        if (! str_starts_with((string) $admin->kode_pengguna, User::roleCodePrefix($admin->peran).'-')) {
+            $admin->kode_pengguna = User::generateKodePengguna('admin');
         }
         $admin->save();
 
@@ -48,8 +48,8 @@ class AdminSeeder extends Seeder
             'no_telepon' => '081234567890',
             'email_verified_at' => now(),
         ]);
-        if (! str_starts_with((string) $customer->kode_pengguna, 'CST-')) {
-            $customer->kode_pengguna = User::generateUserCode();
+        if (! str_starts_with((string) $customer->kode_pengguna, User::roleCodePrefix($customer->peran).'-')) {
+            $customer->kode_pengguna = User::generateKodePengguna('customer');
         }
         $customer->save();
         $this->command->info("✓ Akun customer demo disiapkan: {$customerEmail} (password: password123)");

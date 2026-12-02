@@ -33,7 +33,7 @@ class AuthController extends Controller
             'email' => strtolower($validated['email']),
             'no_telepon' => $validated['phone'] ?? null,
             'password' => Hash::make($validated['password']),
-            'kode_pengguna' => User::generateUserCode(),
+            'kode_pengguna' => User::generateKodePengguna('customer'),
         ]);
 
         // Buat 6-digit OTP untuk verifikasi pendaftaran akun

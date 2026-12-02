@@ -45,6 +45,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'phone',
         'user_code',
+        'customer_code',
         'role',
     ];
 
@@ -71,19 +72,52 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
-    public static function generateUserCode(string $role = 'customer'): string
+    protected static function booted(): void
     {
-        $prefix = match ($role) {
+        static::creating(function (User $user): void {
+            if (blank($user->kode_pengguna)) {
+                $user->kode_pengguna = self::generateKodePengguna((string) ($user->peran ?? 'customer'));
+            }
+        });
+    }
+
+    /**
+     * Resolve role prefix for kode_pengguna.
+     */
+    public static function roleCodePrefix(?string $role): string
+    {
+        return match (strtolower(trim((string) $role))) {
             'admin' => 'ADM',
-            'customer' => 'CST',
-            default => 'USR',
+            default => 'CST',
         };
+    }
+
+    /**
+     * Generate a unique kode_pengguna for this user.
+     * Format: {ADM|CST}-{Ymd}-{6 random chars}
+     */
+    public static function generateKodePengguna(string $role = 'customer'): string
+    {
+        $prefix = self::roleCodePrefix($role);
 
         do {
             $code = $prefix.'-'.date('Ymd').'-'.strtoupper(Str::random(6));
         } while (self::where('kode_pengguna', $code)->exists());
 
         return $code;
+    }
+
+    /**
+     * Backward-compatible alias for generateKodePengguna('customer').
+     */
+    public static function generateCustomerCode(): string
+    {
+        return self::generateKodePengguna('customer');
+    }
+
+    public static function generateUserCode(string $role = 'customer'): string
+    {
+        return self::generateKodePengguna($role);
     }
 
     public function getInitialsAttribute(): string
@@ -190,6 +224,16 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     public function setUserCodeAttribute(mixed $value): void
+    {
+        $this->attributes['kode_pengguna'] = $value;
+    }
+
+    public function getCustomerCodeAttribute(): ?string
+    {
+        return $this->attributes['kode_pengguna'] ?? null;
+    }
+
+    public function setCustomerCodeAttribute(mixed $value): void
     {
         $this->attributes['kode_pengguna'] = $value;
     }
