@@ -55,13 +55,11 @@ class CartController extends Controller
         $product = Product::findOrFail($validated['product_id']);
         $qty = (int) ($validated['quantity'] ?? $validated['qty'] ?? 1);
         $size = $validated['size'] ?? $validated['ukuran'] ?? null;
-        $variant = $validated['variant'] ?? null;
 
         $existing = CartItem::query()
             ->where('pengguna_id', $request->user()->id)
             ->where('produk_id', $product->id)
             ->where('ukuran', $size)
-            ->where('varian', $variant)
             ->first();
 
         // Same stock rule as web CartService::addToCart / CheckoutService:
@@ -86,7 +84,6 @@ class CartController extends Controller
                 'pengguna_id' => $request->user()->id_pengguna,
                 'produk_id' => $product->id_produk,
                 'ukuran' => $size,
-                'varian' => $variant,
                 'qty' => $qty,
                 'selected' => true,
             ]);

@@ -17,7 +17,6 @@ use Illuminate\Support\Facades\Auth;
  * @property string|null $session_id
  * @property int $produk_id
  * @property string|null $ukuran
- * @property string|null $varian
  * @property int $qty
  * @property bool $selected
  * @property Carbon|null $created_at
@@ -47,7 +46,6 @@ class CartItem extends Model
         'session_id',
         'produk_id',
         'ukuran',
-        'varian',
         'qty',
         'selected',
         // English compatibility aliases (mapped via mutators):
@@ -117,12 +115,14 @@ class CartItem extends Model
 
     public function getVariantAttribute(): ?string
     {
-        return $this->attributes['varian'] ?? null;
+        $ukuran = $this->attributes['ukuran'] ?? null;
+
+        return $ukuran ? 'Ukuran: '.$ukuran : null;
     }
 
     public function setVariantAttribute(mixed $value): void
     {
-        $this->attributes['varian'] = $value;
+        // Kolom varian sudah dihapus; abaikan agar kompatibilitas API lama tetap aman.
     }
 
     public function getQuantityAttribute(): int

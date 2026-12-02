@@ -163,7 +163,6 @@ class CartService
                 'session_id' => $sessionId,
                 'produk_id' => $produk->id_produk,
                 'ukuran' => $ukuran,
-                'varian' => $varian ?: ($ukuran ? 'Ukuran: '.$ukuran : null),
                 'qty' => $qty,
                 'selected' => true,
             ]);
