@@ -64,11 +64,11 @@ class AlamatController extends Controller
         }
 
         $validated = $request->validate([
-            'label_alamat' => ['nullable', 'string', 'max:100', 'regex:/^[\pL0-9\s.,\-()]+$/u'],
-            'penerima' => ['required', 'string', 'max:255', 'regex:/^[\pL\s\'.()\-]+$/u'],
+            'label_alamat' => ['nullable', 'string', 'max:50', 'regex:/^[\pL0-9\s.,\-()]+$/u'],
+            'penerima' => ['required', 'string', 'max:100', 'regex:/^[\pL\s\'.()\-]+$/u'],
             'no_telepon' => ['required', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             'alamat_lengkap' => ['required', 'string', 'max:1000', 'regex:/^[\pL0-9\s.,\/\-()\[\]#&\'":;]+$/u'],
-            'detail_lainnya' => ['nullable', 'string', 'max:255'],
+            'detail_lainnya' => ['nullable', 'string', 'max:150'],
             'kota' => ['required', 'string', 'max:100', 'regex:/^[\pL\s.,\-()]+$/u'],
             'kecamatan' => ['nullable', 'string', 'max:100', 'regex:/^[\pL0-9\s.,\-()]+$/u'],
             'provinsi' => ['nullable', 'string', 'max:100', 'regex:/^[\pL\s.,\-()]+$/u'],
@@ -156,11 +156,11 @@ class AlamatController extends Controller
         }
 
         $validated = $request->validate([
-            'label_alamat' => ['nullable', 'string', 'max:100', 'regex:/^[\pL0-9\s.,\-()]+$/u'],
-            'penerima' => ['required', 'string', 'max:255', 'regex:/^[\pL\s\'.()\-]+$/u'],
+            'label_alamat' => ['nullable', 'string', 'max:50', 'regex:/^[\pL0-9\s.,\-()]+$/u'],
+            'penerima' => ['required', 'string', 'max:100', 'regex:/^[\pL\s\'.()\-]+$/u'],
             'no_telepon' => ['required', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             'alamat_lengkap' => ['required', 'string', 'max:1000', 'regex:/^[\pL0-9\s.,\/\-()\[\]#&\'":;]+$/u'],
-            'detail_lainnya' => ['nullable', 'string', 'max:255'],
+            'detail_lainnya' => ['nullable', 'string', 'max:150'],
             'kota' => ['required', 'string', 'max:100', 'regex:/^[\pL\s.,\-()]+$/u'],
             'kecamatan' => ['nullable', 'string', 'max:100', 'regex:/^[\pL0-9\s.,\-()]+$/u'],
             'provinsi' => ['nullable', 'string', 'max:100', 'regex:/^[\pL\s.,\-()]+$/u'],
