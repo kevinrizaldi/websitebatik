@@ -28,6 +28,10 @@ class AdminSeeder extends Seeder
             ]
         );
 
+        if (blank($admin->kode_pengguna) || ! str_starts_with($admin->kode_pengguna, 'ADM-')) {
+            $admin->update(['kode_pengguna' => User::generateKodePengguna('admin')]);
+        }
+
         if ($admin->wasRecentlyCreated) {
             $this->command->info("✓ Akun admin baru dibuat: {$email}");
         } else {
@@ -45,7 +49,7 @@ class AdminSeeder extends Seeder
                 'password' => Hash::make('password123'),
                 'peran' => 'customer',
                 'no_telepon' => '081234567890',
-                'kode_pelanggan' => User::generateCustomerCode(),
+                'kode_pengguna' => User::generateKodePengguna('customer'),
                 'email_verified_at' => now(),
             ]
         );

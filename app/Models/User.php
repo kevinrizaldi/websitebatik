@@ -39,11 +39,12 @@ class User extends Authenticatable implements MustVerifyEmail
         'tanggal_lahir',
         'fcm_token',
         'password',
-        'kode_pelanggan',
+        'kode_pengguna',
         'peran',
         // English compatibility aliases (mapped via mutators):
         'name',
         'phone',
+        'user_code',
         'customer_code',
         'role',
     ];
@@ -71,17 +72,47 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::creating(function (User $user): void {
+            if (blank($user->kode_pengguna)) {
+                $user->kode_pengguna = self::generateKodePengguna((string) ($user->peran ?? 'customer'));
+            }
+        });
+    }
+
     /**
-     * Generate a unique customer_code for this user.
-     * Format: CST-{Ymd}-{6 random chars}
+     * Resolve role prefix for kode_pengguna.
+     */
+    public static function roleCodePrefix(?string $role): string
+    {
+        return match (strtolower(trim((string) $role))) {
+            'admin' => 'ADM',
+            default => 'CST',
+        };
+    }
+
+    /**
+     * Generate a unique kode_pengguna for this user.
+     * Format: {ADM|CST}-{Ymd}-{6 random chars}
+     */
+    public static function generateKodePengguna(string $role = 'customer'): string
+    {
+        $prefix = self::roleCodePrefix($role);
+
+        do {
+            $code = $prefix.'-'.date('Ymd').'-'.strtoupper(Str::random(6));
+        } while (self::where('kode_pengguna', $code)->exists());
+
+        return $code;
+    }
+
+    /**
+     * Backward-compatible alias for generateKodePengguna('customer').
      */
     public static function generateCustomerCode(): string
     {
-        do {
-            $code = 'CST-' . date('Ymd') . '-' . strtoupper(Str::random(6));
-        } while (self::where('kode_pelanggan', $code)->exists());
-
-        return $code;
+        return self::generateKodePengguna('customer');
     }
 
     public function getInitialsAttribute(): string
@@ -182,14 +213,24 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->attributes['peran'] = $value;
     }
 
+    public function getUserCodeAttribute(): ?string
+    {
+        return $this->attributes['kode_pengguna'] ?? null;
+    }
+
+    public function setUserCodeAttribute(mixed $value): void
+    {
+        $this->attributes['kode_pengguna'] = $value;
+    }
+
     public function getCustomerCodeAttribute(): ?string
     {
-        return $this->attributes['kode_pelanggan'] ?? null;
+        return $this->attributes['kode_pengguna'] ?? null;
     }
 
     public function setCustomerCodeAttribute(mixed $value): void
     {
-        $this->attributes['kode_pelanggan'] = $value;
+        $this->attributes['kode_pengguna'] = $value;
     }
 
     /**
