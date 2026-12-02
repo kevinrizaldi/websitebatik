@@ -93,13 +93,13 @@ class ProfileController extends Controller
     public function storeAddress(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'label' => ['nullable', 'string', 'max:100'],
-            'recipient_name' => ['required', 'string', 'max:255'],
+            'label' => ['nullable', 'string', 'max:50'],
+            'recipient_name' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             // Plan canonical uses street; Flutter sends full_address.
             'full_address' => ['required_without:street', 'nullable', 'string', 'max:1000'],
             'street' => ['nullable', 'string', 'max:1000'],
-            'detail_lainnya' => ['nullable', 'string', 'max:255'],
+            'detail_lainnya' => ['nullable', 'string', 'max:150'],
             'city' => ['nullable', 'string', 'max:100'],
             'district' => ['nullable', 'string', 'max:100'],
             'kecamatan' => ['nullable', 'string', 'max:100'],
@@ -155,12 +155,12 @@ class ProfileController extends Controller
         }
 
         $validated = $request->validate([
-            'label' => ['sometimes', 'string', 'max:100'],
-            'recipient_name' => ['sometimes', 'string', 'max:255'],
+            'label' => ['sometimes', 'string', 'max:50'],
+            'recipient_name' => ['sometimes', 'string', 'max:100'],
             'phone' => ['sometimes', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             'full_address' => ['sometimes', 'string', 'max:1000'],
             'street' => ['sometimes', 'string', 'max:1000'],
-            'detail_lainnya' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'detail_lainnya' => ['sometimes', 'nullable', 'string', 'max:150'],
             'city' => ['sometimes', 'nullable', 'string', 'max:100'],
             'district' => ['sometimes', 'nullable', 'string', 'max:100'],
             'kecamatan' => ['sometimes', 'nullable', 'string', 'max:100'],
