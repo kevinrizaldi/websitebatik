@@ -517,10 +517,8 @@
               this.tempAddress.city = prefix + c.city_name;
               this.tempAddress.districtId = '';
               this.tempAddress.district = '';
+              this.tempAddress.postalCode = '';
               this.postalCodesList = [];
-              if (c.postal_code) {
-                  this.tempAddress.postalCode = c.postal_code;
-              }
               this.searchRegion = '';
               this.activeRegionTab = 'kecamatan';
               this.loadDistrictsForCheckout(c.city_id);
@@ -1445,7 +1443,6 @@
                                             :class="String(tempAddress.cityId) === String(c.city_id) && tempAddress.city === ((c.type ? c.type + ' ' : '') + c.city_name) ? 'bg-[#FAF3EA] text-[#8C6226] font-bold' : 'text-stone-700 hover:bg-stone-100/70 bg-white'"
                                             class="w-full text-left px-3 py-2 text-xs rounded-lg transition flex items-center justify-between border border-transparent hover:border-stone-200">
                                         <span x-text="(c.type ? c.type + ' ' : '') + c.city_name"></span>
-                                        <span class="text-[10px] text-stone-400 font-mono" x-show="c.postal_code" x-text="c.postal_code"></span>
                                     </button>
                                 </template>
                                 <div x-show="!loadingCities && filteredCheckoutCities.length === 0" class="py-4 text-center text-xs text-stone-400">

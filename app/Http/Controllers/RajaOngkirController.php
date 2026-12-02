@@ -72,7 +72,7 @@ class RajaOngkirController extends Controller
         $uniqueZipCodes = [];
         $seenCombinations = [];
 
-        $cleanedCityName = trim((string) preg_replace('/\b(kota|kabupaten|kab)\b[\s.]*/i', '', $cityName));
+        $cleanedCityName = trim((string) preg_replace('/\b(kota|kabupaten|kab|administrasi|adm)\b[\s.]*/i', '', $cityName));
         $normCityName = preg_replace('/[^a-zA-Z0-9]/', '', strtolower($cleanedCityName));
         $normDistrict = preg_replace('/[^a-zA-Z0-9]/', '', strtolower($districtName));
 
@@ -132,7 +132,70 @@ class RajaOngkirController extends Controller
             });
         }
 
-        // Fallback 1: Resolve postal codes from local authoritative dataset
+        // Fallback 1: Resolve postal codes from complete local Indonesia postal code dataset (7,274+ districts)
+        if (empty($items) && ($normDistrict !== '' || $normCityName !== '')) {
+            $kodeposPath = storage_path('app/wilayah/kodepos_kecamatan.json');
+            if (file_exists($kodeposPath)) {
+                static $kodeposDataset = null;
+                if ($kodeposDataset === null) {
+                    $decoded = json_decode((string) file_get_contents($kodeposPath), true);
+                    $kodeposDataset = is_array($decoded) ? $decoded : [];
+                }
+
+                $byCityDistrict = $kodeposDataset['by_city_district'] ?? [];
+                $matchedCodes = [];
+
+                if ($normCityName !== '' && $normDistrict !== '') {
+                    $exactKey = $normCityName.'|'.$normDistrict;
+                    if (! empty($byCityDistrict[$exactKey])) {
+                        $matchedCodes = $byCityDistrict[$exactKey];
+                    } else {
+                        foreach ($byCityDistrict as $k => $codes) {
+                            [$kCity, $kDist] = array_pad(explode('|', (string) $k, 2), 2, '');
+                            $cityMatch = ($kCity === $normCityName)
+                                || str_contains($kCity, $normCityName)
+                                || str_contains($normCityName, $kCity);
+                            $distMatch = ($kDist === $normDistrict)
+                                || str_contains($kDist, $normDistrict)
+                                || str_contains($normDistrict, $kDist);
+                            if ($cityMatch && $distMatch) {
+                                $matchedCodes = array_merge($matchedCodes, (array) $codes);
+                            }
+                        }
+                    }
+                } elseif ($normDistrict !== '') {
+                    foreach ($byCityDistrict as $k => $codes) {
+                        [, $kDist] = array_pad(explode('|', (string) $k, 2), 2, '');
+                        if ($kDist === $normDistrict) {
+                            $matchedCodes = array_merge($matchedCodes, (array) $codes);
+                        }
+                    }
+                } elseif ($normCityName !== '') {
+                    $matchedCodes = $kodeposDataset['by_city'][$normCityName] ?? [];
+                }
+
+                $matchedCodes = array_values(array_unique(array_map('strval', $matchedCodes)));
+                sort($matchedCodes, SORT_NUMERIC);
+
+                foreach ($matchedCodes as $zip) {
+                    if (! isset($seenCombinations[$zip])) {
+                        $seenCombinations[$zip] = true;
+                        if (! in_array($zip, $uniqueZipCodes, true)) {
+                            $uniqueZipCodes[] = $zip;
+                        }
+                        $items[] = [
+                            'postal_code' => $zip,
+                            'subdistrict' => '',
+                            'district' => $districtName,
+                            'city' => $cityName,
+                            'label' => $zip,
+                        ];
+                    }
+                }
+            }
+        }
+
+        // Fallback 2: Resolve postal codes from local authoritative wilayah dataset
         if (empty($items) && $districtName !== '') {
             $dataset = $this->rajaOngkirService->getWilayahDataset();
             if (! empty($dataset['cities'])) {

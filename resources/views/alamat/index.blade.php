@@ -247,7 +247,6 @@
                                             :class="String(addrForm.city_id) === String(c.city_id) && addrForm.kota === ((c.type ? c.type + ' ' : '') + c.city_name) ? 'bg-[#FAF3EA] text-[#8C6226] font-bold' : 'text-stone-700 hover:bg-stone-100/70 bg-white'"
                                             class="w-full text-left px-3 py-2 text-xs rounded-lg transition flex items-center justify-between border border-transparent hover:border-stone-200">
                                         <span x-text="(c.type ? c.type + ' ' : '') + c.city_name"></span>
-                                        <span class="text-[10px] text-stone-400 font-mono" x-show="c.postal_code" x-text="c.postal_code"></span>
                                     </button>
                                 </template>
                                 <div x-show="!loadingCities && filteredCities.length === 0" class="py-4 text-center text-xs text-stone-400">
@@ -570,10 +569,8 @@
                     this.addrForm.kota = (c.type ? c.type + ' ' : '') + c.city_name;
                     this.addrForm.district_id = '';
                     this.addrForm.kecamatan = '';
+                    this.addrForm.kodepos = '';
                     this.postalCodesList = [];
-                    if (c.postal_code) {
-                        this.addrForm.kodepos = c.postal_code;
-                    }
                     this.searchRegion = '';
                     this.activeRegionTab = 'kecamatan';
                     this.loadDistricts(c.city_id);
