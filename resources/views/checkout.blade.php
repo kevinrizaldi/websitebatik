@@ -72,6 +72,7 @@
               label: '{{ $defaultAlamat ? addslashes($defaultAlamat->label_alamat) : 'Rumah' }}',
               phone: '{{ $defaultAlamat ? addslashes($defaultAlamat->no_telepon) : (Auth::check() && Auth::user()->phone ? addslashes(Auth::user()->phone) : '') }}',
               address: '{{ $defaultAlamat ? addslashes($defaultAlamat->alamat_lengkap) : '' }}',
+              detailLainnya: '{{ $defaultAlamat ? addslashes($defaultAlamat->detail_lainnya ?? '') : '' }}',
               city: '{{ $defaultAlamat ? addslashes($defaultAlamat->kota ?? '') : '' }}',
               cityId: '{{ $defaultAlamat ? ($defaultAlamat->city_id ?? '') : '' }}',
               district: '{{ $defaultAlamat ? addslashes($defaultAlamat->kecamatan ?? $defaultAlamat->district ?? '') : '' }}',
@@ -113,6 +114,7 @@
                       penerima: '{{ addslashes($alm->penerima) }}',
                       phone: '{{ addslashes($alm->no_telepon) }}',
                       address: '{{ addslashes($alm->alamat_lengkap) }}',
+                      detailLainnya: '{{ addslashes($alm->detail_lainnya ?? '') }}',
                       city: '{{ addslashes($alm->kota ?? '') }}',
                       cityId: '{{ $alm->city_id ?? '' }}',
                       district: '{{ addslashes($alm->kecamatan ?? $alm->district ?? '') }}',
@@ -137,6 +139,7 @@
               this.addressData.label = picked.label || 'Rumah';
               this.addressData.phone = picked.phone;
               this.addressData.address = picked.address;
+              this.addressData.detailLainnya = picked.detailLainnya || '';
               this.addressData.city = picked.city;
               this.addressData.cityId = picked.cityId || '';
               this.addressData.district = picked.district || '';
@@ -163,6 +166,7 @@
               provinceId: '',
               postalCode: '',
               address: '',
+              detailLainnya: '',
               latitude: null,
               longitude: null,
               isUtama: false
@@ -557,6 +561,7 @@
           selectCheckoutPostalCode(code) {
               this.tempAddress.postalCode = code;
               this.regionPickerOpen = false;
+              this.searchCheckoutAddressLocation(false);
           },
 
           onCheckoutCityChange() {
@@ -667,6 +672,7 @@
                   provinceId: '',
                   postalCode: '',
                   address: '',
+                  detailLainnya: '',
                   latitude: null,
                   longitude: null,
                   isUtama: false
@@ -701,6 +707,7 @@
                   provinceId: addr.provinceId || '',
                   postalCode: addr.postalCode || '',
                   address: addr.address,
+                  detailLainnya: addr.detailLainnya || '',
                   latitude: addr.latitude || null,
                   longitude: addr.longitude || null,
                   isUtama: addr.isUtama
@@ -774,6 +781,7 @@
                   city_id: this.tempAddress.cityId ? parseInt(this.tempAddress.cityId) : null,
                   kode_pos: postalCode || null,
                   alamat_lengkap: address,
+                  detail_lainnya: (this.tempAddress.detailLainnya || '').trim() || null,
                   latitude: this.tempAddress.latitude ? parseFloat(this.tempAddress.latitude) : null,
                   longitude: this.tempAddress.longitude ? parseFloat(this.tempAddress.longitude) : null,
                   is_utama: isUtama
@@ -804,6 +812,7 @@
                           penerima: data.alamat.penerima,
                           phone: data.alamat.no_telepon,
                           address: data.alamat.alamat_lengkap,
+                          detailLainnya: data.alamat.detail_lainnya || '',
                           city: data.alamat.kota,
                           cityId: data.alamat.city_id || '',
                           district: data.alamat.kecamatan || data.alamat.district || '',
@@ -1180,31 +1189,34 @@
                  x-transition:leave="ease-in duration-200"
                  x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
                  x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                 class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-xl sm:w-full border border-stone-200">
+                 :class="modalView === 'form' ? 'sm:max-w-lg border-[#ECE4D8] p-6 sm:p-8' : 'sm:max-w-xl border-stone-200'"
+                 class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:w-full border">
                 
                 <!-- Modal Header -->
-                <div class="px-6 py-5 bg-[#FAF7F2] border-b border-[#ECE4D8] flex items-center justify-between">
+                <div :class="modalView === 'form' ? 'border-b border-stone-100 pb-4 bg-white' : 'px-6 py-5 bg-[#FAF7F2] border-b border-[#ECE4D8]'"
+                     class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
                         <button x-show="modalView === 'form' && savedAddresses.length > 0" 
                                 @click="modalView = 'list'" 
                                 type="button" 
-                                class="p-1.5 -ml-1 text-stone-500 hover:text-stone-900 rounded-lg hover:bg-stone-200/50 transition flex items-center gap-1 text-xs font-semibold mr-1"
+                                class="p-1.5 -ml-1 text-stone-500 hover:text-stone-900 rounded-lg hover:bg-stone-100 transition flex items-center gap-1 text-xs font-semibold mr-1"
                                 title="Kembali ke daftar alamat">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                             <span class="hidden sm:inline">Daftar</span>
                         </button>
                         <div>
-                            <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
+                            <h3 :class="modalView === 'form' ? 'text-lg font-bold text-stone-900' : 'text-base font-bold text-stone-900 flex items-center gap-2'">
                                 <span x-show="modalView === 'list'">Pilih Alamat Pengiriman</span>
-                                <span x-show="modalView === 'form'" x-text="formMode === 'edit' ? 'Ubah Alamat Pengiriman' : 'Tambah Alamat Baru'"></span>
+                                <span x-show="modalView === 'form'" x-text="formMode === 'edit' ? 'Ubah Alamat' : 'Tambah Alamat Baru'"></span>
                             </h3>
                             <p class="text-xs text-stone-500 mt-0.5">
                                 <span x-show="modalView === 'list'">Pilih alamat tersimpan atau tambahkan alamat baru</span>
-                                <span x-show="modalView === 'form'" x-text="formMode === 'edit' ? 'Perbarui informasi alamat pengiriman Anda' : 'Lengkapi data alamat untuk tujuan pesanan Anda'"></span>
+                                <span x-show="modalView === 'form'">Lengkapi data alamat untuk pengiriman pesanan.</span>
                             </p>
                         </div>
                     </div>
-                    <button @click="editAddressModal = false" class="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-200/50 transition">
+                    <button @click="editAddressModal = false"
+                            :class="modalView === 'form' ? 'rounded-full p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700' : 'p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-200/50 transition'">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
@@ -1301,21 +1313,21 @@
                 </div>
 
                 <!-- ================= VIEW 2: FORM TAMBAH / UBAH ALAMAT ================= -->
-                <div x-show="modalView === 'form'" class="p-6 space-y-4">
-                    <!-- Baris 1: Nama Penerima & Nomor Telepon -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div x-show="modalView === 'form'" class="mt-4 space-y-3 max-h-[70vh] overflow-y-auto pr-1">
+                    <!-- Baris 1: Nama Lengkap & Nomor Telepon -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
+                            <label class="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-500">
                                 Nama Lengkap <span class="text-rose-500">*</span>
                             </label>
                             <input type="text" 
                                    x-model="tempAddress.recipient"
                                    @input="tempAddress.recipient = tempAddress.recipient.replace(/[^a-zA-Z\s\'.()\-]/g, '')"
                                    placeholder="Nama Lengkap"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#B58742] bg-[#FAF7F2]/40">
+                                   class="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm focus:border-stone-400 focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
+                            <label class="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-500">
                                 Nomor Telepon <span class="text-rose-500">*</span>
                             </label>
                             <input type="tel" 
@@ -1324,14 +1336,14 @@
                                    x-model="tempAddress.phone"
                                    @input="tempAddress.phone = tempAddress.phone.replace(/[^\d+]/g, '')"
                                    placeholder="Nomor Telepon (08xxxxxxxxxx atau +62...)"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#B58742] bg-[#FAF7F2]/40">
+                                   class="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm focus:border-stone-400 focus:outline-none">
                         </div>
                     </div>
 
                     <!-- Baris 2: Pemilih Wilayah Terpadu ala Shopee (Provinsi, Kota, Kecamatan, Kode Pos) -->
                     <div class="space-y-1.5" @click.outside="if (regionPickerOpen && tempAddress.city) regionPickerOpen = false">
                         <div class="flex items-center justify-between mb-0.5">
-                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-700">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-500">
                                 Provinsi, Kota, Kabupaten, Kecamatan, Kode Pos <span class="text-rose-500">*</span>
                             </label>
                             <button type="button"
@@ -1343,7 +1355,7 @@
                         </div>
                         
                         <div @click="regionPickerOpen = !regionPickerOpen; if (regionPickerOpen) { loadProvincesForCheckout(); if (tempAddress.cityId && !tempAddress.district) { activeRegionTab = 'kecamatan'; loadDistrictsForCheckout(tempAddress.cityId); } else if (tempAddress.provinceId && !tempAddress.city) { activeRegionTab = 'kota'; } else if (!tempAddress.provinceId) { activeRegionTab = 'provinsi'; } searchRegion = ''; }"
-                             class="flex items-center justify-between w-full rounded-xl border border-stone-300 bg-[#FAF7F2]/40 px-3.5 py-2.5 text-sm cursor-pointer hover:border-[#B58742] transition select-none">
+                             class="flex items-center justify-between w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm cursor-pointer hover:border-stone-400 transition select-none">
                             <span :class="checkoutRegionDisplay ? 'text-stone-900 font-medium' : 'text-stone-400'"
                                   x-text="checkoutRegionDisplay || 'Pilih Provinsi, Kota, Kabupaten, Kecamatan, Kode Pos'"></span>
                             <div class="flex items-center gap-1.5 text-stone-400">
@@ -1463,7 +1475,7 @@
                                                placeholder="Ketik nama kecamatan..."
                                                class="w-full rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs focus:border-stone-400 focus:outline-none">
                                         <button type="button"
-                                                @click="activeRegionTab = 'kodepos'; searchCheckoutAddressLocation(false);"
+                                                @click="activeRegionTab = 'kodepos'; searchCheckoutAddressLocation(false); loadCheckoutPostalCodes(tempAddress.district, tempAddress.city, tempAddress.cityId);"
                                                 class="rounded-xl bg-[#201A17] text-white px-3 py-1.5 text-xs font-semibold hover:bg-stone-800 transition whitespace-nowrap">
                                             Pilih
                                         </button>
@@ -1486,7 +1498,6 @@
                                                 class="w-full text-left px-3 py-2 text-xs rounded-lg transition flex items-center justify-between border border-transparent hover:border-stone-200">
                                             <div class="flex items-center gap-2">
                                                 <span class="font-mono font-bold" x-text="item.postal_code"></span>
-                                                <span class="text-[11px] font-normal" :class="tempAddress.postalCode === item.postal_code ? 'text-[#8C6226]' : 'text-stone-500'" x-show="item.subdistrict" x-text="'(' + item.subdistrict + ')'"></span>
                                             </div>
                                             <span x-show="tempAddress.postalCode === item.postal_code" class="text-[#8C6226] font-bold">[Pilih]</span>
                                         </button>
@@ -1538,10 +1549,11 @@
                         </div>
                     </div>
 
+                    <!-- Baris 3: Nama Jalan, Gedung, No. Rumah -->
                     <div>
-                        <div class="flex items-center justify-between mb-1.5">
-                            <label class="block text-xs font-bold text-stone-800 uppercase tracking-wider">
-                                Alamat Lengkap <span class="text-rose-500">*</span>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                                Nama Jalan, Gedung, No. Rumah <span class="text-rose-500">*</span>
                             </label>
                             <button type="button" 
                                     @click="searchCheckoutAddressLocation(true)" 
@@ -1555,39 +1567,42 @@
                         <textarea x-model="tempAddress.address"
                                   @input="onCheckoutAddressInput()"
                                   rows="3"
-                                  placeholder="Nama Jalan, Nomor Gedung/Rumah, RT/RW, Kelurahan, Kecamatan, Patokan"
-                                  class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#B58742] bg-[#FAF7F2]/40"></textarea>
+                                  placeholder="Nama Jalan, Nomor Gedung/Rumah, RT/RW, Patokan"
+                                  class="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm focus:border-stone-400 focus:outline-none"></textarea>
                         
                         <!-- Notifikasi Otomatis ala Shopee -->
                         <div x-show="isSearchingLocation" class="mt-1 flex items-center gap-1.5 text-[11px] text-[#8C6226]">
                             <svg class="h-3 w-3 animate-spin text-[#B58742]" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                            <span>Menyesuaikan lokasi peta dengan alamat...</span>
+                            <span>Menyesuaikan titik peta ke alamat jalan...</span>
                         </div>
                         <div x-show="locationAutoFound && !isSearchingLocation" class="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-700">
                             <svg class="h-3.5 w-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                            <span>Titik peta disesuaikan otomatis dengan alamat. Geser penanda jika posisi kurang pas.</span>
+                            <span>Titik peta otomatis disesuaikan ke alamat jalan. Geser pin jika ingin lebih presisi.</span>
                         </div>
                     </div>
 
-                    <!-- Titik Pin Peta (OpenStreetMap via Leaflet) -->
+                    <!-- Baris 4: Detail Lainnya (Cth: Blok / Unit No., Patokan) -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">
+                            Detail Lainnya (Cth: Blok / Unit No., Patokan)
+                        </label>
+                        <input type="text"
+                               x-model="tempAddress.detailLainnya"
+                               placeholder="Cth: Blok B3 No. 12, Sebelah Masjid, Cat Pagar Hitam"
+                               class="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm focus:border-stone-400 focus:outline-none">
+                    </div>
+
+                    <!-- Baris 5: Titik Pin Peta (OpenStreetMap via Leaflet) -->
                     <div class="space-y-2 pt-2 border-t border-stone-200/80">
                         <div class="flex items-center justify-between">
                             <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-stone-700">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-stone-500">
                                     Titik Pin Lokasi (Peta)
                                 </label>
                                 <p class="text-[11px] text-stone-500">
-                                    Klik peta atau geser pin merah ke lokasi tujuan pengiriman.
+                                    Klik peta atau geser pin merah ke lokasi rumah yang tepat.
                                 </p>
                             </div>
-                            <button type="button" 
-                                    @click="getCheckoutCurrentLocation()" 
-                                    :disabled="geoLocating" 
-                                    class="inline-flex items-center gap-1.5 rounded-lg bg-[#FAF3EA] border border-[#DECDB8] px-2.5 py-1 text-[11px] font-semibold text-[#8C6226] hover:bg-[#F2E5D3] transition">
-                                <svg class="w-3.5 h-3.5 animate-spin" x-show="geoLocating" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                                <svg class="w-3.5 h-3.5 text-[#B58742]" x-show="!geoLocating" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
-                                <span x-text="geoLocating ? 'Mencari...' : 'Gunakan Lokasi Saya'"></span>
-                            </button>
                         </div>
 
                         <!-- Pesan Status Geolocation Non-blocking -->
@@ -1601,7 +1616,7 @@
 
                         <!-- Leaflet Map Container -->
                         <div class="relative z-0 isolate overflow-hidden rounded-2xl border border-stone-200 bg-stone-100" style="isolation: isolate;">
-                            <div id="checkout-leaflet-map-picker" style="height: 220px; width: 100%; min-height: 200px;" class="w-full z-0"></div>
+                            <div id="checkout-leaflet-map-picker" style="height: 240px; width: 100%; min-height: 220px;" class="w-full z-0"></div>
                             <div x-show="resolvingAddress" class="absolute top-2 right-2 bg-white/90 backdrop-blur-xs px-2 py-1 rounded text-[10px] font-semibold text-stone-600 shadow-xs border border-stone-200 z-10 flex items-center gap-1">
                                 <span class="animate-pulse">●</span> Mencari nama jalan...
                             </div>
@@ -1629,35 +1644,34 @@
 
                     <!-- Tandai Sebagai (Rumah / Kantor) ala Shopee -->
                     <div class="pt-1">
-                        <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-700">Tandai Sebagai</label>
+                        <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-500">Tandai Sebagai</label>
                         <div class="flex items-center gap-2.5">
                             <button type="button" 
                                     @click="tempAddress.label = 'Rumah'" 
-                                    :class="tempAddress.label === 'Rumah' ? 'border-[#201A17] bg-[#201A17] text-white shadow-xs font-bold' : 'border-stone-300 bg-white text-stone-700 hover:border-stone-400'"
+                                    :class="tempAddress.label === 'Rumah' ? 'border-[#201A17] bg-[#201A17] text-white shadow-xs font-bold' : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300'"
                                     class="inline-flex items-center justify-center rounded-xl border px-4 py-2 text-xs font-semibold transition">
                                 Rumah
                             </button>
                             <button type="button" 
                                     @click="tempAddress.label = 'Kantor'" 
-                                    :class="tempAddress.label === 'Kantor' ? 'border-[#201A17] bg-[#201A17] text-white shadow-xs font-bold' : 'border-stone-300 bg-white text-stone-700 hover:border-stone-400'"
+                                    :class="tempAddress.label === 'Kantor' ? 'border-[#201A17] bg-[#201A17] text-white shadow-xs font-bold' : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300'"
                                     class="inline-flex items-center justify-center rounded-xl border px-4 py-2 text-xs font-semibold transition">
                                 Kantor
                             </button>
                         </div>
                     </div>
 
-                    <div class="pt-1">
-                        <label class="flex items-center gap-2.5 cursor-pointer">
-                            <input type="checkbox" 
-                                   x-model="tempAddress.isUtama"
-                                   class="w-4 h-4 rounded text-[#B58742] focus:ring-[#B58742] border-stone-300">
-                            <span class="text-xs font-semibold text-stone-700">Jadikan sebagai alamat utama</span>
-                        </label>
-                    </div>
+                    <!-- Atur Sebagai Alamat Utama -->
+                    <label class="flex items-center gap-2.5 text-xs text-stone-700 pt-1 cursor-pointer select-none">
+                        <input type="checkbox" 
+                               x-model="tempAddress.isUtama"
+                               class="h-4 w-4 rounded border-stone-300 text-stone-900 focus:ring-0">
+                        <span class="font-medium">Atur sebagai Alamat Utama</span>
+                    </label>
                 </div>
 
                 <!-- Modal Footer -->
-                <div class="px-6 py-4 bg-stone-50 border-t border-stone-200 flex items-center justify-between">
+                <div :class="modalView === 'form' ? 'mt-6 flex items-center justify-end gap-3 border-t border-stone-100 pt-3' : 'px-6 py-4 bg-stone-50 border-t border-stone-200 flex items-center justify-between'">
                     <button x-show="modalView === 'list'" 
                             @click="editAddressModal = false" 
                             type="button"
@@ -1667,20 +1681,20 @@
                     <button x-show="modalView === 'form'" 
                             @click="savedAddresses.length > 0 ? modalView = 'list' : editAddressModal = false" 
                             type="button"
-                            class="px-4 py-2 text-xs font-semibold text-stone-600 hover:text-stone-900 transition">
-                        Batal
+                            class="rounded-xl px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 transition">
+                        Nanti Saja
                     </button>
 
                     <button x-show="modalView === 'form'" 
                             @click="saveAddress()" 
                             :disabled="modalSaving"
                             type="button"
-                            class="px-6 py-2.5 text-xs font-bold text-white bg-[#201A17] hover:bg-stone-800 disabled:opacity-60 rounded-xl transition shadow-md flex items-center gap-2">
+                            class="rounded-xl bg-[#201A17] px-6 py-2.5 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-50 transition shadow-xs flex items-center gap-2">
                         <svg x-show="modalSaving" class="animate-spin -ml-1 mr-1 h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                         </svg>
-                        <span x-text="modalSaving ? 'Menyimpan...' : 'Simpan & Gunakan'"></span>
+                        <span x-text="modalSaving ? 'Menyimpan...' : (formMode === 'add' ? 'Simpan Alamat' : 'Simpan Perubahan')"></span>
                     </button>
                 </div>
             </div>
