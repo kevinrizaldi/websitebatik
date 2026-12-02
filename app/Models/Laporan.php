@@ -10,6 +10,8 @@ class Laporan extends Model
 {
     use HasFactory, HasIdAlias;
 
+    public const UPDATED_AT = null;
+
     protected $table = 'laporan';
 
     protected $primaryKey = 'id_laporan';
