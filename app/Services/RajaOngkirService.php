@@ -30,6 +30,48 @@ class RajaOngkirService
 
     protected bool $isKomerce;
 
+    /**
+     * Authoritative Komerce V2 province IDs mapped by normalized uppercase province name.
+     *
+     * @var array<string, string>
+     */
+    private const KOMERCE_PROVINCE_IDS = [
+        'BALI' => '15',
+        'BANGKA BELITUNG' => '24',
+        'BANTEN' => '11',
+        'BENGKULU' => '6',
+        'DI YOGYAKARTA' => '19',
+        'DKI JAKARTA' => '10',
+        'GORONTALO' => '17',
+        'JAMBI' => '13',
+        'JAWA BARAT' => '5',
+        'JAWA TENGAH' => '12',
+        'JAWA TIMUR' => '18',
+        'KALIMANTAN BARAT' => '28',
+        'KALIMANTAN SELATAN' => '3',
+        'KALIMANTAN TENGAH' => '4',
+        'KALIMANTAN TIMUR' => '7',
+        'KALIMANTAN UTARA' => '31',
+        'KEPULAUAN RIAU' => '8',
+        'LAMPUNG' => '30',
+        'MALUKU' => '2',
+        'MALUKU UTARA' => '32',
+        'NANGGROE ACEH DARUSSALAM (NAD)' => '9',
+        'NUSA TENGGARA BARAT (NTB)' => '1',
+        'NUSA TENGGARA TIMUR (NTT)' => '21',
+        'PAPUA' => '14',
+        'PAPUA BARAT' => '29',
+        'RIAU' => '25',
+        'SULAWESI BARAT' => '34',
+        'SULAWESI SELATAN' => '33',
+        'SULAWESI TENGAH' => '27',
+        'SULAWESI TENGGARA' => '20',
+        'SULAWESI UTARA' => '22',
+        'SUMATERA BARAT' => '23',
+        'SUMATERA SELATAN' => '26',
+        'SUMATERA UTARA' => '16',
+    ];
+
     public function __construct()
     {
         $this->apiKey = (string) config('rajaongkir.api_key', '');
@@ -147,17 +189,30 @@ class RajaOngkirService
             }
         }
 
-        return $this->getFallbackProvinces();
+        $fallbackProvinces = $this->getFallbackProvinces();
+        Cache::put('rajaongkir_last_provinces', $fallbackProvinces, 3600);
+
+        return $fallbackProvinces;
     }
 
     /**
-     * Retrieve cities by province ID.
+     * Retrieve cities by province ID (with optional province name for reliable fallback matching).
      *
      * @return array<int, array{city_id: string|int, province_id: string|int, province: string, type: string, city_name: string, postal_code: string}>
      */
-    public function getCities(?int $provinceId = null): array
+    public function getCities(?int $provinceId = null, ?string $provinceName = null): array
     {
-        $cacheKey = 'rajaongkir_cities_'.($provinceId ?: 'all');
+        $resolvedProvinceName = $this->resolveProvinceNameForFallback($provinceId, $provinceName);
+        $apiProvinceId = $provinceId;
+
+        if ($this->isKomerce && $resolvedProvinceName !== null) {
+            $komerceId = $this->resolveKomerceProvinceId($resolvedProvinceName);
+            if ($komerceId !== null) {
+                $apiProvinceId = (int) $komerceId;
+            }
+        }
+
+        $cacheKey = 'rajaongkir_cities_'.($apiProvinceId ?: 'all');
         $cached = Cache::get($cacheKey);
         if (is_array($cached) && ! empty($cached)) {
             return $cached;
@@ -166,10 +221,10 @@ class RajaOngkirService
         if ($this->isApiKeyConfigured()) {
             try {
                 if ($this->isKomerce) {
-                    if ($provinceId) {
+                    if ($apiProvinceId) {
                         $response = Http::timeout(4)
                             ->withHeaders(['key' => $this->apiKey])
-                            ->get("{$this->baseUrl}/destination/city/{$provinceId}");
+                            ->get("{$this->baseUrl}/destination/city/{$apiProvinceId}");
 
                         if ($response->successful()) {
                             $data = $response->json();
@@ -192,16 +247,16 @@ class RajaOngkirService
                                     if (in_array($clean, $dualCities, true)) {
                                         $result[] = [
                                             'city_id' => (string) ($item['id'] ?? ''),
-                                            'province_id' => (string) $provinceId,
-                                            'province' => '',
+                                            'province_id' => (string) $apiProvinceId,
+                                            'province' => $resolvedProvinceName ?? '',
                                             'type' => 'Kota',
                                             'city_name' => $cityName,
                                             'postal_code' => '',
                                         ];
                                         $result[] = [
                                             'city_id' => (string) ($item['id'] ?? ''),
-                                            'province_id' => (string) $provinceId,
-                                            'province' => '',
+                                            'province_id' => (string) $apiProvinceId,
+                                            'province' => $resolvedProvinceName ?? '',
                                             'type' => 'Kabupaten',
                                             'city_name' => $cityName,
                                             'postal_code' => '',
@@ -210,8 +265,8 @@ class RajaOngkirService
                                         $type = $this->determineCityType($rawName);
                                         $result[] = [
                                             'city_id' => (string) ($item['id'] ?? ''),
-                                            'province_id' => (string) $provinceId,
-                                            'province' => '',
+                                            'province_id' => (string) $apiProvinceId,
+                                            'province' => $resolvedProvinceName ?? '',
                                             'type' => $type,
                                             'city_name' => $cityName,
                                             'postal_code' => '',
@@ -235,7 +290,7 @@ class RajaOngkirService
                         }
                     }
 
-                    return $this->getFallbackCities($provinceId);
+                    return $this->getFallbackCities($provinceId, $provinceName);
                 }
 
                 // V1 Starter API
@@ -260,7 +315,7 @@ class RajaOngkirService
             }
         }
 
-        return $this->getFallbackCities($provinceId);
+        return $this->getFallbackCities($provinceId, $provinceName);
     }
 
     /**
@@ -462,25 +517,29 @@ class RajaOngkirService
 
             $candidateProvinceIds = [];
             if ($resolvedProvince !== '') {
-                $cleanProv = strtoupper(trim(preg_replace('/\b(provinsi|daerah khusus ibukota|daerah istimewa|nanggroe|\(nad\)|\(ntb\)|\(ntt\))\b/i', '', $resolvedProvince)));
-                foreach ($provinces as $p) {
-                    $pUpper = strtoupper((string) ($p['name'] ?? ''));
-                    if ($pUpper === $cleanProv || str_contains($pUpper, $cleanProv) || str_contains($cleanProv, $pUpper)) {
-                        $candidateProvinceIds[] = (string) $p['id'];
-                        break;
+                $candidateProvinceIds = array_merge($candidateProvinceIds, $this->matchWilayahProvinceIds($provinces, $resolvedProvince));
+            }
+
+            $localCityProvince = $this->findLocalCityProvinceName($resolvedCity);
+            if ($localCityProvince !== null) {
+                foreach ($this->matchWilayahProvinceIds($provinces, $localCityProvince) as $localPid) {
+                    if (! in_array($localPid, $candidateProvinceIds, true)) {
+                        $candidateProvinceIds[] = $localPid;
                     }
                 }
             }
 
-            // Fallback: scan common Java/all provinces if province name was omitted
-            if (empty($candidateProvinceIds)) {
-                foreach ($provinces as $p) {
-                    $candidateProvinceIds[] = (string) $p['id'];
+            // Ultimate fallback: try remaining provinces only if prioritized candidates do not match
+            foreach ($provinces as $p) {
+                $pid = (string) ($p['id'] ?? '');
+                if ($pid !== '' && ! in_array($pid, $candidateProvinceIds, true)) {
+                    $candidateProvinceIds[] = $pid;
                 }
             }
 
             $cleanCityFull = strtoupper(trim(preg_replace('/\s*\(.*?\)/', '', $resolvedCity)));
             $cleanCityBase = strtoupper(trim((string) preg_replace('/^(KOTA|KABUPATEN|KAB\.?)\s+/i', '', $cleanCityFull)));
+            $cleanCityAlpha = preg_replace('/[^A-Z0-9]/', '', $cleanCityBase);
             $wantsKota = str_starts_with($cleanCityFull, 'KOTA ');
             $wantsKab = str_starts_with($cleanCityFull, 'KABUPATEN ') || str_starts_with($cleanCityFull, 'KAB.');
 
@@ -506,7 +565,8 @@ class RajaOngkirService
                         break 2;
                     }
                     $rBase = trim((string) preg_replace('/^(KOTA|KABUPATEN)\s+/i', '', $rName));
-                    if ($rBase === $cleanCityBase) {
+                    $rAlpha = preg_replace('/[^A-Z0-9]/', '', $rBase);
+                    if ($rBase === $cleanCityBase || ($cleanCityAlpha !== '' && $rAlpha === $cleanCityAlpha)) {
                         if ($wantsKota && ! str_starts_with($rName, 'KOTA ')) {
                             continue;
                         }
@@ -1192,10 +1252,14 @@ class RajaOngkirService
         if (! empty($dataset['provinces'])) {
             $provinces = [];
             foreach ($dataset['provinces'] as $p) {
-                $pId = $p['starter_id'] ?? $p['province_id'] ?? $p['id'];
+                $name = (string) $p['name'];
+                $starterId = (string) ($p['starter_id'] ?? $p['province_id'] ?? $p['id']);
+                $pId = $this->isKomerce
+                    ? ($this->resolveKomerceProvinceId($name) ?? $starterId)
+                    : $starterId;
                 $provinces[] = [
-                    'province_id' => (string) $pId,
-                    'province' => $p['name'],
+                    'province_id' => $pId,
+                    'province' => $name,
                 ];
             }
 
@@ -1206,7 +1270,7 @@ class RajaOngkirService
             return $provinces;
         }
 
-        return [
+        $fallback = [
             ['province_id' => '1', 'province' => 'Bali'],
             ['province_id' => '2', 'province' => 'Bangka Belitung'],
             ['province_id' => '3', 'province' => 'Banten'],
@@ -1242,6 +1306,15 @@ class RajaOngkirService
             ['province_id' => '33', 'province' => 'Sumatera Selatan'],
             ['province_id' => '34', 'province' => 'Sumatera Utara'],
         ];
+
+        if ($this->isKomerce) {
+            foreach ($fallback as &$row) {
+                $row['province_id'] = $this->resolveKomerceProvinceId($row['province']) ?? $row['province_id'];
+            }
+            unset($row);
+        }
+
+        return $fallback;
     }
 
     /**
@@ -1249,14 +1322,19 @@ class RajaOngkirService
      *
      * @return array<int, array{city_id: string, province_id: string, province: string, type: string, city_name: string, postal_code: string}>
      */
-    public function getFallbackCities(?int $provinceId = null): array
+    public function getFallbackCities(?int $provinceId = null, ?string $provinceName = null): array
     {
+        $resolvedProvinceName = $this->resolveProvinceNameForFallback($provinceId, $provinceName);
+
         $dataset = $this->getWilayahDataset();
         if (! empty($dataset['cities'])) {
             $cities = [];
             foreach ($dataset['cities'] as $c) {
+                $cityProvince = (string) ($c['province_name'] ?? $c['province'] ?? '');
                 $matches = true;
-                if ($provinceId !== null) {
+                if ($resolvedProvinceName !== null) {
+                    $matches = $this->provinceNamesMatch($cityProvince, $resolvedProvinceName);
+                } elseif ($provinceId !== null) {
                     $targetPid = (int) $provinceId;
                     $matches = ((int) ($c['starter_province_id'] ?? 0) === $targetPid)
                         || ((int) ($c['province_id'] ?? 0) === $targetPid);
@@ -1267,7 +1345,7 @@ class RajaOngkirService
                     $cities[] = [
                         'city_id' => (string) $c['city_id'],
                         'province_id' => (string) $effectivePid,
-                        'province' => $c['province_name'] ?? $c['province'] ?? '',
+                        'province' => $cityProvince,
                         'type' => $c['type'],
                         'city_name' => $c['city_name'],
                         'postal_code' => (string) ($c['postal_code'] ?? ''),
@@ -1350,9 +1428,11 @@ class RajaOngkirService
                 ['city_id' => '178', 'province_id' => '18', 'province' => 'Jawa Timur', 'type' => 'Kota', 'city_name' => 'Kediri', 'postal_code' => '64121'],
             ];
 
-            $filteredKomerce = $provinceId !== null
-                ? array_values(array_filter($komerceCities, fn ($city) => (string) $city['province_id'] === (string) $provinceId))
-                : $komerceCities;
+            $filteredKomerce = $resolvedProvinceName !== null
+                ? array_values(array_filter($komerceCities, fn ($city) => $this->provinceNamesMatch((string) ($city['province'] ?? ''), $resolvedProvinceName)))
+                : ($provinceId !== null
+                    ? array_values(array_filter($komerceCities, fn ($city) => (string) $city['province_id'] === (string) $provinceId))
+                    : $komerceCities);
 
             if (! empty($filteredKomerce)) {
                 usort($filteredKomerce, function ($a, $b) {
@@ -1466,9 +1546,11 @@ class RajaOngkirService
             ['city_id' => '19', 'province_id' => '15', 'province' => 'Kalimantan Timur', 'type' => 'Kota', 'city_name' => 'Balikpapan', 'postal_code' => '76111'],
         ];
 
-        $filteredAll = $provinceId !== null
-            ? array_values(array_filter($all, fn ($city) => (string) $city['province_id'] === (string) $provinceId))
-            : $all;
+        $filteredAll = $resolvedProvinceName !== null
+            ? array_values(array_filter($all, fn ($city) => $this->provinceNamesMatch((string) ($city['province'] ?? ''), $resolvedProvinceName)))
+            : ($provinceId !== null
+                ? array_values(array_filter($all, fn ($city) => (string) $city['province_id'] === (string) $provinceId))
+                : $all);
 
         usort($filteredAll, function ($a, $b) {
             $cmp = strcasecmp($a['city_name'], $b['city_name']);
@@ -1480,6 +1562,161 @@ class RajaOngkirService
         });
 
         return $filteredAll;
+    }
+
+    /**
+     * Resolve the authoritative Komerce V2 province ID for a province name.
+     */
+    protected function resolveKomerceProvinceId(string $provinceName): ?string
+    {
+        $upper = strtoupper(trim((string) preg_replace('/^\s*provinsi\s+/i', '', $provinceName)));
+        if (isset(self::KOMERCE_PROVINCE_IDS[$upper])) {
+            return self::KOMERCE_PROVINCE_IDS[$upper];
+        }
+
+        $base = $this->normalizeProvinceBase($provinceName);
+        foreach (self::KOMERCE_PROVINCE_IDS as $name => $id) {
+            if ($this->normalizeProvinceBase($name) === $base) {
+                return $id;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Resolve province name from explicit input or cached province listings for fallback city lookups.
+     */
+    protected function resolveProvinceNameForFallback(?int $provinceId, ?string $provinceName = null): ?string
+    {
+        $trimmed = trim((string) $provinceName);
+        if ($trimmed !== '') {
+            return $trimmed;
+        }
+
+        if ($provinceId === null) {
+            return null;
+        }
+
+        foreach (['rajaongkir_provinces', 'rajaongkir_last_provinces'] as $cacheKey) {
+            $provinces = Cache::get($cacheKey);
+            if (! is_array($provinces)) {
+                continue;
+            }
+
+            foreach ($provinces as $p) {
+                if ((int) ($p['province_id'] ?? 0) === $provinceId && ! empty($p['province'])) {
+                    return (string) $p['province'];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Normalize province name for comparison without conflating distinct provinces (e.g., Papua vs Papua Barat).
+     */
+    protected function normalizeProvinceBase(string $name): string
+    {
+        $clean = strtoupper(trim($name));
+        $clean = (string) preg_replace('/^(PROVINSI|DAERAH KHUSUS IBUKOTA|DAERAH ISTIMEWA)\s+/i', '', $clean);
+        $clean = (string) preg_replace('/\s*\([^)]*\)\s*/', ' ', $clean);
+
+        return trim((string) preg_replace('/\s+/', ' ', $clean));
+    }
+
+    /**
+     * Compare two Indonesian province names accurately.
+     */
+    protected function provinceNamesMatch(string $a, string $b): bool
+    {
+        $ua = strtoupper(trim($a));
+        $ub = strtoupper(trim($b));
+        if ($ua === '' || $ub === '') {
+            return false;
+        }
+
+        if ($ua === $ub) {
+            return true;
+        }
+
+        return $this->normalizeProvinceBase($ua) === $this->normalizeProvinceBase($ub);
+    }
+
+    /**
+     * Find matching emsifa Kemendagri province IDs, prioritizing exact matches before partial matches.
+     *
+     * @param  array<int, array<string, mixed>>  $provinces
+     * @return array<int, string>
+     */
+    protected function matchWilayahProvinceIds(array $provinces, string $provinceName): array
+    {
+        $cleanProv = $this->normalizeProvinceBase($provinceName);
+        $cleanProv = trim((string) preg_replace('/^NANGGROE\s+/i', '', $cleanProv));
+        if ($cleanProv === '') {
+            return [];
+        }
+
+        $exact = [];
+        $partial = [];
+
+        foreach ($provinces as $p) {
+            $pUpper = strtoupper(trim((string) ($p['name'] ?? '')));
+            $pid = (string) ($p['id'] ?? '');
+            if ($pUpper === '' || $pid === '') {
+                continue;
+            }
+
+            if ($pUpper === $cleanProv) {
+                $exact[] = $pid;
+            } elseif (str_contains($pUpper, $cleanProv) || str_contains($cleanProv, $pUpper)) {
+                $partial[] = $pid;
+            }
+        }
+
+        return ! empty($exact) ? $exact : $partial;
+    }
+
+    /**
+     * Look up the true province name of a city from the local regions dataset.
+     */
+    protected function findLocalCityProvinceName(string $cityName): ?string
+    {
+        $dataset = $this->getWilayahDataset();
+        if (empty($dataset['cities'])) {
+            return null;
+        }
+
+        $cleanFull = strtoupper(trim((string) preg_replace('/\s*\(.*?\)/', '', $cityName)));
+        $cleanBase = strtoupper(trim((string) preg_replace('/^(KOTA|KABUPATEN|KAB\.?)\s+/i', '', $cleanFull)));
+        $cleanAlpha = (string) preg_replace('/[^A-Z0-9]/', '', $cleanBase);
+        $wantsKota = str_starts_with($cleanFull, 'KOTA ');
+        $wantsKab = str_starts_with($cleanFull, 'KABUPATEN ') || str_starts_with($cleanFull, 'KAB.');
+
+        foreach ($dataset['cities'] as $c) {
+            $cName = strtoupper(trim((string) ($c['city_name'] ?? '')));
+            $cType = strtoupper(trim((string) ($c['type'] ?? '')));
+            if ($cName === '') {
+                continue;
+            }
+
+            if ($wantsKota && $cType !== 'KOTA') {
+                continue;
+            }
+            if ($wantsKab && $cType !== 'KABUPATEN') {
+                continue;
+            }
+
+            $cAlpha = (string) preg_replace('/[^A-Z0-9]/', '', $cName);
+            if ($cName === $cleanBase || ($cleanAlpha !== '' && $cAlpha === $cleanAlpha)) {
+                $prov = trim((string) ($c['province_name'] ?? $c['province'] ?? ''));
+
+                return $prov !== '' ? $prov : null;
+            }
+        }
+
+        return null;
     }
 
     /**

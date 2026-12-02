@@ -32,7 +32,8 @@ class RajaOngkirController extends Controller
     public function cities(Request $request): JsonResponse
     {
         $provinceId = $request->query('province_id') ? (int) $request->query('province_id') : null;
-        $cities = $this->rajaOngkirService->getCities($provinceId);
+        $provinceName = $request->query('province_name') ? trim((string) $request->query('province_name')) : null;
+        $cities = $this->rajaOngkirService->getCities($provinceId, $provinceName);
 
         return response()->json([
             'success' => true,

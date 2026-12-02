@@ -419,7 +419,11 @@
               }
               this.loadingCities = true;
               try {
-                  const res = await fetch('{{ route('rajaongkir.cities') }}?province_id=' + provinceId);
+                  const params = new URLSearchParams({ province_id: provinceId });
+                  const matchedProv = this.provincesList.find(p => String(p.province_id) === String(provinceId));
+                  const provName = this.tempAddress.province || (matchedProv ? matchedProv.province : '');
+                  if (provName) params.append('province_name', provName);
+                  const res = await fetch('{{ route('rajaongkir.cities') }}?' + params.toString());
                   const data = await res.json();
                   if (data.success && Array.isArray(data.cities)) {
                       this.citiesList = data.cities;
