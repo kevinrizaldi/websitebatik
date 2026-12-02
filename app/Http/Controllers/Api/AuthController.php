@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\RegisterRequest;
+use App\Models\Order;
 use App\Models\User;
 use App\Notifications\RegisterOtpNotification;
 use App\Notifications\ResetPasswordOtpNotification;
@@ -449,10 +450,7 @@ class AuthController extends Controller
 
     private function formatUser(User $user): array
     {
-        $activeOrdersCount = $user->orders()->whereIn('status', [
-            'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi',
-            'Menunggu Diproses', 'Diproses', 'Sudah Dibayar', 'Dikirim', 'sedang dikirim', 'sedang diproses',
-        ])->count();
+        $activeOrdersCount = $user->orders()->whereIn('status', Order::ACTIVE_STATUSES)->count();
 
         return [
             'id' => $user->id,

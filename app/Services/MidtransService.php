@@ -152,7 +152,7 @@ class MidtransService
             ['pesanan_id' => $order->id_pesanan],
             [
                 'metode_pembayaran' => $order->payment_method ?? 'Midtrans Gateway',
-                'status_pembayaran' => $order->status === 'Sudah Dibayar' ? 'Berhasil' : 'Menunggu Pembayaran',
+                'status_pembayaran' => $order->isCountedAsPaid() ? Payment::STATUS_PAID : Payment::STATUS_PENDING,
                 'jumlah_bayar' => $order->total_price,
                 'snap_token' => $token,
                 'snap_redirect_url' => $redirectUrl,
@@ -184,6 +184,7 @@ class MidtransService
             return null;
         }
 
+        /** @var Order|null $order */
         $order = Order::where('kode_pesanan', $orderId)->first();
         if (! $order) {
             return null;
@@ -213,41 +214,63 @@ class MidtransService
 
         // Determine new order and payment statuses based on Midtrans spec
         $orderStatus = $order->status;
-        $paymentStatus = 'Menunggu Pembayaran';
+        $paymentStatus = Payment::STATUS_PENDING;
 
         if ($transactionStatus === 'capture') {
             if ($fraudStatus === 'challenge') {
-                $orderStatus = 'Menunggu Pembayaran';
-                $paymentStatus = 'Menunggu Pembayaran';
+                $orderStatus = Order::STATUS_UNPAID;
+                $paymentStatus = Payment::STATUS_PENDING;
             } elseif ($fraudStatus === 'accept') {
-                $orderStatus = 'Menunggu Diproses';
-                $paymentStatus = 'Berhasil';
+                $orderStatus = Order::STATUS_WAITING_PROCESS;
+                $paymentStatus = Payment::STATUS_PAID;
             }
         } elseif ($transactionStatus === 'settlement') {
-            $orderStatus = 'Menunggu Diproses';
-            $paymentStatus = 'Berhasil';
+            $orderStatus = Order::STATUS_WAITING_PROCESS;
+            $paymentStatus = Payment::STATUS_PAID;
         } elseif ($transactionStatus === 'pending') {
-            $orderStatus = 'Menunggu Pembayaran';
-            $paymentStatus = 'Menunggu Pembayaran';
-        } elseif (in_array($transactionStatus, ['deny', 'expire', 'cancel'])) {
-            $orderStatus = 'Dibatalkan';
-            $paymentStatus = 'Dibatalkan';
+            $orderStatus = Order::STATUS_UNPAID;
+            $paymentStatus = Payment::STATUS_PENDING;
+        } elseif (in_array($transactionStatus, ['deny', 'expire', 'cancel'], true)) {
+            $orderStatus = Order::STATUS_CANCELLED;
+            $paymentStatus = match ($transactionStatus) {
+                'deny' => Payment::STATUS_FAILED,
+                'expire' => Payment::STATUS_EXPIRED,
+                default => Payment::STATUS_CANCELLED,
+            };
         }
+
+        if ($order->status === Order::STATUS_CANCELLED) {
+            if ($paymentStatus !== Payment::STATUS_PAID) {
+                return $order;
+            }
+
+            Log::critical('Midtrans: payment received for cancelled order through legacy notification flow', [
+                'order_id' => $order->id,
+                'order_code' => $order->code,
+            ]);
+
+            $orderStatus = Order::STATUS_CANCELLED;
+        } elseif ($order->isCountedAsPaid()) {
+            $orderStatus = $order->status;
+            $paymentStatus = Payment::STATUS_PAID;
+        }
+
+        $statusChanged = $orderStatus !== $order->status;
 
         // Update Order
         $orderUpdate = [
             'status' => $orderStatus,
             'metode_pembayaran' => 'Midtrans ('.strtoupper($paymentType).')',
         ];
-        if ($orderStatus === 'Menunggu Diproses') {
+        if ($orderStatus === Order::STATUS_WAITING_PROCESS) {
             $orderUpdate['status_pembayaran'] = Order::PAYMENT_PAID;
             $orderUpdate['tanggal_bayar'] = $order->tanggal_bayar ?? now();
-        } elseif ($orderStatus === 'Dibatalkan') {
-            $orderUpdate['status_pembayaran'] = Order::PAYMENT_CANCELLED;
+        } elseif ($orderStatus === Order::STATUS_CANCELLED) {
+            $orderUpdate['status_pembayaran'] = $paymentStatus;
         }
         $order->update($orderUpdate);
 
-        if ($order->user && in_array($orderStatus, ['Menunggu Diproses', 'Dibatalkan'], true)) {
+        if ($order->user && $statusChanged) {
             try {
                 $order->user->notify(new \App\Notifications\OrderStatusNotification($order, $orderStatus));
             } catch (\Throwable $e) {
@@ -262,7 +285,7 @@ class MidtransService
                 'metode_pembayaran' => 'Midtrans ('.strtoupper($paymentType).')',
                 'status_pembayaran' => $paymentStatus,
                 'jumlah_bayar' => (float) $grossAmount ?: $order->total_price,
-                'tanggal_bayar' => $paymentStatus === 'Berhasil' ? now() : null,
+                'tanggal_bayar' => $paymentStatus === Payment::STATUS_PAID ? now() : null,
                 'transaction_id' => $notification['transaction_id'] ?? null,
                 'payment_response' => $notification,
             ]
@@ -286,7 +309,7 @@ class MidtransService
             return null;
         }
 
-        if (! in_array($order->status, ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi'], true)) {
+        if ($order->status !== Order::STATUS_UNPAID) {
             return $order;
         }
 

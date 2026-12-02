@@ -93,7 +93,7 @@ erDiagram
         json raw_notification "nullable"
         string payment_method "default 'Transfer Bank'"
         string payment_proof "nullable"
-        string status "default 'Belum Dibayar'"
+        string status "default 'Menunggu Pembayaran'"
         string tracking_number "nullable"
     }
     order_items {
@@ -222,15 +222,12 @@ Catatan lain:
 
 ## Ringkasan status penting (untuk laporan)
 
-- `orders.status` (state machine pesanan, dijaga `Admin\OrderController::$allowedTransitions`):
-  - `Belum Dibayar` → `Menunggu Pembayaran`, `Diproses`, `Dibatalkan`
-  - `Menunggu Pembayaran` → `Diproses`, `Sudah Dibayar`, `Dibatalkan`
-  - `Menunggu Konfirmasi` → `Menunggu Pembayaran`, `Diproses`, `Dibatalkan`
-  - `Menunggu Verifikasi` → `Diproses`, `Sudah Dibayar`
-  - `Sudah Dibayar` → `Diproses`
-  - `Diproses` → `Dikirim`
+- `orders.status` (status kanonis dari `App\Support\OrderStatus`):
+  - `Menunggu Pembayaran` → `Dibatalkan` (pembayaran berhasil memindahkan ke `Menunggu Diproses`)
+  - `Menunggu Diproses` → `Diproses` / `Dibatalkan`
+  - `Diproses` → `Dikirim` / `Dibatalkan`
   - `Dikirim` → `Selesai`
-  - `Selesai`, `Batal`, `Dibatalkan` = status final (tanpa transisi keluar)
+  - `Selesai`, `Dibatalkan` = status final (tanpa transisi keluar)
 - `orders.payment_status`: `pending` → `paid` / `failed` / `cancelled` / `expired` (konstanta `Order::PAYMENT_*`).
 - `payments.status`: `pending`, `paid`, `failed`, `cancelled`, `expired`, `replaced` (konstanta `Payment::STATUS_*`).
 - `shipments.status_pengiriman`: `Menunggu Pengiriman` → `Diproses` → `Dikirim` → `Diterima`.

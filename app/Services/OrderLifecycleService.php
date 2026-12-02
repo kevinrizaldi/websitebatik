@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Services\Midtrans\MidtransService;
+use App\Support\OrderStatus;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -25,16 +26,16 @@ class OrderLifecycleService
      */
     public function confirmReceived(Order $order): bool
     {
-        if ($order->status !== 'Dikirim') {
+        if ($order->status !== OrderStatus::SHIPPED) {
             return false;
         }
 
-        $order->update(['status' => 'Selesai']);
+        $order->update(['status' => OrderStatus::COMPLETED]);
         $order->getOrInitPengiriman()->update(['status_pengiriman' => 'Diterima']);
 
         if ($order->user) {
             try {
-                $order->user->notify(new \App\Notifications\OrderStatusNotification($order, 'Selesai'));
+                $order->user->notify(new \App\Notifications\OrderStatusNotification($order, OrderStatus::COMPLETED));
             } catch (\Throwable $e) {
                 // Silently ignore
             }
@@ -50,7 +51,7 @@ class OrderLifecycleService
      */
     public function cancelUnpaid(Order $order): bool
     {
-        if (! in_array($order->status, ['Menunggu Pembayaran', 'Belum Dibayar'], true)) {
+        if ($order->status !== OrderStatus::WAITING_FOR_PAYMENT) {
             return false;
         }
 
@@ -68,7 +69,7 @@ class OrderLifecycleService
      */
     public function requestCancellation(Order $order): bool
     {
-        if (! in_array($order->status, ['Menunggu Diproses', 'Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi'], true)) {
+        if (! in_array($order->status, [OrderStatus::WAITING_FOR_PROCESSING, OrderStatus::PROCESSING], true)) {
             return false;
         }
 
@@ -117,7 +118,7 @@ class OrderLifecycleService
             }
 
             $order->update([
-                'status' => 'Dibatalkan',
+                'status' => OrderStatus::CANCELLED,
                 'tanggal_pengajuan_batal' => null,
             ]);
 

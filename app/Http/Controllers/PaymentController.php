@@ -98,7 +98,7 @@ class PaymentController extends Controller
                 ->with('error', "Waktu pembayaran untuk pesanan #{$order->code} telah habis dan pesanan telah dibatalkan.");
         }
 
-        if (in_array($order->status, ['Dibatalkan', 'Batal'], true)) {
+        if ($order->status === Order::STATUS_CANCELLED) {
             return redirect()->route('pesanan.index')
                 ->with('error', "Pesanan #{$order->code} telah dibatalkan.");
         }
@@ -190,7 +190,7 @@ class PaymentController extends Controller
         // `?mock=1` hanya berlaku di luar production — production mengikuti status normal.
         if ($request->query('mock') && ! config('midtrans.is_production') && in_array($order->payment_status, [null, Order::PAYMENT_PENDING], true)) {
             $order->update([
-                'status' => 'Menunggu Diproses',
+                'status' => Order::STATUS_WAITING_PROCESS,
                 'status_pembayaran' => Order::PAYMENT_PAID,
                 'tanggal_bayar' => now(),
             ]);
@@ -198,7 +198,7 @@ class PaymentController extends Controller
                 ['pesanan_id' => $order->id_pesanan],
                 [
                     'metode_pembayaran' => $order->payment_method ?: 'Midtrans (Simulasi Sandbox)',
-                    'status_pembayaran' => 'Berhasil',
+                    'status_pembayaran' => Payment::STATUS_PAID,
                     'jumlah_bayar' => $order->total_price,
                     'tanggal_bayar' => now(),
                 ]
@@ -206,14 +206,14 @@ class PaymentController extends Controller
             $order->getOrInitPengiriman();
 
             if ($order->user) {
-                $order->user->notify(new \App\Notifications\OrderStatusNotification($order, 'Menunggu Diproses'));
+                $order->user->notify(new \App\Notifications\OrderStatusNotification($order, Order::STATUS_WAITING_PROCESS));
             }
 
             return redirect()->route('pesanan.index')
                 ->with('success', "Pembayaran simulasi untuk pesanan #{$order->code} berhasil. Pesanan sedang menunggu diproses oleh penjual.");
         }
 
-        if ($order->payment_status === Order::PAYMENT_PAID || in_array($order->status, ['Menunggu Diproses', 'Diproses', 'Dikirim', 'Selesai'], true)) {
+        if ($order->isCountedAsPaid()) {
             return redirect()->route('pesanan.index')
                 ->with('success', "Pembayaran untuk pesanan #{$order->code} berhasil dikonfirmasi. Pesanan Anda sedang menunggu diproses oleh penjual.");
         }

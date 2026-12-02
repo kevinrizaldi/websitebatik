@@ -212,13 +212,13 @@
                                     'Diproses' => 'bg-[#FAF0E4] text-[#8C5E28] border-[#E9DFD0]',
                                     'Dikirim' => 'bg-[#EDE7F6] text-[#512DA8] border-[#D1C4E9]',
                                     'Selesai' => 'bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9]',
-                                    'Dibatalkan', 'Batal' => 'bg-[#FFEBEE] text-[#C62828] border-[#FFCDD2]',
+                                    'Dibatalkan' => 'bg-[#FFEBEE] text-[#C62828] border-[#FFCDD2]',
                                     default => 'bg-[#FAF0E4] text-[#A86544] border-[#E8D9C5]',
                                 };
 
                                 $paymentStatusPill = match (true) {
-                                    in_array($order->status, ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai']) => ['● Lunas Otomatis (Midtrans Settlement)', 'bg-[#FAF7F2] text-stone-700 border-[#EFECE6]'],
-                                    in_array($order->status, ['Dibatalkan', 'Batal']) => ['● Batal / Expired', 'bg-[#FFEBEE] text-[#C62828] border-[#FFCDD2]'],
+                                    $order->isCountedAsPaid() => ['● Lunas Otomatis (Midtrans Settlement)', 'bg-[#FAF7F2] text-stone-700 border-[#EFECE6]'],
+                                    $order->status === 'Dibatalkan' => ['● Batal / Expired', 'bg-[#FFEBEE] text-[#C62828] border-[#FFCDD2]'],
                                     default => ['● Menunggu Bayar (Midtrans Pending)', 'bg-[#FAF0E4] text-[#8C5E28] border-[#E9DFD0]'],
                                 };
 
@@ -349,7 +349,7 @@
                                                     <span>Selesai</span>
                                                 </button>
                                             </form>
-                                        @elseif (in_array($order->status, ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi']))
+                                        @elseif ($order->status === \App\Models\Order::STATUS_UNPAID)
                                             <form action="{{ route('admin.orders.cancel', $order) }}" method="POST" class="inline"
                                                   onsubmit="return confirm('Batalkan pesanan #{{ $order->code }}?')">
                                                 @csrf

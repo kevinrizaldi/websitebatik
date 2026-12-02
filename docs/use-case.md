@@ -99,7 +99,7 @@ usecaseDiagram
 | UC-09 | Pelanggan | Bayar pesanan | Halaman `/pembayaran/{id}` → ambil Snap token → bayar via Midtrans Snap (VA/QRIS/dll.) → tunggu notifikasi webhook |
 | UC-10 | Pelanggan | Lihat riwayat pesanan | `/pesanan` → daftar pesanan + status → buka detail |
 | UC-11 | Pelanggan | Konfirmasi barang diterima | Pesanan `Dikirim` → tombol Terima → status → `Selesai` (membuka kelayakan ulasan) |
-| UC-12 | Pelanggan | Batalkan pesanan belum bayar | Pesanan `Menunggu Pembayaran`/`Belum Dibayar` → batal → stok dikembalikan, pembayaran pending dibatalkan |
+| UC-12 | Pelanggan | Batalkan pesanan belum bayar | Pesanan `Menunggu Pembayaran` → `Dibatalkan` → stok dikembalikan, pembayaran pending dibatalkan |
 | UC-13 | Pelanggan | Beri ulasan | Pesanan `Selesai` → form ulasan (rating 1–5 + komentar) → ulasan tersimpan (satu per produk per pesanan) |
 | UC-14 | Pelanggan | Edit profil | `/profile` → ubah nama/email/HP → simpan |
 | UC-20 | Admin | Login panel admin | `/login` dengan akun `role=admin` → diarahkan ke `/dashboard` |
@@ -141,9 +141,9 @@ usecaseDiagram
 3. **Alternatif B**: item sudah ada di keranjang (produk + ukuran sama) → qty ditambahkan, bukan baris baru.
 
 ### UC-08 + UC-09 Checkout & Bayar
-1. **Alur utama**: checkout → pesanan `Menunggu Pembayaran` + Snap token dibuat → pelanggan bayar di Snap → Midtrans kirim webhook → `payment_status=paid`, status → `Sudah Dibayar`/`Diproses` → admin memproses.
+1. **Alur utama**: checkout → pesanan `Menunggu Pembayaran` + Snap token dibuat → pelanggan bayar di Snap → Midtrans kirim webhook → `payment_status=paid`, status → `Menunggu Diproses` → admin memproses.
 2. **Alternatif A — belum bayar lewat deadline (24 jam)**: scheduler `orders:expire-overdue` (tiap 15 menit) → pesanan `Dibatalkan`, `payment_status=expired`, stok dikembalikan, attempt pending dibatalkan juga di Midtrans.
-3. **Alternatif B — pelanggan membatalkan sendiri** (UC-12): status `Menunggu Pembayaran`/`Belum Dibayar` → `Dibatalkan`, stok kembali, attempt pending dibatalkan.
+3. **Alternatif B — pelanggan membatalkan sendiri** (UC-12): status `Menunggu Pembayaran` → `Dibatalkan`, stok kembali, attempt pending dibatalkan.
 4. **Alternatif C — pembayaran gagal/ditolak Midtrans**: `payments.status=failed`; pesanan masih bisa dibayar ulang (Snap token baru via halaman bayar) selama belum expired.
 5. **Alternatif D — keranjang kosong / tidak ada item tercentang** → 422 "Keranjang kosong atau belum ada item yang dipilih."
 6. **Alternatif E — webhook tidak masuk**: admin bisa manual sync dari `/admin/pembayaran` (UC-26) atau pelanggan buka ulang halaman bayar (GET `/api/orders/{id}/payment` me-refresh status dari Midtrans).
@@ -164,7 +164,7 @@ usecaseDiagram
 3. **Alternatif B**: SKU duplikat / field wajib kosong → validasi gagal, form error.
 
 ### UC-24/UC-25 Proses pesanan & pengiriman (admin)
-1. **Alur utama**: `/admin/orders` → buka pesanan → ubah status mengikuti transisi yang diizinkan: `Menunggu Pembayaran → Diproses|Sudah Dibayar|Dibatalkan`, `Diproses → Dikirim` (wajib isi nomor resi), `Dikirim → Selesai`.
+1. **Alur utama**: `/admin/orders` → buka pesanan → pembayaran terkonfirmasi mengubah status ke `Menunggu Diproses` → admin mengubah `Menunggu Diproses → Diproses|Dibatalkan`, `Diproses → Dikirim` (wajib isi nomor resi), `Dikirim → Selesai`.
 2. **Alternatif A — lewat halaman pengiriman**: isi ekspedisi + resi unik + tanggal kirim + status pengiriman → baris `shipments` di-sync dan status pesanan ikut menyesuaikan (`Dikirim`/`Selesai`).
 3. **Alternatif B — status final** (`Selesai`, `Dibatalkan`) → perubahan ditolak.
 4. **Alternatif C — batal (hanya sebelum dikirim/selesai)**: stok dikembalikan, `payment_status=cancelled`, attempt pending dibatalkan (termasuk di Midtrans).

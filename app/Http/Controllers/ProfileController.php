@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,11 +30,11 @@ class ProfileController extends Controller
 
         $orderQuery = $user->orders();
         $stats = [
-            'selesai' => (clone $orderQuery)->where('status', 'Selesai')->count(),
-            'menunggu_diproses' => (clone $orderQuery)->where('status', 'Menunggu Diproses')->count(),
-            'diproses' => (clone $orderQuery)->whereIn('status', ['Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi'])->count(),
-            'menunggu' => (clone $orderQuery)->whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi'])->count(),
-            'dikirim' => (clone $orderQuery)->where('status', 'Dikirim')->count(),
+            'selesai' => (clone $orderQuery)->where('status', Order::STATUS_COMPLETED)->count(),
+            'menunggu_diproses' => (clone $orderQuery)->where('status', Order::STATUS_WAITING_PROCESS)->count(),
+            'diproses' => (clone $orderQuery)->where('status', Order::STATUS_PROCESSING)->count(),
+            'menunggu' => (clone $orderQuery)->where('status', Order::STATUS_UNPAID)->count(),
+            'dikirim' => (clone $orderQuery)->where('status', Order::STATUS_SHIPPED)->count(),
         ];
         $ulasanCount = $user->ulasans()->count();
         $pesananAktif = $stats['menunggu'] + $stats['menunggu_diproses'] + $stats['diproses'] + $stats['dikirim'];

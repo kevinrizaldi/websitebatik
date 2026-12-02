@@ -12,8 +12,8 @@
                 <div>
                     <div class="flex items-center gap-2 mb-2">
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider
-                            {{ in_array($order->status, ['Diproses', 'Sudah Dibayar']) ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
-                            <span class="w-2 h-2 rounded-full {{ in_array($order->status, ['Diproses', 'Sudah Dibayar']) ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
+                            {{ $order->isCountedAsPaid() ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                            <span class="w-2 h-2 rounded-full {{ $order->isCountedAsPaid() ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
                             {{ $order->status }}
                         </span>
                         <span class="text-xs text-stone-500">ID Pesanan: #{{ $order->code }}</span>
@@ -47,7 +47,7 @@
                 <!-- Left Column: Payment Box -->
                 <div class="lg:col-span-7 space-y-6">
 
-                    @if(in_array($order->status, ['Diproses', 'Sudah Dibayar', 'Selesai']))
+                    @if($order->isCountedAsPaid())
                         <!-- Already Paid State -->
                         <div class="bg-white rounded-3xl p-6 sm:p-8 border border-emerald-200 shadow-sm text-center">
                             <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">

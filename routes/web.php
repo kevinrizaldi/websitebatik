@@ -216,10 +216,8 @@ Route::get('/pesanan', function () {
                 }
 
                 $pesananAktif = Order::where('pengguna_id', Auth::id())
-                    ->whereIn('status', [
-                        'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi', 'Menunggu Diproses',
-                        'Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi', 'Dikirim', 'sedang dikirim', 'sedang diproses',
-                    ])->count();
+                    ->whereIn('status', Order::ACTIVE_STATUSES)
+                    ->count();
 
                 if (Schema::hasTable('ulasan')) {
                     $myReviews = Review::where('pengguna_id', Auth::id())->get(['id_ulasan', 'pesanan_id', 'produk_id', 'rating', 'komentar']);
@@ -271,10 +269,8 @@ Route::get('/pesanan/{order}', function ($orderParam) {
     }
 
     $pesananAktif = Order::where('pengguna_id', Auth::id())
-        ->whereIn('status', [
-            'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi',
-            'Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi', 'Dikirim', 'sedang dikirim', 'sedang diproses',
-        ])->count();
+        ->whereIn('status', Order::ACTIVE_STATUSES)
+        ->count();
 
     return view('pesanan-detail', compact('order', 'pesananAktif'));
 })->name('pesanan.show');

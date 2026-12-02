@@ -352,9 +352,9 @@
                                     'bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9]' => $order->status === 'Selesai',
                                     'bg-blue-100 text-blue-700' => $order->status === 'Dikirim',
                                     'bg-[#FAF0E4] text-[#8C5E28] border-[#E9DFD0]' => $order->status === 'Diproses',
-                                    'bg-amber-100 text-amber-700 border-amber-200' => in_array($order->status, ['Menunggu Pembayaran', 'Menunggu Konfirmasi'], true),
-                                    'bg-[#FFEBEE] text-[#C62828] border-[#FFCDD2]' => in_array($order->status, ['Dibatalkan', 'Batal'], true),
-                                    'bg-[#FAF0E4] text-[#A86544] border-[#E8D9C5]' => ! in_array($order->status, ['Selesai', 'Dikirim', 'Diproses', 'Menunggu Pembayaran', 'Menunggu Konfirmasi', 'Dibatalkan', 'Batal'], true),
+                                    'bg-amber-100 text-amber-700 border-amber-200' => $order->status === \App\Models\Order::STATUS_UNPAID,
+                                    'bg-[#FFEBEE] text-[#C62828] border-[#FFCDD2]' => $order->status === \App\Models\Order::STATUS_CANCELLED,
+                                    'bg-[#FAF0E4] text-[#A86544] border-[#E8D9C5]' => ! in_array($order->status, \App\Models\Order::STATUSES, true),
                                 ])>
                                     {{ $order->status }}
                                 </span>

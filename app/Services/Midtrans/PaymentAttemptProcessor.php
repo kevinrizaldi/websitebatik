@@ -116,7 +116,7 @@ class PaymentAttemptProcessor
                 $lockedPayment->save();
 
                 // Order handling
-                if ($order->status === Order::STATUS_CANCELLED || in_array(strtolower((string) $order->status), ['batal', 'dibatalkan', 'cancelled'], true)) {
+                if ($order->status === Order::STATUS_CANCELLED) {
                     Log::critical('Midtrans: payment received for CANCELLED order - customer funds deducted without active order!', [
                         'order_id' => $order->id,
                         'order_code' => $order->code,
@@ -139,16 +139,15 @@ class PaymentAttemptProcessor
 
                     if (
                         $order->status === Order::STATUS_UNPAID
-                        || $order->status === Order::STATUS_WAITING
                     ) {
-                        $order->status = 'Menunggu Diproses';
+                        $order->status = Order::STATUS_WAITING_PROCESS;
                     }
 
                     $order->save();
 
-                    if ($order->user && $order->status === 'Menunggu Diproses') {
+                    if ($order->user && $order->status === Order::STATUS_WAITING_PROCESS) {
                         try {
-                            $order->user->notify(new \App\Notifications\OrderStatusNotification($order, 'Menunggu Diproses'));
+                            $order->user->notify(new \App\Notifications\OrderStatusNotification($order, Order::STATUS_WAITING_PROCESS));
                         } catch (\Throwable $e) {
                             // Silently ignore
                         }
@@ -218,7 +217,7 @@ class PaymentAttemptProcessor
                         ->where('status_pembayaran', Payment::STATUS_PENDING)
                         ->exists();
 
-                    if (! $hasOtherPending && in_array($order->status, [Order::STATUS_UNPAID, Order::STATUS_WAITING, 'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi'], true)) {
+                    if (! $hasOtherPending && $order->status === Order::STATUS_UNPAID) {
                         $order->markAsExpired();
                     }
                 }

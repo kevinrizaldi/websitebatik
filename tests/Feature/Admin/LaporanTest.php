@@ -41,6 +41,7 @@ class LaporanTest extends TestCase
     public function test_admin_can_open_all_report_types(): void
     {
         $reportTitles = [
+            'sales_summary' => 'Rekap Penjualan',
             'sales_daily' => 'Penjualan Harian',
             'sales_weekly' => 'Penjualan Mingguan',
             'sales_monthly' => 'Penjualan Bulanan',
@@ -133,8 +134,105 @@ class LaporanTest extends TestCase
 
         $response->assertOk()
             ->assertSee('Laporan Penjualan')
+            ->assertSee('Rekap Penjualan')
             ->assertSee('Tanggal Mulai')
-            ->assertSee('Tanggal Akhir');
+            ->assertSee('Tanggal Akhir')
+            ->assertDontSee('Penjualan Harian')
+            ->assertDontSee('Penjualan Mingguan')
+            ->assertDontSee('Penjualan Bulanan')
+            ->assertDontSee('Penjualan Tahunan')
+            ->assertDontSee('Laporan Detail &amp; Operasional')
+            ->assertDontSee('value="payment_methods"', false);
+
+        $this->assertSame([
+            'sales_summary' => 'Rekap Penjualan',
+            'transactions_detail' => 'Detail Transaksi',
+            'products_best_selling' => 'Produk Terlaris',
+            'stock_inventory' => 'Stok & Inventori',
+        ], $response->viewData('reportOptions'));
+    }
+
+    public function test_sales_summary_combines_all_orders_in_the_selected_date_range(): void
+    {
+        $customer = $this->customer();
+        $startDate = now()->subDays(3)->startOfDay();
+        $firstOrder = $this->order($customer, 'ORD-SUMMARY-001', 'Selesai', 100000);
+        $firstOrder->forceFill(['created_at' => $startDate])->save();
+        $secondOrder = $this->order($customer, 'ORD-SUMMARY-002', 'Selesai', 250000);
+        $secondOrder->forceFill(['created_at' => $startDate->copy()->addDays(2)])->save();
+
+        $response = $this->actingAs($this->admin())->get(route('admin.laporan.index', [
+            'report' => 'sales_summary',
+            'start_date' => $startDate->toDateString(),
+            'end_date' => $startDate->copy()->addDays(2)->toDateString(),
+        ]));
+
+        $response->assertOk()
+            ->assertViewHas('title', 'Rekap Penjualan');
+        $rows = $response->viewData('rows');
+        $this->assertCount(1, $rows);
+        $this->assertSame(2, $rows[0]['order_count']);
+        $this->assertSame(350000.0, $rows[0]['revenue']);
+    }
+
+    public function test_non_status_filterable_reports_ignore_submitted_order_status(): void
+    {
+        $admin = $this->admin();
+        $customer = $this->customer();
+        $product = Product::create([
+            'admin_id' => $admin->id,
+            'name' => 'Batik Status',
+            'kode_produk' => 'BTK-STS-01',
+            'category' => 'Batik Tulis',
+            'price' => 100000,
+            'stock' => 10,
+            'status' => 'Tersedia',
+        ]);
+
+        foreach (['Selesai', Order::STATUS_UNPAID] as $index => $status) {
+            $order = $this->order($customer, 'ORD-STATUS-'.$index, $status);
+            OrderItem::create([
+                'order_id' => $order->id,
+                'product_id' => $product->id,
+                'product_name' => $product->name,
+                'price' => 100000,
+                'quantity' => 1,
+                'subtotal' => 100000,
+            ]);
+        }
+
+        $response = $this->actingAs($admin)->get(route('admin.laporan.index', [
+            'report' => 'products_best_selling',
+            'status' => 'Selesai',
+        ]));
+
+        $response->assertOk();
+        $this->assertNull($response->viewData('status'));
+        $this->assertSame(1, $response->viewData('summary')['total_orders']);
+        $this->assertSame(1, $response->viewData('rows')[0]['qty_sold']);
+    }
+
+    public function test_sales_summary_and_transaction_detail_apply_selected_order_status(): void
+    {
+        $customer = $this->customer();
+        $this->order($customer, 'ORD-FILTER-001', 'Selesai');
+        $this->order($customer, 'ORD-FILTER-002', Order::STATUS_UNPAID);
+        $this->actingAs($this->admin());
+
+        foreach (['sales_summary', 'transactions_detail'] as $reportType) {
+            $response = $this->get(route('admin.laporan.index', [
+                'report' => $reportType,
+                'status' => 'Selesai',
+            ]));
+
+            $response->assertOk();
+            $this->assertSame('Selesai', $response->viewData('status'));
+            $this->assertSame(1, $response->viewData('summary')['total_orders']);
+
+            if ($reportType === 'transactions_detail') {
+                $this->assertCount(1, $response->viewData('rows'));
+            }
+        }
     }
 
     public function test_invalid_report_types_are_rejected(): void

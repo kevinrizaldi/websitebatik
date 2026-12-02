@@ -41,18 +41,11 @@ class PelangganController extends Controller
             $q->where('peran', '!=', 'admin')->orWhereNull('peran');
         })->count();
 
-        $paidStatuses = array_merge(Order::PAID_STATUSES, [Order::STATUS_WAITING_PROCESS]);
-        $cancelledStatuses = ['Batal', 'Dibatalkan', 'batal', 'dibatalkan', 'cancel', 'cancelled', 'expire', 'expired'];
-
         // Attach computed values
-        $patrons = $allCustomers->map(function (User $user) use ($paidStatuses, $cancelledStatuses) {
+        $patrons = $allCustomers->map(function (User $user) {
             $orders = $user->orders;
             $ordersCount = $orders->count();
-            $totalSpent = (float) $orders->filter(function (Order $order) use ($paidStatuses, $cancelledStatuses): bool {
-                $isPaid = $order->payment_status === Order::PAYMENT_PAID || in_array($order->status, $paidStatuses, true);
-
-                return $isPaid && ! in_array($order->status, $cancelledStatuses, true);
-            })->sum('total_price');
+            $totalSpent = (float) $orders->filter(fn (Order $order): bool => $order->isCountedAsPaid())->sum('total_price');
             $primaryAddress = $user->alamats->first();
             $city = $primaryAddress ? ($primaryAddress->kota.', '.$primaryAddress->provinsi) : 'Indonesia';
 
@@ -67,7 +60,8 @@ class PelangganController extends Controller
                 'city' => $city,
                 'orders_count' => $ordersCount,
                 'total_spent' => $totalSpent,
-                'has_pending' => $orders->whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi'])->isNotEmpty(),
+                'has_pending' => $orders->contains(fn (Order $order): bool => $order->status === Order::STATUS_UNPAID
+                    && $order->payment_status === Order::PAYMENT_PENDING),
             ];
         });
 

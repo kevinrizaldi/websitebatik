@@ -36,10 +36,7 @@ class AlamatController extends Controller
             ]);
         }
 
-        $pesananAktif = $user->orders()->whereIn('status', [
-            'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi', 'Menunggu Diproses',
-            'Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi', 'Dikirim',
-        ])->count();
+        $pesananAktif = $user->orders()->whereIn('status', Order::ACTIVE_STATUSES)->count();
         $ulasanCount = $user->ulasans()->count();
 
         return view('alamat.index', compact('alamats', 'user', 'pesananAktif', 'ulasanCount'));

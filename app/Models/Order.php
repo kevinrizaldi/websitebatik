@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasIdAlias;
 use App\Services\Midtrans\MidtransService;
+use App\Support\OrderStatus;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -39,17 +41,21 @@ class Order extends Model
     protected $primaryKey = 'id_pesanan';
 
     // ── Order status constants ────────────────────────────────────────────────
-    const STATUS_UNPAID = 'Belum Dibayar';
+    const STATUS_UNPAID = OrderStatus::WAITING_FOR_PAYMENT;
 
-    const STATUS_WAITING = 'Menunggu Konfirmasi';
+    const STATUS_WAITING = OrderStatus::WAITING_FOR_PAYMENT;
 
-    const STATUS_WAITING_PROCESS = 'Menunggu Diproses';
+    const STATUS_WAITING_PROCESS = OrderStatus::WAITING_FOR_PROCESSING;
 
-    const STATUS_PROCESSING = 'Diproses';
+    const STATUS_PROCESSING = OrderStatus::PROCESSING;
 
-    const STATUS_PAID = 'Sudah Dibayar';
+    const STATUS_PAID = OrderStatus::WAITING_FOR_PROCESSING;
 
-    const STATUS_CANCELLED = 'Batal';
+    const STATUS_SHIPPED = OrderStatus::SHIPPED;
+
+    const STATUS_COMPLETED = OrderStatus::COMPLETED;
+
+    const STATUS_CANCELLED = OrderStatus::CANCELLED;
 
     /** Hours a new payment deadline lasts (can be overridden in config). */
     const DEFAULT_DEADLINE_HOURS = 24;
@@ -65,6 +71,10 @@ class Order extends Model
 
     const PAYMENT_EXPIRED = 'expired';
 
+    const PAYMENT_SUCCESS_STATUSES = [self::PAYMENT_PAID, 'settlement', 'capture'];
+
+    const PAYMENT_FAILED_STATUSES = [self::PAYMENT_FAILED, self::PAYMENT_CANCELLED, self::PAYMENT_EXPIRED];
+
     /**
      * Order statuses that count towards the "units sold" figures.
      *
@@ -73,7 +83,15 @@ class Order extends Model
      *
      * @var string[]
      */
-    const PAID_STATUSES = ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai'];
+    const STATUSES = OrderStatus::ALL;
+
+    const PAID_STATUSES = OrderStatus::PAID;
+
+    const ACTIVE_STATUSES = OrderStatus::ACTIVE;
+
+    const CANCELLED_STATUSES = [self::STATUS_CANCELLED];
+
+    const STATUS_TRANSITIONS = OrderStatus::TRANSITIONS;
 
     protected $fillable = [
         'pengguna_id',
@@ -144,10 +162,68 @@ class Order extends Model
      */
     public function scopePaid(Builder $query): Builder
     {
+        return self::constrainPaidOrders($query);
+    }
+
+    public function scopePaymentPending(Builder $query): Builder
+    {
+        return $query
+            ->where('pesanan.status', self::STATUS_UNPAID)
+            ->where(function ($query): void {
+                $query->whereNull('pesanan.status_pembayaran')
+                    ->orWhere('pesanan.status_pembayaran', self::PAYMENT_PENDING);
+            });
+    }
+
+    public function scopePaymentFailed(Builder $query): Builder
+    {
         return $query->where(function ($query): void {
-            $query->where('pesanan.status_pembayaran', self::PAYMENT_PAID)
-                ->orWhereIn('pesanan.status', self::PAID_STATUSES);
+            $query->whereIn('pesanan.status_pembayaran', self::PAYMENT_FAILED_STATUSES)
+                ->orWhereIn('pesanan.status', self::CANCELLED_STATUSES);
         });
+    }
+
+    public static function constrainPaidOrders(Builder|QueryBuilder $query, string $table = 'pesanan'): Builder|QueryBuilder
+    {
+        return $query
+            ->whereNotIn("{$table}.status", self::CANCELLED_STATUSES)
+            ->where(function ($query) use ($table): void {
+                $query->whereIn("{$table}.status_pembayaran", self::PAYMENT_SUCCESS_STATUSES)
+                    ->orWhere(function ($legacyPaid) use ($table): void {
+                        $legacyPaid->whereIn("{$table}.status", self::PAID_STATUSES)
+                            ->where(function ($payment) use ($table): void {
+                                $payment->whereNull("{$table}.status_pembayaran")
+                                    ->orWhereNotIn("{$table}.status_pembayaran", self::PAYMENT_FAILED_STATUSES);
+                            });
+                    });
+            });
+    }
+
+    public function isCountedAsPaid(): bool
+    {
+        if (in_array($this->status, self::CANCELLED_STATUSES, true)) {
+            return false;
+        }
+
+        if (in_array($this->payment_status, self::PAYMENT_SUCCESS_STATUSES, true)) {
+            return true;
+        }
+
+        if (in_array($this->payment_status, self::PAYMENT_FAILED_STATUSES, true)) {
+            return false;
+        }
+
+        return in_array($this->status, self::PAID_STATUSES, true);
+    }
+
+    public function getStatusAttribute(mixed $value): ?string
+    {
+        return $value === null ? null : OrderStatus::normalize((string) $value);
+    }
+
+    public function setStatusAttribute(mixed $value): void
+    {
+        $this->attributes['status'] = $value === null ? null : OrderStatus::normalize((string) $value);
     }
 
     /**
@@ -198,7 +274,7 @@ class Order extends Model
             return true;
         }
 
-        if (! in_array($this->status, [self::STATUS_UNPAID, self::STATUS_WAITING, 'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi'], true)) {
+        if ($this->status !== self::STATUS_UNPAID) {
             return false;
         }
 
@@ -210,15 +286,15 @@ class Order extends Model
      */
     public function markAsExpired(): void
     {
-        if (in_array($this->status, [self::STATUS_CANCELLED, 'Dibatalkan'], true)) {
+        if ($this->status === self::STATUS_CANCELLED) {
             return;
         }
 
-        if (! in_array($this->status, [self::STATUS_UNPAID, self::STATUS_WAITING, 'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi'], true)) {
+        if ($this->status !== self::STATUS_UNPAID) {
             return;
         }
 
-        $this->status = 'Dibatalkan';
+        $this->status = self::STATUS_CANCELLED;
         $this->payment_status = self::PAYMENT_EXPIRED;
         $this->save();
 
@@ -315,7 +391,9 @@ class Order extends Model
         return $this->shipment ?: $this->shipment()->create([
             'ekspedisi' => 'JNE Reguler',
             'no_resi' => $this->no_resi,
-            'status_pengiriman' => $this->status === 'Dikirim' ? 'Dikirim' : ($this->status === 'Selesai' ? 'Diterima' : 'Menunggu Pengiriman'),
+            'status_pengiriman' => $this->status === self::STATUS_SHIPPED
+                ? 'Dikirim'
+                : ($this->status === self::STATUS_COMPLETED ? 'Diterima' : 'Menunggu Pengiriman'),
         ]);
     }
 

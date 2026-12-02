@@ -367,7 +367,7 @@ Respons `200`: `{"data": <order>}`. Bukan milik user → `403`.
 
 ### `GET /api/orders/{order}/payment`
 
-Refresh status dari Midtrans dulu (best effort), lalu pastikan Snap token ada untuk status yang masih bisa dibayar (`Menunggu Pembayaran`, `Belum Dibayar`, `Menunggu Konfirmasi`).
+Refresh status dari Midtrans dulu (best effort), lalu pastikan Snap token ada hanya untuk status `Menunggu Pembayaran`.
 
 ```json
 {
@@ -391,7 +391,7 @@ Gerbang status: hanya dari `Dikirim`.
 
 ### `POST /api/orders/{order}/cancel`
 
-Gerbang status: hanya `Menunggu Pembayaran` / `Belum Dibayar`.
+Gerbang status: hanya `Menunggu Pembayaran`.
 
 - `200`: `{"message":"Pesanan berhasil dibatalkan.","data":<order>}` — stok dikembalikan, `payment_status` → `cancelled`, attempt pending dibatalkan (lokal + Midtrans).
 - `422`: `{"message":"Pesanan tidak dapat dibatalkan pada status ini."}`

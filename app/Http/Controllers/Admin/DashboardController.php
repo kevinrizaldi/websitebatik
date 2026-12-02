@@ -17,8 +17,6 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    private const CANCELLED_STATUSES = ['Batal', 'Dibatalkan'];
-
     public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
@@ -62,7 +60,7 @@ class DashboardController extends Controller
         $salesToday = $this->salesTotal($today->copy()->startOfDay(), $today->copy()->endOfDay());
         $salesThisMonth = $this->salesTotal($today->copy()->startOfMonth(), $today->copy()->endOfMonth());
         $totalOrders = Order::count();
-        $ordersToProcess = Order::whereIn('status', ['Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi'])->count();
+        $ordersToProcess = Order::whereIn('status', [Order::STATUS_WAITING_PROCESS, Order::STATUS_PROCESSING])->count();
         $totalProducts = Product::count();
         $newProductsThisMonth = Product::whereMonth('created_at', $today->month)->whereYear('created_at', $today->year)->count();
         $lowStockProducts = Product::whereBetween('stok', [1, Product::LOW_STOCK_THRESHOLD])->count();
@@ -96,18 +94,8 @@ class DashboardController extends Controller
         $topProductRows = DB::table('item_pesanan')
             ->join('pesanan', 'pesanan.id_pesanan', '=', 'item_pesanan.pesanan_id')
             ->leftJoin('produk', 'produk.id_produk', '=', 'item_pesanan.produk_id')
-            ->where(function ($q): void {
-                $q->where('pesanan.status_pembayaran', Order::PAYMENT_PAID)
-                    ->orWhereIn('pesanan.status', Order::PAID_STATUSES);
-            })
-            ->whereNotIn('pesanan.status', self::CANCELLED_STATUSES)
             ->where(function ($query): void {
-                $query->whereNull('pesanan.status_pembayaran')
-                    ->orWhereNotIn('pesanan.status_pembayaran', [
-                        Order::PAYMENT_FAILED,
-                        Order::PAYMENT_CANCELLED,
-                        Order::PAYMENT_EXPIRED,
-                    ]);
+                Order::constrainPaidOrders($query);
             })
             ->selectRaw("{$productIdExpression} as product_id")
             ->selectRaw("{$productNameExpression} as produk_name")
@@ -186,17 +174,7 @@ class DashboardController extends Controller
 
         $years = DB::table('pesanan')
             ->where(function ($query): void {
-                $query->where('pesanan.status_pembayaran', Order::PAYMENT_PAID)
-                    ->orWhereIn('pesanan.status', Order::PAID_STATUSES);
-            })
-            ->whereNotIn('pesanan.status', self::CANCELLED_STATUSES)
-            ->where(function ($query): void {
-                $query->whereNull('pesanan.status_pembayaran')
-                    ->orWhereNotIn('pesanan.status_pembayaran', [
-                        Order::PAYMENT_FAILED,
-                        Order::PAYMENT_CANCELLED,
-                        Order::PAYMENT_EXPIRED,
-                    ]);
+                Order::constrainPaidOrders($query);
             })
             ->whereNotNull('pesanan.created_at')
             ->selectRaw("{$yearExpression} as sales_year")
@@ -248,17 +226,7 @@ class DashboardController extends Controller
             ->leftJoin('produk', 'produk.id_produk', '=', 'item_pesanan.produk_id')
             ->leftJoin('kategori', 'kategori.id_kategori', '=', 'produk.kategori_id')
             ->where(function ($query): void {
-                $query->where('pesanan.status_pembayaran', Order::PAYMENT_PAID)
-                    ->orWhereIn('pesanan.status', Order::PAID_STATUSES);
-            })
-            ->whereNotIn('pesanan.status', self::CANCELLED_STATUSES)
-            ->where(function ($query): void {
-                $query->whereNull('pesanan.status_pembayaran')
-                    ->orWhereNotIn('pesanan.status_pembayaran', [
-                        Order::PAYMENT_FAILED,
-                        Order::PAYMENT_CANCELLED,
-                        Order::PAYMENT_EXPIRED,
-                    ]);
+                Order::constrainPaidOrders($query);
             })
             ->whereBetween('pesanan.created_at', [
                 Carbon::create($year, 1, 1)->startOfYear(),
@@ -374,10 +342,7 @@ class DashboardController extends Controller
 
     private function salesTotal(Carbon $startDate, Carbon $endDate): float
     {
-        return (float) Order::where(function ($q): void {
-            $q->where('status_pembayaran', Order::PAYMENT_PAID)
-                ->orWhereIn('status', Order::PAID_STATUSES);
-        })
+        return (float) Order::paid()
             ->whereBetween('created_at', [$startDate, $endDate])
             ->sum('total_harga');
     }

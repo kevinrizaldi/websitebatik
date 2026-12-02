@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Order;
+use App\Support\OrderStatus;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -33,7 +34,7 @@ class ExpireOverdueOrders extends Command
         // 1. Cancel orders with an explicit payment_deadline that has passed.
         Order::query()
             ->where('status_pembayaran', Order::PAYMENT_PENDING)
-            ->whereIn('status', [Order::STATUS_UNPAID, 'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi'])
+            ->where('status', OrderStatus::WAITING_FOR_PAYMENT)
             ->whereNotNull('batas_pembayaran')
             ->where('batas_pembayaran', '<', now())
             ->chunkById(50, function ($orders) {
@@ -47,7 +48,7 @@ class ExpireOverdueOrders extends Command
         //    Without this, orders that never reach getOrCreateSnapToken stay open forever.
         Order::query()
             ->where('status_pembayaran', Order::PAYMENT_PENDING)
-            ->whereIn('status', [Order::STATUS_UNPAID, 'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi'])
+            ->where('status', OrderStatus::WAITING_FOR_PAYMENT)
             ->whereNull('batas_pembayaran')
             ->where('created_at', '<', now()->subHours($deadlineHours))
             ->chunkById(50, function ($orders) use ($deadlineHours) {
@@ -80,7 +81,7 @@ class ExpireOverdueOrders extends Command
             // Re-check conditions after acquiring lock.
             if (
                 $locked->payment_status !== Order::PAYMENT_PENDING
-                || ! in_array($locked->status, [Order::STATUS_UNPAID, 'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi'], true)
+                || $locked->status !== OrderStatus::WAITING_FOR_PAYMENT
             ) {
                 return;
             }

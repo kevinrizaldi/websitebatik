@@ -8,6 +8,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Shipment;
 use App\Models\User;
+use App\Support\OrderStatus;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -217,7 +218,7 @@ class CheckoutService
                 'total_harga' => $grandTotal,
                 'ongkos_kirim' => $shipping,
                 'metode_pembayaran' => $validated['payment_method'] ?? 'Midtrans Gateway',
-                'status' => 'Menunggu Pembayaran',
+                'status' => OrderStatus::WAITING_FOR_PAYMENT,
                 'status_pembayaran' => Order::PAYMENT_PENDING,
                 'batas_pembayaran' => now()->addHours($deadlineHours),
             ]);

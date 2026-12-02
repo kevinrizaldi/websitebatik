@@ -68,7 +68,7 @@
                                 <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></div>
                                 <div>
                                     <h3 class="font-extrabold text-stone-900 text-sm">Pembayaran Berhasil</h3>
-                                    <p class="text-gray-400 text-[11px]">Pesanan ini sudah lunas dan sedang diproses.</p>
+                                    <p class="text-gray-400 text-[11px]">Pesanan ini sudah lunas dan menunggu diproses oleh toko.</p>
                                 </div>
                             </div>
                             <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-4 text-emerald-900 text-xs font-semibold flex items-center gap-2">
@@ -81,7 +81,7 @@
                             @endif
                         </div>
 
-                    @elseif ($order->status === 'Batal' || $order->payment_status === 'expired')
+                    @elseif ($order->status === \App\Models\Order::STATUS_CANCELLED || $order->payment_status === \App\Models\Order::PAYMENT_EXPIRED)
                         {{-- BATAL / KEDALUWARSA --}}
                         <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
                             <div class="flex items-center gap-3 mb-3">
@@ -311,7 +311,7 @@
     {{-- ═══ JAVASCRIPT: Snap Popup + Change Method + Countdown ═══ --}}
     @if (
         $order->payment_status === \App\Models\Order::PAYMENT_PENDING
-        && $order->status !== 'Batal'
+        && $order->status !== \App\Models\Order::STATUS_CANCELLED
     )
         <script src="{{ $snapJsUrl }}" data-client-key="{{ $clientKey }}"></script>
         <script>

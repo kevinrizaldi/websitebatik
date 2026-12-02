@@ -35,16 +35,8 @@ class KategoriController extends Controller
         $totalKategori = Category::count();
         $totalProduk = Product::count();
 
-        $paidStatuses = array_merge(Order::PAID_STATUSES, [Order::STATUS_WAITING_PROCESS]);
-        $cancelledStatuses = ['Batal', 'Dibatalkan', 'batal', 'dibatalkan', 'cancel', 'cancelled', 'expire', 'expired'];
-
         // Real Sales keseluruhan (dari pesanan yang sudah dibayar / diproses dan tidak dibatalkan)
-        $totalTerjualKeseluruhan = (int) OrderItem::whereHas('order', function ($q) use ($paidStatuses, $cancelledStatuses) {
-            $q->where(function ($sub) use ($paidStatuses) {
-                $sub->where('status_pembayaran', Order::PAYMENT_PAID)
-                    ->orWhereIn('status', $paidStatuses);
-            })->whereNotIn('status', $cancelledStatuses);
-        })->sum('jumlah');
+        $totalTerjualKeseluruhan = (int) OrderItem::whereHas('order', fn ($query) => $query->paid())->sum('jumlah');
 
         // Real Total Nilai Aset Stok (harga * stok seluruh produk)
         $totalNilaiAset = (float) (Product::selectRaw('SUM(harga * stok) as total')->value('total') ?? 0);
@@ -53,11 +45,9 @@ class KategoriController extends Controller
         $salesPerCategory = OrderItem::query()
             ->join('produk', 'item_pesanan.produk_id', '=', 'produk.id_produk')
             ->join('pesanan', 'item_pesanan.pesanan_id', '=', 'pesanan.id_pesanan')
-            ->where(function ($q) use ($paidStatuses) {
-                $q->where('pesanan.status_pembayaran', Order::PAYMENT_PAID)
-                    ->orWhereIn('pesanan.status', $paidStatuses);
+            ->where(function ($query): void {
+                Order::constrainPaidOrders($query);
             })
-            ->whereNotIn('pesanan.status', $cancelledStatuses)
             ->selectRaw('produk.kategori_id, produk.kategori, SUM(item_pesanan.jumlah) as total_qty, SUM(item_pesanan.subtotal) as total_revenue')
             ->groupBy('produk.kategori_id', 'produk.kategori')
             ->get();

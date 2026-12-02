@@ -59,12 +59,8 @@
                     <label for="report" class="block text-xs font-bold text-[#1E1B18] mb-1.5">Jenis Laporan</label>
                     <select name="report" id="report"
                             class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] font-medium focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
-                        @foreach ($reportOptions as $groupLabel => $options)
-                            <optgroup label="{{ $groupLabel }}">
-                                @foreach ($options as $key => $label)
-                                    <option value="{{ $key }}" @selected($reportType === $key)>{{ $label }}</option>
-                                @endforeach
-                            </optgroup>
+                        @foreach ($reportOptions as $key => $label)
+                            <option value="{{ $key }}" @selected($reportType === $key)>{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -81,7 +77,7 @@
                            class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] font-medium focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
                 </div>
 
-                <div>
+                <div id="status-filter" @class(['hidden' => ! in_array($reportType, ['sales_summary', 'transactions_detail'], true)])>
                     <label for="status" class="block text-xs font-bold text-[#1E1B18] mb-1.5">Status Pesanan</label>
                     <select name="status" id="status"
                             class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] font-medium focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
@@ -269,7 +265,7 @@
                     now.setDate(now.getDate() + diff);
                     return formatLocalDate(now);
                 }
-                if (['sales_monthly', 'transactions_detail', 'products_best_selling', 'payment_methods'].includes(reportType)) {
+                if (['sales_summary', 'sales_monthly', 'transactions_detail', 'products_best_selling', 'payment_methods'].includes(reportType)) {
                     now.setDate(1);
                     return formatLocalDate(now);
                 }
@@ -286,7 +282,18 @@
                 }
 
                 const isStock = reportSelect.value === 'stock_inventory';
-                [startDateInput, endDateInput, statusSelect].forEach(function(el) {
+                const canFilterStatus = ['sales_summary', 'transactions_detail'].includes(reportSelect.value);
+                const statusFilter = document.getElementById('status-filter');
+
+                if (statusFilter) {
+                    statusFilter.classList.toggle('hidden', !canFilterStatus);
+                }
+
+                statusSelect.disabled = !canFilterStatus;
+                statusSelect.classList.toggle('opacity-50', !canFilterStatus);
+                statusSelect.classList.toggle('cursor-not-allowed', !canFilterStatus);
+
+                [startDateInput, endDateInput].forEach(function(el) {
                     el.disabled = isStock;
                     el.classList.toggle('opacity-50', isStock);
                     el.classList.toggle('cursor-not-allowed', isStock);

@@ -7,6 +7,7 @@ use App\Models\Laporan;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Support\OrderStatus;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -20,6 +21,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class LaporanController extends Controller
 {
     private const REPORT_TITLES = [
+        'sales_summary' => 'Rekap Penjualan',
         'sales_daily' => 'Penjualan Harian',
         'sales_weekly' => 'Penjualan Mingguan',
         'sales_monthly' => 'Penjualan Bulanan',
@@ -30,31 +32,24 @@ class LaporanController extends Controller
         'stock_inventory' => 'Stok & Inventori',
     ];
 
-    private const REPORT_GROUPS = [
-        'Rekap Penjualan' => [
-            'sales_daily' => 'Penjualan Harian',
-            'sales_weekly' => 'Penjualan Mingguan',
-            'sales_monthly' => 'Penjualan Bulanan',
-            'sales_yearly' => 'Penjualan Tahunan',
-        ],
-        'Laporan Detail & Operasional' => [
-            'transactions_detail' => 'Detail Transaksi',
-            'products_best_selling' => 'Produk Terlaris',
-            'payment_methods' => 'Metode Pembayaran',
-            'stock_inventory' => 'Stok & Inventori',
-        ],
+    private const REPORT_OPTIONS = [
+        'sales_summary' => 'Rekap Penjualan',
+        'transactions_detail' => 'Detail Transaksi',
+        'products_best_selling' => 'Produk Terlaris',
+        'stock_inventory' => 'Stok & Inventori',
     ];
 
     private const STATUS_OPTIONS = [
-        Order::STATUS_UNPAID,
-        Order::STATUS_WAITING,
-        Order::STATUS_WAITING_PROCESS,
-        Order::STATUS_PROCESSING,
-        Order::STATUS_PAID,
-        'Selesai',
+        OrderStatus::WAITING_FOR_PAYMENT,
+        OrderStatus::WAITING_FOR_PROCESSING,
+        OrderStatus::PROCESSING,
+        OrderStatus::SHIPPED,
+        OrderStatus::COMPLETED,
     ];
 
-    private const CANCELLED_STATUSES = ['Batal', 'Dibatalkan'];
+    private const STATUS_FILTER_REPORTS = ['sales_summary', 'transactions_detail'];
+
+    private const CANCELLED_STATUSES = [Order::STATUS_CANCELLED];
 
     public function index(Request $request): View
     {
@@ -125,16 +120,21 @@ class LaporanController extends Controller
 
     private function buildReport(Request $request): array
     {
+        $statusRule = in_array($request->input('report'), self::STATUS_FILTER_REPORTS, true)
+            ? 'nullable|string|max:50'
+            : 'nullable';
+
         $validated = $request->validate([
             'report' => 'nullable|in:'.implode(',', array_keys(self::REPORT_TITLES)),
             'start_date' => 'nullable|date_format:Y-m-d',
             'end_date' => 'nullable|date_format:Y-m-d|after_or_equal:start_date',
-            'status' => 'nullable|string|max:50',
+            'status' => $statusRule,
         ]);
 
-        $reportType = $validated['report'] ?? 'sales_daily';
+        $reportType = $validated['report'] ?? 'sales_summary';
         $today = Carbon::today();
         $defaultStartDate = match ($reportType) {
+            'sales_summary' => $today->copy()->startOfMonth(),
             'sales_weekly' => $today->copy()->startOfWeek(Carbon::MONDAY),
             'sales_monthly', 'transactions_detail', 'products_best_selling', 'payment_methods' => $today->copy()->startOfMonth(),
             'sales_yearly' => $today->copy()->startOfYear(),
@@ -142,7 +142,9 @@ class LaporanController extends Controller
         };
         $startDate = $validated['start_date'] ?? $defaultStartDate->toDateString();
         $endDate = $validated['end_date'] ?? $today->toDateString();
-        $status = $validated['status'] ?? null;
+        $status = in_array($reportType, self::STATUS_FILTER_REPORTS, true)
+            ? (isset($validated['status']) ? OrderStatus::normalize($validated['status']) : null)
+            : null;
 
         $summary = $this->buildSummary($startDate, $endDate, $status);
 
@@ -156,7 +158,7 @@ class LaporanController extends Controller
 
         return array_merge($reportData, [
             'reportType' => $reportType,
-            'reportOptions' => self::REPORT_GROUPS,
+            'reportOptions' => self::REPORT_OPTIONS,
             'statusOptions' => self::STATUS_OPTIONS,
             'title' => self::REPORT_TITLES[$reportType],
             'startDate' => $startDate,
@@ -200,22 +202,26 @@ class LaporanController extends Controller
             ->orderBy('pesanan.created_at')
             ->get(['pesanan.id_pesanan', 'pesanan.total_harga', 'pesanan.created_at']);
 
-        $rows = $orders->groupBy(function (Order $order) use ($reportType): string {
-            $date = $order->created_at;
+        $groupedOrders = $reportType === 'sales_summary'
+            ? collect(['summary' => $orders])
+            : $orders->groupBy(function (Order $order) use ($reportType): string {
+                $date = $order->created_at;
 
-            return match ($reportType) {
-                'sales_daily' => $date->format('Y-m-d'),
-                'sales_weekly' => $date->copy()->startOfWeek(Carbon::MONDAY)->format('Y-m-d'),
-                'sales_monthly' => $date->format('Y-m'),
-                default => $date->format('Y'),
-            };
-        })->map(function ($periodOrders, string $periodKey) use ($reportType): array {
-            $periodDate = Carbon::parse($periodKey);
+                return match ($reportType) {
+                    'sales_daily' => $date->format('Y-m-d'),
+                    'sales_weekly' => $date->copy()->startOfWeek(Carbon::MONDAY)->format('Y-m-d'),
+                    'sales_monthly' => $date->format('Y-m'),
+                    default => $date->format('Y'),
+                };
+            });
+
+        $rows = $groupedOrders->map(function ($periodOrders, string $periodKey) use ($reportType, $startDate, $endDate): array {
             $periodLabel = match ($reportType) {
-                'sales_daily' => $periodDate->format('d/m/Y'),
-                'sales_weekly' => $periodDate->format('d/m/Y').' s.d. '.$periodDate->copy()->endOfWeek(Carbon::SUNDAY)->format('d/m/Y'),
-                'sales_monthly' => $periodDate->format('m/Y'),
-                default => $periodDate->format('Y'),
+                'sales_summary' => Carbon::parse($startDate)->format('d/m/Y').' s.d. '.Carbon::parse($endDate)->format('d/m/Y'),
+                'sales_daily' => Carbon::parse($periodKey)->format('d/m/Y'),
+                'sales_weekly' => Carbon::parse($periodKey)->format('d/m/Y').' s.d. '.Carbon::parse($periodKey)->endOfWeek(Carbon::SUNDAY)->format('d/m/Y'),
+                'sales_monthly' => Carbon::parse($periodKey)->format('m/Y'),
+                default => Carbon::parse($periodKey)->format('Y'),
             };
 
             $itemsSold = (int) $periodOrders->sum(fn (Order $order): int => (int) ($order->total_items_qty ?? 0));
@@ -292,6 +298,9 @@ class LaporanController extends Controller
         $items = OrderItem::query()
             ->join('pesanan', 'item_pesanan.pesanan_id', '=', 'pesanan.id_pesanan')
             ->leftJoin('produk', 'item_pesanan.produk_id', '=', 'produk.id_produk')
+            ->where(function ($query): void {
+                Order::constrainPaidOrders($query);
+            })
             ->when($startDate, fn ($query) => $query->whereDate('pesanan.created_at', '>=', $startDate))
             ->when($endDate, fn ($query) => $query->whereDate('pesanan.created_at', '<=', $endDate))
             ->when($status, fn ($query) => $query->where('pesanan.status', $status))
@@ -431,9 +440,17 @@ class LaporanController extends Controller
 
     private function applyOrderFilters(Builder $query, ?string $startDate, ?string $endDate, ?string $status): Builder
     {
-        return $this->applyDateFilters($query, 'pesanan.created_at', $startDate, $endDate)
+        $query = $this->applyDateFilters($query, 'pesanan.created_at', $startDate, $endDate);
+
+        if ($status === null) {
+            Order::constrainPaidOrders($query);
+
+            return $query;
+        }
+
+        return $query
             ->whereNotIn('pesanan.status', self::CANCELLED_STATUSES)
-            ->when($status, fn ($q) => $q->where('pesanan.status', $status));
+            ->where('pesanan.status', $status);
     }
 
     private function applyDateFilters(Builder $query, string $column, ?string $startDate, ?string $endDate): Builder

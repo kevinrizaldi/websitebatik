@@ -11,6 +11,7 @@ use App\Services\CheckoutService;
 use App\Services\MidtransService;
 use App\Services\OrderLifecycleService;
 use App\Support\MediaUrl;
+use App\Support\OrderStatus;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,6 +26,9 @@ class OrderController extends Controller
     public function index(Request $request): JsonResponse
     {
         $status = $request->query('status');
+        if (is_string($status) && $status !== '') {
+            $status = OrderStatus::normalize($status);
+        }
 
         $orders = $request->user()
             ->orders()
@@ -210,7 +214,7 @@ class OrderController extends Controller
 
         $order->refresh();
 
-        $payable = in_array($order->status, ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi'], true);
+        $payable = $order->status === Order::STATUS_UNPAID;
 
         if (empty($order->pembayaran?->snap_token) && $payable) {
             try {

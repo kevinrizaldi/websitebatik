@@ -11,10 +11,9 @@
     $email = $currentUser?->email ?? 'budi.santoso@email.com';
     $initials = $currentUser?->initials ?: 'A';
     $alamatCount = $alamatCount ?? ($currentUser ? $currentUser->alamats()->count() : 0);
-    $pesananAktif = $pesananAktif ?? ($currentUser ? $currentUser->orders()->whereIn('status', [
-        'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi',
-        'Diproses', 'Sudah Dibayar', 'Dikirim', 'sedang dikirim', 'sedang diproses'
-    ])->count() : 0);
+    $pesananAktif = $pesananAktif ?? ($currentUser
+        ? $currentUser->orders()->whereIn('status', \App\Models\Order::ACTIVE_STATUSES)->count()
+        : 0);
 @endphp
 
 <div class="space-y-4">

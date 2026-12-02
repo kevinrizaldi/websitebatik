@@ -232,9 +232,11 @@
                         @forelse ($orders as $order)
                             @php
                                 $payCode = '#PAY-'.$order->created_at->format('Ymd').'-'.str_pad((string)$order->id, 3, '0', STR_PAD_LEFT);
-                                $isPending = in_array($order->status, ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi']);
-                                $isSuccess = in_array($order->status, ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai']);
-                                $isFailed = in_array($order->status, ['Batal', 'Dibatalkan']);
+                                $isPending = $order->status === \App\Models\Order::STATUS_UNPAID
+                                    && $order->payment_status === \App\Models\Order::PAYMENT_PENDING;
+                                $isSuccess = $order->isCountedAsPaid();
+                                $isFailed = $order->status === \App\Models\Order::STATUS_CANCELLED
+                                    || in_array($order->payment_status, \App\Models\Order::PAYMENT_FAILED_STATUSES, true);
 
                                 $statusPill = match (true) {
                                     $isPending => ['Menunggu Pembayaran (Midtrans Pending)', 'bg-[#FAF0E4] text-[#8C5E28] border-[#E9DFD0]'],

@@ -22,10 +22,7 @@ class UlasanController extends Controller
         $user = Auth::user();
         $ulasans = $user->ulasans()->with('produk')->latest()->get();
         $alamatCount = $user->alamats()->count();
-        $pesananAktif = $user->orders()->whereIn('status', [
-            'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi',
-            'Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi', 'Dikirim',
-        ])->count();
+        $pesananAktif = $user->orders()->whereIn('status', Order::ACTIVE_STATUSES)->count();
 
         return view('ulasan.index', compact('user', 'ulasans', 'alamatCount', 'pesananAktif'));
     }
@@ -93,7 +90,7 @@ class UlasanController extends Controller
             $targetOrder = $order;
         } else {
             $targetOrder = Order::where('pengguna_id', $user->id)
-                ->where('status', 'Selesai')
+                ->where('status', Order::STATUS_COMPLETED)
                 ->whereHas('items', function ($query) use ($validated): void {
                     $query->where('produk_id', $validated['produk_id']);
                 })

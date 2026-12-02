@@ -56,20 +56,21 @@ Panduan langkah-demi-langkah untuk **pelanggan** (web storefront) dan **admin** 
 
 1. Layar **Pembayaran** menampilkan kode pesanan, total tagihan, batas waktu bayar (24 jam), dan tombol **Bayar**.
 2. Klik **Bayar** → jendela Snap Midtrans terbuka: pilih kanal (Virtual Account, QRIS, e-wallet, dst.) dan ikuti instruksi pembayaran.
-3. Setelah bayar, Anda dikembalikan ke situs. Status pesanan berubah menjadi **Sudah Dibayar / Diproses** begitu notifikasi Midtrans diterima server (bisa beberapa detik; bila belum, muat ulang halaman pembayaran atau tunggu admin sinkronkan).
+3. Setelah bayar, Anda dikembalikan ke situs. Status pesanan berubah menjadi **Menunggu Diproses** begitu notifikasi Midtrans diterima server (bisa beberapa detik; bila belum, muat ulang halaman pembayaran atau tunggu admin sinkronkan).
 4. *Jika pembayaran gagal*: ulangi langkah 2, Snap token baru disiapkan selama batas waktu masih berlaku.
 5. *Jika lewat 24 jam tanpa bayar*: pesanan otomatis dibatalkan sistem dan stok kembali.
 
 ### A8. Melihat & mengelola pesanan
 
 1. Buka menu **Pesanan**. Daftar pesanan tampil dengan kode, tanggal, total, dan status:
-   - **Menunggu Pembayaran** → belum/lunas menunggu proses
+   - **Menunggu Pembayaran** → pembayaran belum diterima
+   - **Menunggu Diproses** → pembayaran terkonfirmasi, menunggu admin
    - **Diproses** → admin sedang menyiapkan
    - **Dikirim** → dalam perjalanan (nomor resi tampil)
    - **Selesai** → sudah diterima
    - **Dibatalkan** → dibatalkan kedaluwarsa/dibatalkan
 2. Klik pesanan untuk **detail**: daftar item, alamat, kurir, resi, riwayat pembayaran.
-3. **Batalkan pesanan** (hanya status Menunggu Pembayaran/Belum Dibayar): klik **Batalkan** → stok kembali, pembayaran pending dibatalkan.
+3. **Batalkan pesanan** (hanya status Menunggu Pembayaran): klik **Batalkan** → stok kembali, pembayaran pending dibatalkan.
 4. **Konfirmasi penerimaan** (hanya status Dikirim): klik **Terima Barang** → status menjadi **Selesai** dan tombol ulasan terbuka.
 5. Lacak pengiriman bila tersedia (nomor resi ekspedisi).
 
@@ -124,11 +125,11 @@ Panduan langkah-demi-langkah untuk **pelanggan** (web storefront) dan **admin** 
 
 ### B5. Proses pesanan
 
-1. Buka **Pesanan**. Tab menghitung: Menunggu Pembayaran, Diproses, Dikirim, Selesai, Dibatalkan; pencarian berdasarkan kode/nama/telepon.
+1. Buka **Pesanan**. Tab menghitung: Menunggu Pembayaran, Menunggu Diproses, Diproses, Dikirim, Selesai, Dibatalkan; pencarian berdasarkan kode/nama/telepon.
 2. Klik pesanan untuk **detail**: item, pembayaran (termasuk status Midtrans), pengiriman, data pelanggan.
 3. **Ubah status** pada detail — hanya transisi yang diizinkan:
-   - `Menunggu Pembayaran` → `Diproses` / `Sudah Dibayar` / `Dibatalkan`
-   - `Diproses` → `Dikirim` (**wajib mengisi Nomor Resi**; resi unik, huruf/angka/dash)
+   - `Menunggu Diproses` → `Diproses` / `Dibatalkan`
+   - `Diproses` → `Dikirim` / `Dibatalkan` (**wajib mengisi Nomor Resi** saat dikirim; resi unik, huruf/angka/dash)
    - `Dikirim` → `Selesai` (atau pelanggan menekan Terima sendiri)
    - Status akhir (`Selesai`, `Dibatalkan`) tidak bisa diubah.
 4. **Batalkan pesanan** (belum final): stok dikembalikan, pembayaran dicancel (lokal + Midtrans).
@@ -159,8 +160,8 @@ Panduan langkah-demi-langkah untuk **pelanggan** (web storefront) dan **admin** 
 ### B10. Laporan penjualan
 
 1. Buka **Laporan**.
-2. Pilih jenis laporan: **Harian / Mingguan / Bulanan / Tahunan**.
-3. Atur **tanggal mulai** dan **tanggal selesai** (format YYYY-MM-DD) serta filter status pesanan (opsional) → klik tampilkan.
+2. Pilih **Rekap Penjualan** untuk melihat ringkasan pada rentang tanggal yang dipilih. Pilihan lain mencakup **Detail Transaksi**, **Produk Terlaris**, dan **Stok & Inventori**.
+3. Atur **tanggal mulai** dan **tanggal selesai** (format YYYY-MM-DD). Filter status pesanan tersedia untuk **Rekap Penjualan** dan **Detail Transaksi**; jenis laporan lain otomatis menggunakan semua status → klik tampilkan.
 4. Tabel ringkasan per periode tampil: periode, jumlah pesanan, pendapatan + total pendapatan.
 5. Ekspor sesuai kebutuhan laporan:
    - **Cetak** → tampilan siap cetak (print dialog),

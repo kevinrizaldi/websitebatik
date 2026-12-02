@@ -36,7 +36,7 @@ class OrderPayController extends Controller
                 ->with('error', "Waktu pembayaran untuk pesanan #{$order->code} telah habis dan pesanan telah dibatalkan.");
         }
 
-        if (in_array(strtolower($order->status), ['dibatalkan', 'batal', 'cancelled'], true)) {
+        if ($order->status === Order::STATUS_CANCELLED) {
             return redirect()->route('pesanan.index')
                 ->with('error', "Pesanan #{$order->code} sudah dibatalkan dan tidak dapat dibayar lagi.");
         }

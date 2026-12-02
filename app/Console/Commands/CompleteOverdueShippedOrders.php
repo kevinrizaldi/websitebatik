@@ -34,7 +34,7 @@ class CompleteOverdueShippedOrders extends Command
         $completedCount = 0;
 
         Order::query()
-            ->where('status', 'Dikirim')
+            ->where('status', Order::STATUS_SHIPPED)
             ->whereNull('tanggal_pengajuan_batal')
             ->where(function ($query) use ($cutoff): void {
                 $query->whereHas('pengiriman', function ($q) use ($cutoff): void {
@@ -54,7 +54,7 @@ class CompleteOverdueShippedOrders extends Command
                             ->lockForUpdate()
                             ->first();
 
-                        if (! $locked || $locked->status !== 'Dikirim' || $locked->tanggal_pengajuan_batal !== null) {
+                        if (! $locked || $locked->status !== Order::STATUS_SHIPPED || $locked->tanggal_pengajuan_batal !== null) {
                             return false;
                         }
 

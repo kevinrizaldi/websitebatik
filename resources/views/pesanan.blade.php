@@ -5,40 +5,16 @@
         foreach ($orders as $ord) {
             $deadline = $ord->getEffectivePaymentDeadline();
             $isExpired = $ord->isPaymentExpired();
-            $statusRaw = $isExpired ? 'dibatalkan' : strtolower(trim($ord->status));
-            $statusKey = match($statusRaw) {
-                'belum dibayar', 'menunggu pembayaran' => 'menunggu_pembayaran',
-                'menunggu diproses' => 'menunggu_diproses',
-                'menunggu verifikasi', 'sudah dibayar' => 'diproses',
-                'diproses', 'sedang diproses' => 'diproses',
-                'dikirim', 'sedang dikirim' => 'dikirim',
-                'selesai' => 'selesai',
-                'batal', 'dibatalkan' => 'dibatalkan',
-                default => 'menunggu_pembayaran',
-            };
-            $statusLabel = match($statusRaw) {
-                'menunggu diproses' => 'Menunggu Diproses',
-                'menunggu verifikasi' => 'Menunggu Verifikasi',
-                default => match($statusKey) {
-                    'menunggu_pembayaran' => 'Menunggu Pembayaran',
-                    'menunggu_diproses' => 'Menunggu Diproses',
-                    'diproses' => 'Diproses',
-                    'dikirim' => 'Dikirim',
-                    'selesai' => 'Selesai',
-                    'dibatalkan' => 'Dibatalkan',
-                    default => $ord->status,
-                },
-            };
-            $badgeClass = match($statusRaw) {
-                'menunggu verifikasi' => 'bg-amber-50 text-amber-800 border-amber-300',
-                default => match($statusKey) {
-                    'menunggu_pembayaran' => 'bg-amber-100 text-amber-900 border-amber-300',
-                    'diproses' => 'bg-blue-100 text-blue-900 border-blue-300',
-                    'dikirim' => 'bg-indigo-100 text-indigo-900 border-indigo-300',
-                    'selesai' => 'bg-emerald-100 text-emerald-900 border-emerald-300',
-                    'dibatalkan' => 'bg-rose-100 text-rose-900 border-rose-300',
-                    default => 'bg-stone-100 text-stone-900 border-stone-300',
-                },
+            $statusRaw = $isExpired ? \App\Support\OrderStatus::CANCELLED : $ord->status;
+            $statusKey = \App\Support\OrderStatus::key($statusRaw);
+            $statusLabel = $statusRaw;
+            $badgeClass = match($statusKey) {
+                'menunggu_pembayaran' => 'bg-amber-100 text-amber-900 border-amber-300',
+                'menunggu_diproses', 'diproses' => 'bg-blue-100 text-blue-900 border-blue-300',
+                'dikirim' => 'bg-indigo-100 text-indigo-900 border-indigo-300',
+                'selesai' => 'bg-emerald-100 text-emerald-900 border-emerald-300',
+                'dibatalkan' => 'bg-rose-100 text-rose-900 border-rose-300',
+                default => 'bg-stone-100 text-stone-900 border-stone-300',
             };
             $hasShipped = in_array($statusKey, ['dikirim', 'selesai'], true);
             $trackingNo = $hasShipped ? ($ord->tracking_number ?: ($ord->shipment?->tracking_number ?: $ord->shipment?->no_resi)) : null;
@@ -147,7 +123,7 @@
             <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
                 {{-- Kolom Kiri: Sidebar Profil & Navigasi --}}
                 <div class="lg:col-span-4">
-                    <x-customer-sidebar active="pesanan" :user="Auth::user()" :alamatCount="Auth::check() ? Auth::user()->alamats()->count() : 0" :pesananAktif="$pesananAktif ?? (Auth::check() ? Auth::user()->orders()->whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi', 'Diproses', 'Sudah Dibayar', 'Dikirim', 'sedang dikirim', 'sedang diproses'])->count() : 0)" />
+                    <x-customer-sidebar active="pesanan" :user="Auth::user()" :alamatCount="Auth::check() ? Auth::user()->alamats()->count() : 0" :pesananAktif="$pesananAktif ?? (Auth::check() ? Auth::user()->orders()->whereIn('status', \App\Models\Order::ACTIVE_STATUSES)->count() : 0)" />
                 </div>
 
                 {{-- Kolom Kanan: Pesanan Saya --}}

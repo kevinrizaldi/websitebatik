@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Address;
+use App\Models\Order;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -44,10 +45,7 @@ class ProfileController extends Controller
         ]);
         $user->save();
 
-        $activeOrdersCount = $user->orders()->whereIn('status', [
-            'Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi',
-            'Menunggu Diproses', 'Diproses', 'Sudah Dibayar', 'Dikirim', 'sedang dikirim', 'sedang diproses',
-        ])->count();
+        $activeOrdersCount = $user->orders()->whereIn('status', Order::ACTIVE_STATUSES)->count();
 
         $formatted = [
             'id' => $user->id,

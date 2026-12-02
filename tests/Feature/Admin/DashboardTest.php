@@ -195,7 +195,7 @@ class DashboardTest extends TestCase
         $this->assertSame('ORD-RECENT-SHIPPED', $recentOrders->first()->code);
         $this->assertContains('Dikirim', $recentOrders->pluck('status')->all());
         $this->assertContains('Dibatalkan', $recentOrders->pluck('status')->all());
-        $this->assertContains('Belum Dibayar', $recentOrders->pluck('status')->all());
+        $this->assertContains(Order::STATUS_UNPAID, $recentOrders->pluck('status')->all());
         $this->assertSame(1, (int) $recentOrders->get(1)->items_count);
     }
 

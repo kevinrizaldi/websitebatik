@@ -112,7 +112,7 @@ class OrderStatusNotification extends Notification
                 'message' => "Batas waktu pembayaran pesanan #{$code} telah berakhir. Pesanan otomatis dibatalkan oleh sistem.",
                 'icon' => 'cancelled',
             ],
-            'Dibatalkan', 'Batal' => [
+            'Dibatalkan' => [
                 'title' => 'Pesanan Dibatalkan',
                 'message' => "Pesanan #{$code} telah dibatalkan.",
                 'icon' => 'cancelled',

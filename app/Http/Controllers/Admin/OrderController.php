@@ -9,6 +9,7 @@ use App\Models\Shipment;
 use App\Services\MidtransService;
 use App\Services\OrderLifecycleService;
 use App\Services\RajaOngkirService;
+use App\Support\OrderStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -17,78 +18,49 @@ use Illuminate\Validation\ValidationException;
 class OrderController extends Controller
 {
     /**
-     * State machine transisi status pesanan (PRD: Menunggu Pembayaran, Diproses, Dikirim, Selesai, Dibatalkan).
-     * Status lama (Belum Dibayar/Sudah Dibayar/dll) tetap ditoleransi sebagai alias.
+     * The canonical order lifecycle and allowed admin transitions.
      * Pesanan boleh dibatalkan sebelum Dikirim (customer mengajukan, admin menyetujui);
      * refund diproses manual di luar sistem (Midtrans Dashboard/transfer).
      */
-    protected array $allowedTransitions = [
-        'Menunggu Pembayaran' => ['Menunggu Diproses', 'Diproses', 'Sudah Dibayar', 'Dibatalkan'],
-        'Belum Dibayar' => ['Menunggu Pembayaran', 'Menunggu Diproses', 'Diproses', 'Dibatalkan'],
-        'Menunggu Konfirmasi' => ['Menunggu Pembayaran', 'Menunggu Diproses', 'Diproses', 'Dibatalkan'],
-        'Menunggu Verifikasi' => ['Menunggu Diproses', 'Diproses', 'Sudah Dibayar', 'Dibatalkan'],
-        'Menunggu Diproses' => ['Diproses'],
-        'Sudah Dibayar' => ['Menunggu Diproses', 'Diproses'],
-        'Diproses' => ['Dikirim'],
-        'Dikirim' => ['Selesai'],
-        'Selesai' => [],
-        'Batal' => [],
-        'Dibatalkan' => [],
-    ];
+    protected array $allowedTransitions = OrderStatus::TRANSITIONS;
 
     protected function normalizeStatus(string $status): string
     {
-        return match ($status) {
-            'Belum Dibayar', 'Menunggu Konfirmasi' => 'Menunggu Pembayaran',
-            'Sudah Dibayar', 'Menunggu Verifikasi' => 'Diproses',
-            'Batal' => 'Dibatalkan',
-            default => $status,
-        };
+        return OrderStatus::normalize($status);
     }
 
     public function index(Request $request)
     {
         $counts = [
             'all' => Order::count(),
-            'menunggu_pembayaran' => Order::whereIn('status', ['Belum Dibayar', 'Menunggu Pembayaran', 'Menunggu Konfirmasi'])->count(),
-            'menunggu_diproses' => Order::where('status', 'Menunggu Diproses')->count(),
-            'diproses' => Order::whereIn('status', ['Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi'])->count(),
-            'dikirim' => Order::where('status', 'Dikirim')->count(),
-            'selesai' => Order::where('status', 'Selesai')->count(),
-            'dibatalkan' => Order::whereIn('status', ['Batal', 'Dibatalkan', 'batal', 'dibatalkan', 'cancel', 'cancelled', 'expire', 'expired'])->count(),
+            'menunggu_pembayaran' => Order::where('status', Order::STATUS_UNPAID)->count(),
+            'menunggu_diproses' => Order::where('status', Order::STATUS_WAITING_PROCESS)->count(),
+            'diproses' => Order::where('status', Order::STATUS_PROCESSING)->count(),
+            'dikirim' => Order::where('status', Order::STATUS_SHIPPED)->count(),
+            'selesai' => Order::where('status', Order::STATUS_COMPLETED)->count(),
+            'dibatalkan' => Order::where('status', Order::STATUS_CANCELLED)->count(),
         ];
 
         // Metrik Keuangan & Pembayaran Midtrans Gateway
-        $pendingCount = Order::whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi'])->count();
-        $pendingAmount = (float) Order::whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi'])->sum('total_harga');
-        $successCount = Order::whereIn('status', ['Sudah Dibayar', 'Menunggu Diproses', 'Diproses', 'Dikirim', 'Selesai'])->count();
-        $successAmount = (float) Order::whereIn('status', ['Sudah Dibayar', 'Menunggu Diproses', 'Diproses', 'Dikirim', 'Selesai'])->sum('total_harga');
+        $pendingCount = Order::paymentPending()->count();
+        $pendingAmount = (float) Order::paymentPending()->sum('total_harga');
+        $successCount = Order::paid()->count();
+        $successAmount = (float) Order::paid()->sum('total_harga');
         $gatewayAmount = (float) Payment::whereIn('status_pembayaran', [Payment::STATUS_PAID, 'settlement', 'capture'])->sum('jumlah_bayar');
         if ($gatewayAmount <= 0) {
             $gatewayAmount = $successAmount;
         }
 
         // Metrik Logistik & Ekspedisi Pengiriman RajaOngkir
-        $dalamPerjalananCount = Order::where('status', 'Dikirim')->count();
-        $diterimaCount = Order::where('status', 'Selesai')->count();
+        $dalamPerjalananCount = Order::where('status', Order::STATUS_SHIPPED)->count();
+        $diterimaCount = Order::where('status', Order::STATUS_COMPLETED)->count();
         $originInfo = app(RajaOngkirService::class)->getOriginInfo();
 
         $query = Order::with(['items.produk', 'pembayaran', 'pengiriman', 'user'])->latest();
 
         // Filter Status Pesanan Utama
         if ($request->filled('status')) {
-            $status = $request->status;
-            if ($status === 'Menunggu Pembayaran') {
-                $query->whereIn('status', ['Belum Dibayar', 'Menunggu Pembayaran', 'Menunggu Konfirmasi']);
-            } elseif ($status === 'Menunggu Diproses') {
-                $query->where('status', 'Menunggu Diproses');
-            } elseif ($status === 'Diproses') {
-                $query->whereIn('status', ['Diproses', 'Sudah Dibayar', 'Menunggu Verifikasi']);
-            } elseif ($status === 'Dibatalkan') {
-                $query->whereIn('status', ['Batal', 'Dibatalkan', 'batal', 'dibatalkan', 'cancel', 'cancelled', 'expire', 'expired']);
-            } else {
-                $query->where('status', $status);
-            }
+            $query->where('status', OrderStatus::normalize((string) $request->status));
         }
 
         // Filter Ekspedisi Kurir (JNE, POS, TIKI)
@@ -107,11 +79,11 @@ class OrderController extends Controller
         if ($request->filled('pembayaran')) {
             $pembayaran = $request->pembayaran;
             if ($pembayaran === 'pending') {
-                $query->whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi']);
+                $query->paymentPending();
             } elseif ($pembayaran === 'settlement' || $pembayaran === 'success') {
-                $query->whereIn('status', ['Sudah Dibayar', 'Menunggu Diproses', 'Diproses', 'Dikirim', 'Selesai']);
+                $query->paid();
             } elseif ($pembayaran === 'failed') {
-                $query->whereIn('status', ['Batal', 'Dibatalkan', 'batal', 'dibatalkan', 'cancel', 'cancelled', 'expire', 'expired']);
+                $query->paymentFailed();
             }
         }
 
@@ -167,7 +139,7 @@ class OrderController extends Controller
             }
 
             $request->validate([
-                'status' => 'required|string',
+                'status' => ['required', 'string', Rule::in(OrderStatus::ALL)],
                 'tracking_number' => [
                     'nullable',
                     'string',
@@ -220,8 +192,14 @@ class OrderController extends Controller
                 ]);
             }
 
+            if ($newStatus === OrderStatus::WAITING_FOR_PROCESSING && ! $order->isCountedAsPaid()) {
+                return redirect()->back()->withErrors([
+                    'status' => "Pesanan #{$order->code} hanya dapat menunggu proses setelah pembayaran terkonfirmasi.",
+                ]);
+            }
+
             // Validasi wajib nomor resi jika status diubah ke 'Dikirim'
-            if ($newStatus === 'Dikirim' && empty(trim($request->tracking_number ?? '')) && empty(trim($order->tracking_number ?? ''))) {
+            if ($newStatus === OrderStatus::SHIPPED && empty(trim($request->tracking_number ?? '')) && empty(trim($order->tracking_number ?? ''))) {
                 return redirect()->back()->withErrors([
                     'tracking_number' => "Untuk mengubah status pesanan #{$order->code} ke \"Dikirim\", Anda harus memasukkan Nomor Resi pengiriman terlebih dahulu!",
                 ]);
@@ -236,9 +214,9 @@ class OrderController extends Controller
 
             // Sync Shipment Record
             $pengirimanStatus = match ($newStatus) {
-                'Dikirim' => 'Dikirim',
-                'Selesai' => 'Diterima',
-                'Diproses' => 'Diproses',
+                OrderStatus::SHIPPED => 'Dikirim',
+                OrderStatus::COMPLETED => 'Diterima',
+                OrderStatus::PROCESSING => 'Diproses',
                 default => 'Menunggu Pengiriman',
             };
 
@@ -246,7 +224,7 @@ class OrderController extends Controller
                 'no_resi' => $payload['tracking_number'] ?? $order->tracking_number,
                 'status_pengiriman' => $pengirimanStatus,
             ];
-            if ($newStatus === 'Dikirim') {
+            if ($newStatus === OrderStatus::SHIPPED) {
                 $shipmentData['tanggal_kirim'] = now();
             }
 
@@ -283,13 +261,13 @@ class OrderController extends Controller
     {
         $currentStatus = $this->normalizeStatus($order->status);
 
-        if (in_array($currentStatus, ['Dikirim', 'Selesai', 'Dibatalkan', 'Batal'], true)) {
+        if (in_array($currentStatus, [OrderStatus::COMPLETED, OrderStatus::CANCELLED], true)) {
             return redirect()->back()->withErrors([
                 'no_resi' => "Pesanan #{$order->code} sudah berstatus \"{$order->status}\", simpan resi dan tandai dikirim tidak dapat dilakukan berulang.",
             ]);
         }
 
-        if (in_array($currentStatus, ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi'], true)) {
+        if ($currentStatus === OrderStatus::WAITING_FOR_PAYMENT) {
             return redirect()->back()->withErrors([
                 'no_resi' => "Pesanan #{$order->code} belum dibayar. Verifikasi pembayaran terlebih dahulu sebelum menandai Dikirim.",
             ]);
@@ -315,14 +293,26 @@ class OrderController extends Controller
             'no_resi.unique' => 'Nomor resi ini sudah digunakan oleh pesanan lain.',
         ]);
 
+        if ($validated['status_pengiriman'] === OrderStatus::SHIPPED && $currentStatus !== OrderStatus::PROCESSING) {
+            return redirect()->back()->withErrors([
+                'status_pengiriman' => "Pesanan #{$order->code} harus berstatus Diproses sebelum dapat dikirim.",
+            ]);
+        }
+
+        if ($validated['status_pengiriman'] === 'Diterima' && $currentStatus !== OrderStatus::SHIPPED) {
+            return redirect()->back()->withErrors([
+                'status_pengiriman' => "Pesanan #{$order->code} harus berstatus Dikirim sebelum dapat diselesaikan.",
+            ]);
+        }
+
         $cleanResi = strtoupper(trim((string) $validated['no_resi']));
         $order->update(['no_resi' => $cleanResi]);
 
         // If shipping status is Dikirim, ensure order status is at least Dikirim
-        if ($validated['status_pengiriman'] === 'Dikirim' && $order->status !== 'Dikirim') {
-            $order->update(['status' => 'Dikirim']);
-        } elseif ($validated['status_pengiriman'] === 'Diterima' && $order->status !== 'Selesai') {
-            $order->update(['status' => 'Selesai']);
+        if ($validated['status_pengiriman'] === 'Dikirim' && $order->status !== OrderStatus::SHIPPED) {
+            $order->update(['status' => OrderStatus::SHIPPED]);
+        } elseif ($validated['status_pengiriman'] === 'Diterima' && $order->status !== OrderStatus::COMPLETED) {
+            $order->update(['status' => OrderStatus::COMPLETED]);
         }
 
         Shipment::updateOrCreate(
@@ -336,7 +326,7 @@ class OrderController extends Controller
             ]
         );
 
-        if ($order->user && in_array($order->status, ['Dikirim', 'Selesai'], true)) {
+        if ($order->user && in_array($order->status, [OrderStatus::SHIPPED, OrderStatus::COMPLETED], true)) {
             try {
                 $order->user->notify(new \App\Notifications\OrderStatusNotification($order, $order->status));
             } catch (\Throwable $e) {
@@ -353,7 +343,7 @@ class OrderController extends Controller
             $currentStatus = $this->normalizeStatus($order->status);
             $allowed = $this->allowedTransitions[$currentStatus] ?? [];
 
-            if (! in_array('Dibatalkan', $allowed) && ! in_array('Batal', $allowed)) {
+            if (! in_array(OrderStatus::CANCELLED, $allowed, true)) {
                 return redirect()->back()->withErrors([
                     'status' => "Pesanan #{$order->code} berstatus \"{$order->status}\" dan tidak dapat dibatalkan.",
                 ]);
@@ -361,7 +351,7 @@ class OrderController extends Controller
 
             DB::transaction(function () use ($order): void {
                 // Kembalikan stok produk jika dibatalkan sebelum selesai/dikirim
-                if (! in_array($order->status, ['Selesai', 'Dikirim'], true)) {
+                if (! in_array($order->status, [OrderStatus::COMPLETED, OrderStatus::SHIPPED], true)) {
                     foreach ($order->items as $item) {
                         if ($item->produk) {
                             $extractedUkuran = null;
@@ -374,7 +364,7 @@ class OrderController extends Controller
                 }
 
                 $order->update([
-                    'status' => 'Dibatalkan',
+                    'status' => OrderStatus::CANCELLED,
                     'status_pembayaran' => Order::PAYMENT_CANCELLED,
                     'tanggal_pengajuan_batal' => null,
                 ]);
@@ -395,7 +385,7 @@ class OrderController extends Controller
 
             if ($order->user) {
                 try {
-                    $order->user->notify(new \App\Notifications\OrderStatusNotification($order, 'Dibatalkan'));
+                    $order->user->notify(new \App\Notifications\OrderStatusNotification($order, OrderStatus::CANCELLED));
                 } catch (\Throwable $e) {
                     // Silently ignore
                 }
@@ -462,7 +452,7 @@ class OrderController extends Controller
         try {
             /** @var MidtransService $midtransService */
             $midtransService = app(MidtransService::class);
-            $pendingOrders = Order::whereIn('status', ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Konfirmasi', 'Menunggu Verifikasi'])
+            $pendingOrders = Order::paymentPending()
                 ->latest()
                 ->take(25)
                 ->get();

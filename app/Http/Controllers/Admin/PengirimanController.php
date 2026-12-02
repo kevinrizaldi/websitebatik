@@ -45,21 +45,21 @@ class PengirimanController extends Controller
 
         if ($statusFilter === 'belum_dikirim') {
             $query->where(function ($q): void {
-                $q->whereIn('status', ['Diproses', 'Menunggu Pembayaran', 'Belum Dibayar'])
+                $q->whereIn('status', [Order::STATUS_WAITING_PROCESS, Order::STATUS_PROCESSING])
                     ->where(function ($sub): void {
                         $sub->whereNull('no_resi')->orWhere('no_resi', '');
                     });
             });
         } elseif ($statusFilter === 'siap_serah') {
             $query->where(function ($q): void {
-                $q->where('status', 'Diproses')
+                $q->where('status', Order::STATUS_PROCESSING)
                     ->whereNotNull('no_resi')
                     ->where('no_resi', '!=', '');
             });
         } elseif ($statusFilter === 'dalam_perjalanan') {
-            $query->where('status', 'Dikirim');
+            $query->where('status', Order::STATUS_SHIPPED);
         } elseif ($statusFilter === 'diterima') {
-            $query->where('status', 'Selesai');
+            $query->where('status', Order::STATUS_COMPLETED);
         }
 
         if ($request->input('export') === 'csv') {
@@ -100,18 +100,18 @@ class PengirimanController extends Controller
 
         // Count metrics for cards & tabs
         $totalShipments = Order::count();
-        $siapDikemasCount = Order::whereIn('status', ['Diproses', 'Menunggu Pembayaran', 'Belum Dibayar'])
+        $siapDikemasCount = Order::whereIn('status', [Order::STATUS_WAITING_PROCESS, Order::STATUS_PROCESSING])
             ->where(function ($sub): void {
                 $sub->whereNull('no_resi')->orWhere('no_resi', '');
             })->count();
 
-        $siapSerahCount = Order::where('status', 'Diproses')
+        $siapSerahCount = Order::where('status', Order::STATUS_PROCESSING)
             ->whereNotNull('no_resi')
             ->where('no_resi', '!=', '')
             ->count();
 
-        $dalamPerjalananCount = Order::where('status', 'Dikirim')->count();
-        $diterimaCount = Order::where('status', 'Selesai')->count();
+        $dalamPerjalananCount = Order::where('status', Order::STATUS_SHIPPED)->count();
+        $diterimaCount = Order::where('status', Order::STATUS_COMPLETED)->count();
 
         $originInfo = app(RajaOngkirService::class)->getOriginInfo();
 

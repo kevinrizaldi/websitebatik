@@ -38,10 +38,10 @@
                     </h1>
                     @php
                         $badgeBg = match ($order->status) {
-                            'Sudah Dibayar', 'Diproses' => 'bg-[#FAF0E4] text-[#8C5E28] border-[#E9DFD0]',
+                            'Menunggu Diproses', 'Diproses' => 'bg-[#FAF0E4] text-[#8C5E28] border-[#E9DFD0]',
                             'Dikirim' => 'bg-[#EDE7F6] text-[#512DA8] border-[#D1C4E9]',
                             'Selesai' => 'bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9]',
-                            'Dibatalkan', 'Batal' => 'bg-[#FFEBEE] text-[#C62828] border-[#FFCDD2]',
+                            'Dibatalkan' => 'bg-[#FFEBEE] text-[#C62828] border-[#FFCDD2]',
                             default => 'bg-[#FAF0E4] text-[#8C5E28] border-[#E9DFD0]',
                         };
                     @endphp
@@ -106,9 +106,9 @@
             <div class="lg:col-span-7 space-y-6">
                 @php
                     $adminStep = match(true) {
-                        in_array($order->status, ['Dibatalkan', 'Batal'], true) => 0,
+                        $order->status === \App\Models\Order::STATUS_CANCELLED => 0,
                         in_array($order->status, ['Dikirim', 'Selesai'], true) => 4,
-                        in_array($order->status, ['Diproses', 'Sudah Dibayar'], true) => 3,
+                        $order->status === 'Diproses' => 3,
                         $order->status === 'Menunggu Diproses' => 2,
                         default => 1,
                     };
@@ -200,7 +200,7 @@
                                 </button>
                             </form>
                         </div>
-                    @elseif (in_array($order->status, ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi']))
+                    @elseif ($order->status === \App\Models\Order::STATUS_UNPAID)
                         <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 font-medium space-y-1">
                             <p class="font-bold">Menunggu pelanggan menyelesaikan pembayaran via Midtrans.</p>
                             <p class="text-[11px] text-amber-800/90">Status akan otomatis berpindah ke <strong>Menunggu Diproses</strong> setelah pembayaran terkonfirmasi oleh Midtrans.</p>
@@ -219,7 +219,7 @@
                         <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-4 space-y-4">
                             <div class="text-xs text-indigo-900 font-semibold flex items-center gap-2">
                                 <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                                <span>Pesanan sedang dikemas. Masukkan nomor resi pengiriman di bawah ini untuk menandai pesanan <strong>Dikirim</strong>.</span>
+                                <span>Masukkan nomor resi pengiriman di bawah ini untuk menandai pesanan <strong>Dikirim</strong>.</span>
                             </div>
 
                             <form action="{{ route('admin.orders.update-pengiriman', $order) }}" method="POST" class="space-y-3">
@@ -399,9 +399,9 @@
                         <div>
                             <h3 class="text-sm font-bold text-[#1E1B18]">Detail Gateway Midtrans</h3>
                             <p class="text-[11px] text-stone-400">
-                                @if (in_array($order->status, ['Menunggu Diproses', 'Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai']) || $order->payment_status === 'paid')
+                                @if ($order->isCountedAsPaid())
                                     <span class="text-emerald-700 font-bold">● Settlement (Lunas)</span>
-                                @elseif (in_array($order->status, ['Batal', 'Dibatalkan']))
+                                @elseif ($order->status === \App\Models\Order::STATUS_CANCELLED)
                                     <span class="text-rose-700 font-bold">● Expired / Batal</span>
                                 @else
                                     <span class="text-[#A86544] font-bold">● Pending (Menunggu)</span>
@@ -481,13 +481,13 @@
 
                         {{-- Step 3 --}}
                         <div class="relative">
-                            <span class="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full {{ in_array($order->status, ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai']) ? 'bg-emerald-600' : 'bg-[#A86544]' }} ring-4 ring-white"></span>
+                            <span class="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full {{ $order->isCountedAsPaid() ? 'bg-emerald-600' : 'bg-[#A86544]' }} ring-4 ring-white"></span>
                             <div class="flex items-center gap-2">
-                                <p class="text-xs font-bold {{ in_array($order->status, ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai']) ? 'text-emerald-700' : 'text-[#A86544]' }}">
-                                    {{ in_array($order->status, ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai']) ? 'Pembayaran Terverifikasi (Midtrans Settlement)' : 'Menunggu Pembayaran / Settlement Midtrans' }}
+                                <p class="text-xs font-bold {{ $order->isCountedAsPaid() ? 'text-emerald-700' : 'text-[#A86544]' }}">
+                                    {{ $order->isCountedAsPaid() ? 'Pembayaran Terverifikasi (Midtrans Settlement)' : 'Menunggu Pembayaran / Settlement Midtrans' }}
                                 </p>
                                 <span class="rounded bg-[#FAF0E4] px-1.5 py-0.2 text-[9px] font-bold text-[#8C5E28]">
-                                    {{ in_array($order->status, ['Sudah Dibayar', 'Diproses', 'Dikirim', 'Selesai']) ? 'Lunas Otomatis' : 'Aktif Sekarang' }}
+                                    {{ $order->isCountedAsPaid() ? 'Lunas Otomatis' : 'Aktif Sekarang' }}
                                 </span>
                             </div>
                             <p class="text-[11px] text-stone-500 mt-0.5">Notifikasi status pembayaran diproses secara realtime dari webhook gateway Midtrans.</p>
@@ -536,15 +536,15 @@
 
                     <div class="space-y-2.5 pt-2 border-t border-[#EFECE6] text-xs text-stone-600">
                         <div class="flex items-center gap-2">
-                            
+
                             <span class="font-mono text-[11px]">{{ $order->user->email ?? '-' }}</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            
+
                             <span class="font-mono text-[11px]">{{ $order->phone ?: '-' }}</span>
                         </div>
                         <div class="flex items-center gap-2 text-stone-500">
-                            
+
                             @php
                                 $prevOrdersCount = $order->user ? $order->user->orders()->where('id_pesanan', '!=', $order->id_pesanan)->where('status', 'Selesai')->count() : 0;
                             @endphp
@@ -560,7 +560,7 @@
                     </div>
 
                     <div class="flex items-start gap-3 text-xs">
-                        
+
                         <div class="space-y-1">
                             <p class="font-bold text-[#1E1B18]">{{ $order->customer_name }} (Rumah Utama)</p>
                             <p class="text-stone-600 leading-relaxed">{{ $order->address }}</p>
@@ -614,7 +614,7 @@
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-3">
                                 <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#E8E4DC] text-stone-700 shadow-2xs">
-                                    
+
                                 </div>
                                 <div>
                                     <p class="text-xs font-bold text-[#1E1B18]">{{ $order->pengiriman->ekspedisi ?? 'JNE Reguler (REG)' }}</p>
@@ -668,11 +668,11 @@
                                 </p>
                             @endif
                         </div>
-                    @elseif (in_array($order->status, ['Dibatalkan', 'Batal']))
+                    @elseif ($order->status === \App\Models\Order::STATUS_CANCELLED)
                         <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-4 text-xs font-semibold text-rose-700">
                             Pesanan telah dibatalkan. Input resi dan pengiriman dinonaktifkan.
                         </div>
-                    @elseif (in_array($order->status, ['Menunggu Pembayaran', 'Belum Dibayar', 'Menunggu Verifikasi', 'Menunggu Konfirmasi']))
+                    @elseif ($order->status === \App\Models\Order::STATUS_UNPAID)
                         <div class="rounded-xl border border-[#E8E4DC] bg-[#FAF7F2] p-4 text-xs font-semibold text-stone-600">
                             <strong>Tahap 1:</strong> Pesanan masih menunggu pembayaran. Selesaikan verifikasi pembayaran terlebih dahulu.
                         </div>
