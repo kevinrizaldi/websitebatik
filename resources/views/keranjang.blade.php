@@ -16,13 +16,13 @@
                      @foreach($cartItems as $ci)
                      {
                          id: {{ $ci->id }},
-                         produkId: {{ $ci->produk_id }},
-                         detailUrl: '{{ route('produk.detail', $ci->produk_id) }}',
+                         produkId: {{ json_encode($ci->kode_produk) }},
+                         detailUrl: '{{ route('produk.detail', $ci->kode_produk) }}',
                          selected: {{ $ci->selected ? 'true' : 'false' }},
                          nama: {{ json_encode($ci->produk->nama ?? 'Produk Batik') }},
                          kategoriBadge: {{ json_encode(strtoupper($ci->produk->kategoriRelasi?->nama_kategori ?? $ci->produk->kategori ?? 'TULIS')) }},
                          kategoriSub: {{ json_encode(strtoupper($ci->produk->kategoriRelasi?->nama_kategori ?? $ci->produk->kategori ?? 'ATASAN PRIA')) }},
-                         varian: {{ json_encode($ci->ukuran ? ('Ukuran: ' . $ci->ukuran) : ($ci->varian ? trim(str_replace('• Lengan Panjang', '', $ci->varian)) : 'Standar')) }},
+                         varian: {{ json_encode($ci->ukuran ? ('Ukuran: ' . $ci->ukuran) : 'Standar') }},
                          harga: {{ (float) ($ci->produk->harga ?? 0) }},
                          qty: {{ (int) $ci->qty }},
                          stok: {{ (int) ($ci->produk ? $ci->produk->getStokForUkuran($ci->ukuran) : 0) }},
@@ -36,7 +36,7 @@
                  @if(isset($produksRekomendasi) && $produksRekomendasi->isNotEmpty())
                      @foreach($produksRekomendasi as $pr)
                      {
-                         id: {{ $pr->id }},
+                         id: {{ json_encode($pr->kode_produk) }},
                          nama: {{ json_encode($pr->nama) }},
                          badge: {{ json_encode(strtoupper($pr->kategoriRelasi?->nama_kategori ?? $pr->kategori ?? 'BATIK')) }},
                          deskripsi: {{ json_encode(mb_strimwidth($pr->deskripsi ?: 'Bahan Tradisional Halus', 0, 35, '...')) }},

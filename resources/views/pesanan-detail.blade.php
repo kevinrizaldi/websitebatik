@@ -381,10 +381,9 @@
                                 $imgUrl = $it->produk ? $it->produk->gambar_url : asset('images/beranda/folded-shirts.jpg');
                                 $rawItemName = (string) ($it->produk_name ?? '');
                                 $extractedUkuran = $it->ukuran;
-                                if (empty($extractedUkuran) && preg_match('/\(([^)]+)\)\s*$/', $rawItemName, $m)) {
-                                    $extractedUkuran = trim($m[1]);
-                                }
-                                $cleanItemName = trim(preg_replace('/\s*\([^)]*\)\s*$/', '', $rawItemName)) ?: $rawItemName;
+                                $cleanItemName = $extractedUkuran
+                                    ? (trim(preg_replace('/\s*\([^)]*\)\s*$/', '', $rawItemName)) ?: $rawItemName)
+                                    : $rawItemName;
                             @endphp
                             <div class="p-4 rounded-2xl border border-stone-100 bg-[#FAF7F2]/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition hover:border-[#DECDB8]">
                                 <div class="flex items-center gap-4 min-w-0">
@@ -407,8 +406,8 @@
 
                                 <div class="flex items-center sm:flex-col items-end justify-between w-full sm:w-auto gap-2 shrink-0">
                                     <span class="text-sm sm:text-base font-bold text-stone-900">Rp {{ number_format($it->price, 0, ',', '.') }}</span>
-                                    @if($it->produk_id)
-                                        <a href="{{ url('/produk-detail/' . $it->produk_id) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-[#B58742] hover:text-[#966E33] transition">
+                                    @if($it->kode_produk)
+                                        <a href="{{ url('/produk-detail/' . $it->kode_produk) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-[#B58742] hover:text-[#966E33] transition">
                                             <span>Beli Lagi</span>
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
                                         </a>

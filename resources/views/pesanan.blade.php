@@ -41,19 +41,18 @@
 
             $orderItems = [];
             foreach ($ord->items as $it) {
-                $itReviewed = isset($reviewMap[$ord->id][$it->produk_id]);
-                $itReview = $reviewMap[$ord->id][$it->produk_id] ?? null;
+                $itReviewed = isset($reviewMap[$ord->id][$it->kode_produk]);
+                $itReview = $reviewMap[$ord->id][$it->kode_produk] ?? null;
                 $rawItemName = (string) ($it->produk_name ?? '');
                 $extractedUkuran = $it->ukuran;
-                if (empty($extractedUkuran) && preg_match('/\(([^)]+)\)\s*$/', $rawItemName, $m)) {
-                    $extractedUkuran = trim($m[1]);
-                }
-                $cleanItemName = trim(preg_replace('/\s*\([^)]*\)\s*$/', '', $rawItemName)) ?: $rawItemName;
+                $cleanItemName = $extractedUkuran
+                    ? (trim(preg_replace('/\s*\([^)]*\)\s*$/', '', $rawItemName)) ?: $rawItemName)
+                    : $rawItemName;
                 $varianLabel = ($extractedUkuran && strcasecmp($extractedUkuran, 'All Size') !== 0)
                     ? 'Ukuran: ' . $extractedUkuran
                     : ($extractedUkuran ?: 'Jumlah: ' . (int) $it->quantity . 'x');
                 $orderItems[] = [
-                    'produk_id' => (int) $it->produk_id,
+                    'produk_id' => (string) $it->kode_produk,
                     'nama' => $rawItemName,
                     'cleanNama' => $cleanItemName,
                     'varian' => $varianLabel,
@@ -112,6 +111,7 @@
                 'rawAlamat' => (string) ($ord->address ?? ''),
                 'gambar' => (string) ($firstItem?->produk ? $firstItem->produk->gambar_url : asset('images/beranda/folded-shirts.jpg')),
                 'items' => $orderItems,
+                'reviewItems' => collect($orderItems)->unique('produk_id')->values()->all(),
             ];
         }
     }
@@ -787,7 +787,7 @@
 
                 <template x-if="reviewOrder">
                     <div class="mt-5 space-y-4">
-                        <template x-for="item in reviewOrder.items" :key="item.produk_id">
+                        <template x-for="item in (reviewOrder.reviewItems || reviewOrder.items)" :key="item.produk_id">
                             <div class="rounded-2xl border border-stone-100 p-4">
                                 <div class="flex items-start gap-3">
                                     <img :src="item.gambar" :alt="item.nama" class="h-14 w-14 rounded-xl object-cover bg-stone-100 border border-stone-100 shrink-0">
@@ -1152,12 +1152,25 @@
                             draft.photoPreviews.forEach(url => URL.revokeObjectURL(url));
                         }
 
-                        item.reviewed = true;
-                        item.review = {
+                        const reviewPayload = {
                             rating: draft.rating,
                             comment: draft.comment.trim(),
                             tags: Array.isArray(draft.tags) ? [...draft.tags] : []
                         };
+                        item.reviewed = true;
+                        item.review = reviewPayload;
+                        (this.reviewOrder?.items || []).forEach(i => {
+                            if (i.produk_id === item.produk_id) {
+                                i.reviewed = true;
+                                i.review = reviewPayload;
+                            }
+                        });
+                        (this.reviewOrder?.reviewItems || []).forEach(i => {
+                            if (i.produk_id === item.produk_id) {
+                                i.reviewed = true;
+                                i.review = reviewPayload;
+                            }
+                        });
                         delete this.reviewDrafts[item.produk_id];
                         window.dispatchEvent(new CustomEvent('show-toast', { detail: data.message || 'Ulasan berhasil dikirim.' }));
                         this.reviewModalOpen = false;
@@ -1169,7 +1182,7 @@
                 },
 
                 submitReview() {
-                    const firstPending = (this.reviewOrder?.items || []).find(i => !i.reviewed && this.reviewDrafts[i.produk_id]);
+                    const firstPending = (this.reviewOrder?.reviewItems || this.reviewOrder?.items || []).find(i => !i.reviewed && this.reviewDrafts[i.produk_id]);
                     if (firstPending) this.submitItemReview(firstPending);
                 }
             };

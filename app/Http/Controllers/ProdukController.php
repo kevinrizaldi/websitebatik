@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProdukController extends Controller
@@ -113,30 +114,30 @@ class ProdukController extends Controller
 
         $validated = $request->validate([
             'nama' => 'required|string|max:100|unique:produk,nama|regex:/^[a-zA-Z0-9\s]+$/',
-            'kode_produk' => 'required|string|max:30|unique:produk,kode_produk',
-            'kategori' => 'required|string|max:100',
+            'kode_produk' => ['required', 'string', 'max:30', 'regex:/^[a-zA-Z0-9._-]+$/', 'unique:produk,kode_produk'],
+            'kategori' => 'required|string|max:50',
             'kategori_id' => 'nullable|exists:kategori,id_kategori',
-            'harga' => 'required|numeric|min:0|max:10000000',
-            'harga_coret' => 'nullable|numeric|min:0|max:10000000|gt:harga',
+            'harga' => 'required|numeric|min:0|max:9999999',
+            'harga_coret' => 'nullable|numeric|min:0|max:9999999|gt:harga',
             'berat' => 'nullable|integer|min:1|max:10000',
             'weight' => 'nullable|integer|min:1|max:10000',
             'stok' => 'nullable|integer|min:0|max:1000',
             'stok_ukuran' => 'nullable|array',
             'stok_ukuran.*' => 'nullable|integer|min:0|max:1000',
-            'deskripsi' => 'nullable|string|max:255',
-            'material' => 'nullable|string|max:255',
-            'ukuran' => 'nullable|string|max:255',
+            'deskripsi' => 'nullable|string|max:5000',
+            'ukuran' => 'nullable|string|max:150',
             'panduan_ukuran' => 'nullable|string|max:1000',
             'gambar' => ($isTesting && ! $request->hasFile('gambar')) ? 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048' : 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'gambar_lainnya' => 'nullable|array|max:9',
-            'gambar_lainnya.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'gambar_pendukung' => 'nullable|array|max:9',
+            'gambar_pendukung.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
             'nama.unique' => 'Nama produk sudah digunakan, tidak boleh sama.',
             'nama.regex' => 'Nama produk tidak boleh menggunakan simbol.',
+            'kode_produk.regex' => 'Kode produk hanya boleh berisi huruf, angka, tanda hubung (-), garis bawah (_), atau titik (.).',
             'harga.required' => 'Harga produk wajib diisi.',
             'harga.numeric' => 'Harga produk harus berupa angka.',
             'harga.min' => 'Harga produk tidak boleh minus (minimal Rp 0).',
-            'harga.max' => 'Harga produk maksimal adalah Rp 10.000.000.',
+            'harga.max' => 'Harga produk maksimal adalah Rp 9.999.999.',
             'harga_coret.gt' => 'Harga coret harus lebih tinggi dari harga jual.',
             'stok.integer' => 'Stok produk harus berupa bilangan bulat.',
             'stok.min' => 'Stok produk tidak boleh minus (minimal 0).',
@@ -162,7 +163,7 @@ class ProdukController extends Controller
             if (! empty($filtered)) {
                 $validated['stok_ukuran'] = $filtered;
                 $validated['stok'] = $totalStok;
-                $validated['ukuran'] = implode(', ', array_keys($filtered));
+                $validated['ukuran'] = $this->buildUkuranList($filtered);
             }
         } elseif ($isKainBatik) {
             $validated['stok_ukuran'] = null;
@@ -181,18 +182,19 @@ class ProdukController extends Controller
         $validated['stok'] = (int) ($validated['stok'] ?? 0);
         $validated['status'] = Product::statusForStock((int) $validated['stok']);
 
+        $gambarPaths = [];
         if ($request->hasFile('gambar')) {
-            $validated['gambar'] =
-                $request->file('gambar')->store('produk', 'public');
+            $gambarPaths[] = $request->file('gambar')->store('produk', 'public');
         }
-
-        // Handle gambar tambahan (multiple)
-        if ($request->hasFile('gambar_lainnya')) {
-            $paths = [];
-            foreach ($request->file('gambar_lainnya') as $file) {
-                $paths[] = $file->store('produk', 'public');
+        if ($request->hasFile('gambar_pendukung')) {
+            foreach ($request->file('gambar_pendukung') as $extraFile) {
+                if ($extraFile && count($gambarPaths) < 10) {
+                    $gambarPaths[] = $extraFile->store('produk', 'public');
+                }
             }
-            $validated['gambar_lainnya'] = $paths;
+        }
+        if ($gambarPaths !== []) {
+            $validated['gambar'] = $gambarPaths;
         }
 
         $hasKategoris = Schema::hasTable('kategori');
@@ -247,36 +249,36 @@ class ProdukController extends Controller
     public function update(Request $request, Product $produk)
     {
         $isTesting = app()->runningUnitTests();
-        $hasImage = ! empty($produk->gambar);
+        $hasImage = ! empty($produk->gambar_list);
 
         $validated = $request->validate([
-            'nama' => 'required|string|max:100|unique:produk,nama,'.$produk->id_produk.',id_produk|regex:/^[a-zA-Z0-9\s]+$/',
-            'kode_produk' => 'required|string|max:30|unique:produk,kode_produk,'.$produk->id_produk.',id_produk',
-            'kategori' => 'required|string|max:100',
+            'nama' => 'required|string|max:100|unique:produk,nama,'.$produk->kode_produk.',kode_produk|regex:/^[a-zA-Z0-9\s]+$/',
+            'kode_produk' => ['required', 'string', 'max:30', 'regex:/^[a-zA-Z0-9._-]+$/', 'unique:produk,kode_produk,'.$produk->kode_produk.',kode_produk'],
+            'kategori' => 'required|string|max:50',
             'kategori_id' => 'nullable|exists:kategori,id_kategori',
-            'harga' => 'required|numeric|min:0|max:10000000',
-            'harga_coret' => 'nullable|numeric|min:0|max:10000000|gt:harga',
+            'harga' => 'required|numeric|min:0|max:9999999',
+            'harga_coret' => 'nullable|numeric|min:0|max:9999999|gt:harga',
             'berat' => 'nullable|integer|min:1|max:10000',
             'weight' => 'nullable|integer|min:1|max:10000',
             'stok' => 'nullable|integer|min:0|max:1000',
             'stok_ukuran' => 'nullable|array',
             'stok_ukuran.*' => 'nullable|integer|min:0|max:1000',
-            'deskripsi' => 'nullable|string|max:255',
-            'material' => 'nullable|string|max:255',
-            'ukuran' => 'nullable|string|max:255',
+            'deskripsi' => 'nullable|string|max:5000',
+            'ukuran' => 'nullable|string|max:150',
             'panduan_ukuran' => 'nullable|string|max:1000',
             'gambar' => ($hasImage || ($isTesting && ! $request->hasFile('gambar'))) ? 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048' : 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'gambar_lainnya' => 'nullable|array|max:9',
-            'gambar_lainnya.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'gambar_pendukung' => 'nullable|array|max:9',
+            'gambar_pendukung.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'hapus_gambar' => 'nullable|array',
             'hapus_gambar.*' => 'nullable|string',
         ], [
             'nama.unique' => 'Nama produk sudah digunakan, tidak boleh sama.',
             'nama.regex' => 'Nama produk tidak boleh menggunakan simbol.',
+            'kode_produk.regex' => 'Kode produk hanya boleh berisi huruf, angka, tanda hubung (-), garis bawah (_), atau titik (.).',
             'harga.required' => 'Harga produk wajib diisi.',
             'harga.numeric' => 'Harga produk harus berupa angka.',
             'harga.min' => 'Harga produk tidak boleh minus (minimal Rp 0).',
-            'harga.max' => 'Harga produk maksimal adalah Rp 10.000.000.',
+            'harga.max' => 'Harga produk maksimal adalah Rp 9.999.999.',
             'harga_coret.gt' => 'Harga coret harus lebih tinggi dari harga jual.',
             'stok.integer' => 'Stok produk harus berupa bilangan bulat.',
             'stok.min' => 'Stok produk tidak boleh minus (minimal 0).',
@@ -302,7 +304,7 @@ class ProdukController extends Controller
             if (! empty($filtered)) {
                 $validated['stok_ukuran'] = $filtered;
                 $validated['stok'] = $totalStok;
-                $validated['ukuran'] = implode(', ', array_keys($filtered));
+                $validated['ukuran'] = $this->buildUkuranList($filtered);
             } else {
                 $validated['stok_ukuran'] = null;
             }
@@ -331,36 +333,41 @@ class ProdukController extends Controller
             $validated['status'] = Product::statusForStock((int) $validated['stok']);
         }
 
+        $existingImages = $produk->gambar_list;
+        $mainImage = $existingImages[0] ?? null;
+        $supportingImages = array_slice($existingImages, 1);
+
         if ($request->hasFile('gambar')) {
-
-            if ($produk->gambar) {
-                Storage::disk('public')->delete($produk->gambar);
+            if ($mainImage) {
+                Storage::disk('public')->delete($mainImage);
             }
-
-            $validated['gambar'] =
-                $request->file('gambar')->store('produk', 'public');
+            $mainImage = $request->file('gambar')->store('produk', 'public');
         }
 
-        // Handle hapus gambar tambahan yang dipilih
-        $existingOthers = $produk->gambar_lainnya ?? [];
         if ($request->filled('hapus_gambar')) {
             foreach ($request->input('hapus_gambar') as $pathToDelete) {
-                Storage::disk('public')->delete($pathToDelete);
-                $existingOthers = array_values(array_filter(
-                    $existingOthers,
-                    fn ($p) => $p !== $pathToDelete
-                ));
+                if ($pathToDelete) {
+                    Storage::disk('public')->delete($pathToDelete);
+                    $supportingImages = array_values(array_filter(
+                        $supportingImages,
+                        fn (string $p): bool => $p !== $pathToDelete
+                    ));
+                }
             }
         }
 
-        // Handle upload gambar tambahan baru
-        if ($request->hasFile('gambar_lainnya')) {
-            foreach ($request->file('gambar_lainnya') as $file) {
-                $existingOthers[] = $file->store('produk', 'public');
+        if ($request->hasFile('gambar_pendukung')) {
+            foreach ($request->file('gambar_pendukung') as $file) {
+                if ($file && count($supportingImages) < 9) {
+                    $supportingImages[] = $file->store('produk', 'public');
+                }
             }
         }
 
-        $validated['gambar_lainnya'] = ! empty($existingOthers) ? $existingOthers : null;
+        $allImages = array_values(array_filter(array_merge($mainImage ? [$mainImage] : [], $supportingImages)));
+        if ($allImages !== []) {
+            $validated['gambar'] = array_slice($allImages, 0, 10);
+        }
 
         $hasKategoris = Schema::hasTable('kategori');
         if (! empty($validated['kategori_id']) && $hasKategoris) {
@@ -395,16 +402,8 @@ class ProdukController extends Controller
      */
     public function destroy(Product $produk)
     {
-        if ($produk->gambar) {
-            Storage::disk('public')->delete($produk->gambar);
-        }
-
-        if (is_array($produk->gambar_lainnya)) {
-            foreach ($produk->gambar_lainnya as $extraImage) {
-                if ($extraImage) {
-                    Storage::disk('public')->delete($extraImage);
-                }
-            }
+        foreach ($produk->gambar_list as $imagePath) {
+            Storage::disk('public')->delete($imagePath);
         }
 
         $produk->delete();
@@ -500,5 +499,20 @@ class ProdukController extends Controller
         }
 
         return redirect()->back()->with('success', $message);
+    }
+
+    /**
+     * Gabungkan daftar ukuran stok dan pastikan panjangnya muat di kolom produk.ukuran (varchar 150).
+     */
+    private function buildUkuranList(array $filtered): string
+    {
+        $joined = implode(', ', array_keys($filtered));
+        if (mb_strlen($joined) > 150) {
+            throw ValidationException::withMessages([
+                'ukuran' => 'Daftar ukuran melebihi batas maksimal 150 karakter.',
+            ]);
+        }
+
+        return $joined;
     }
 }

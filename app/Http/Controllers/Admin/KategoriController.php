@@ -43,7 +43,7 @@ class KategoriController extends Controller
 
         // Ambil data penjualan per kategori
         $salesPerCategory = OrderItem::query()
-            ->join('produk', 'item_pesanan.produk_id', '=', 'produk.id_produk')
+            ->join('produk', 'item_pesanan.kode_produk', '=', 'produk.kode_produk')
             ->join('pesanan', 'item_pesanan.pesanan_id', '=', 'pesanan.id_pesanan')
             ->where(function ($query): void {
                 Order::constrainPaidOrders($query);
@@ -150,6 +150,8 @@ class KategoriController extends Controller
         }
 
         $kategori->update($data);
+        Product::where('kategori_id', $kategori->id_kategori)
+            ->update(['kategori' => $validated['nama_kategori']]);
 
         return redirect()->route('admin.kategori.index')->with('success', "Kategori \"{$kategori->nama_kategori}\" berhasil diperbarui.");
     }

@@ -89,11 +89,11 @@ class DashboardController extends Controller
         $monthlySalesTarget = 50000000;
         $targetPercentage = $monthlySalesTarget > 0 ? min(100, round(($salesThisMonth / $monthlySalesTarget) * 100, 1)) : 0;
 
-        $productIdExpression = 'COALESCE(produk.id_produk, 0)';
+        $productIdExpression = "COALESCE(produk.kode_produk, item_pesanan.kode_produk, '')";
         $productNameExpression = "COALESCE(NULLIF(produk.nama, ''), NULLIF(item_pesanan.nama_produk, ''), 'Produk dihapus')";
         $topProductRows = DB::table('item_pesanan')
             ->join('pesanan', 'pesanan.id_pesanan', '=', 'item_pesanan.pesanan_id')
-            ->leftJoin('produk', 'produk.id_produk', '=', 'item_pesanan.produk_id')
+            ->leftJoin('produk', 'produk.kode_produk', '=', 'item_pesanan.kode_produk')
             ->where(function ($query): void {
                 Order::constrainPaidOrders($query);
             })
@@ -110,17 +110,17 @@ class DashboardController extends Controller
 
         $productDetails = Product::query()
             ->with('kategoriRelasi')
-            ->whereIn('id_produk', $topProductRows->pluck('product_id')->filter()->unique())
+            ->whereIn('kode_produk', $topProductRows->pluck('product_id')->filter()->unique())
             ->get()
-            ->keyBy('id_produk');
+            ->keyBy('kode_produk');
 
         $topProducts = $topProductRows->map(function ($item) use ($productDetails) {
-            $product = $productDetails->get((int) $item->product_id);
+            $product = $productDetails->get((string) $item->product_id);
             $item->produk = $product;
             $item->produk_name = $product?->nama ?? $item->produk_name;
             $item->stok = $product?->stok ?? 0;
             $item->kategori_nama = $product?->kategoriRelasi?->nama_kategori ?? $product?->kategori ?? 'Koleksi Batik';
-            $item->gambar = $product?->gambar;
+            $item->gambar = $product?->image;
             $item->gambar_url = $product?->gambar_url ?? asset('images/beranda/cloth-fabric.jpg');
 
             return $item;
@@ -223,7 +223,7 @@ class DashboardController extends Controller
 
         $items = DB::table('item_pesanan')
             ->join('pesanan', 'pesanan.id_pesanan', '=', 'item_pesanan.pesanan_id')
-            ->leftJoin('produk', 'produk.id_produk', '=', 'item_pesanan.produk_id')
+            ->leftJoin('produk', 'produk.kode_produk', '=', 'item_pesanan.kode_produk')
             ->leftJoin('kategori', 'kategori.id_kategori', '=', 'produk.kategori_id')
             ->where(function ($query): void {
                 Order::constrainPaidOrders($query);

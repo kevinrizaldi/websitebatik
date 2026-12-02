@@ -33,7 +33,7 @@ class CheckoutRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'customer_name' => ['required', 'string', 'max:255', 'regex:/^[\pL0-9\s\'.()\-]+$/u'],
+            'customer_name' => ['required', 'string', 'max:100', 'regex:/^[\pL0-9\s\'.()\-]+$/u'],
             'phone' => ['required', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             'address' => ['required', 'string', 'max:1000', 'regex:/^[\pL0-9\s.,\/\-()\[\]#&\'":;]+$/u'],
             'payment_method' => ['nullable', 'string', 'max:100'],

@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\Auth;
  * @property int $id
  * @property int|null $user_id
  * @property string|null $session_id
- * @property int $produk_id
+ * @property string $kode_produk
+ * @property string $produk_id
  * @property string|null $ukuran
  * @property int $qty
  * @property bool $selected
@@ -41,15 +42,21 @@ class CartItem extends Model
 
     protected $primaryKey = 'id_item_keranjang';
 
+    /**
+     * In-memory selected size for direct-checkout items (not persisted to DB).
+     */
+    public ?string $selectedUkuran = null;
+
     protected $fillable = [
         'pengguna_id',
         'session_id',
-        'produk_id',
+        'kode_produk',
         'ukuran',
         'qty',
         'selected',
         // English compatibility aliases (mapped via mutators):
         'user_id',
+        'produk_id',
         'product_id',
         'size',
         'variant',
@@ -85,7 +92,7 @@ class CartItem extends Model
 
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class, 'produk_id');
+        return $this->belongsTo(Product::class, 'kode_produk', 'kode_produk');
     }
 
     public function produk(): BelongsTo
@@ -93,29 +100,64 @@ class CartItem extends Model
         return $this->product();
     }
 
+    public function getProdukIdAttribute(): mixed
+    {
+        return $this->attributes['kode_produk'] ?? null;
+    }
+
+    public function setProdukIdAttribute(mixed $value): void
+    {
+        $this->attributes['kode_produk'] = $value;
+    }
+
     public function getProductIdAttribute(): mixed
     {
-        return $this->attributes['produk_id'] ?? null;
+        return $this->attributes['kode_produk'] ?? null;
     }
 
     public function setProductIdAttribute(mixed $value): void
     {
-        $this->attributes['produk_id'] = $value;
+        $this->attributes['kode_produk'] = $value;
+    }
+
+    public function getUkuranAttribute(): ?string
+    {
+        $storedUkuran = trim((string) ($this->attributes['ukuran'] ?? ''));
+        if ($storedUkuran !== '') {
+            return $storedUkuran;
+        }
+
+        if ($this->selectedUkuran !== null && trim($this->selectedUkuran) !== '') {
+            return trim($this->selectedUkuran);
+        }
+
+        $productUkuran = trim((string) ($this->produk?->ukuran ?? ''));
+        if ($productUkuran !== '' && ! str_contains($productUkuran, ',')) {
+            return $productUkuran;
+        }
+
+        return null;
+    }
+
+    public function setUkuranAttribute(mixed $value): void
+    {
+        $clean = $value !== null ? trim((string) $value) : null;
+        $this->attributes['ukuran'] = ($clean !== null && $clean !== '') ? $clean : null;
     }
 
     public function getSizeAttribute(): ?string
     {
-        return $this->attributes['ukuran'] ?? null;
+        return $this->ukuran;
     }
 
     public function setSizeAttribute(mixed $value): void
     {
-        $this->attributes['ukuran'] = $value;
+        $this->setUkuranAttribute($value);
     }
 
     public function getVariantAttribute(): ?string
     {
-        $ukuran = $this->attributes['ukuran'] ?? null;
+        $ukuran = $this->ukuran;
 
         return $ukuran ? 'Ukuran: '.$ukuran : null;
     }

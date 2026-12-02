@@ -19,18 +19,18 @@ class ProfileController extends Controller
         $user = $request->user();
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z0-9\s]+$/'],
+            'name' => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9\s]+$/'],
             'email' => [
                 'required',
                 'string',
                 'lowercase',
                 'email',
-                'max:255',
+                'max:150',
                 Rule::unique('pengguna', 'email')->ignore($user->id_pengguna, 'id_pengguna'),
             ],
             'phone' => ['nullable', 'string', 'regex:/^(\+62|62|08)[0-9]{8,13}$/'],
             'jenis_kelamin' => ['nullable', 'string', 'in:Laki-laki,Perempuan'],
-            'tanggal_lahir' => ['nullable', 'string', 'max:50'],
+            'tanggal_lahir' => ['nullable', 'string', 'max:20'],
         ], [
             'name.regex' => 'Nama tidak boleh menggunakan simbol.',
             'phone.regex' => 'Nomor telepon harus diawali 08 atau +62 (10-15 digit).',

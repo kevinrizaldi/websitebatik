@@ -16,7 +16,7 @@ class OrderItemFactory extends Factory
 
         return [
             'order_id' => Order::factory(),
-            'produk_id' => $produk?->id,
+            'kode_produk' => $produk?->kode_produk,
             'produk_name' => $produk ? $produk->nama : 'Batik Tulis Elegance',
             'price' => $price,
             'quantity' => $qty,

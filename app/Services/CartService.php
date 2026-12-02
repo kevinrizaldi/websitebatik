@@ -95,7 +95,7 @@ class CartService
      *     item?: array{id: int, nama: string, qty: int}
      * }
      */
-    public function addToCart(int $productId, int $requestedQty = 1, ?string $ukuran = null, ?string $varian = null): array
+    public function addToCart(string|int $productId, int $requestedQty = 1, ?string $ukuran = null, ?string $varian = null): array
     {
         $produk = Product::findOrFail($productId);
 
@@ -105,16 +105,7 @@ class CartService
         }
 
         if (empty($ukuran)) {
-            $stokUkuran = $produk->getStokUkuranArray();
-            foreach ($stokUkuran as $sz => $stk) {
-                if ($stk > 0) {
-                    $ukuran = (string) $sz;
-                    break;
-                }
-            }
-            if (empty($ukuran)) {
-                $ukuran = ! empty($stokUkuran) ? (string) array_key_first($stokUkuran) : 'All Size';
-            }
+            $ukuran = $produk->resolveDefaultSize();
         }
 
         $availableStock = $produk->getStokForUkuran($ukuran);
@@ -131,8 +122,8 @@ class CartService
         $userId = Auth::id();
         $sessionId = session()->getId();
 
-        $existing = CartItem::where('produk_id', $produk->id)
-            ->where('ukuran', $ukuran)
+        $existing = CartItem::where('kode_produk', $produk->kode_produk)
+            ->when($ukuran !== null, fn ($q) => $q->where('ukuran', $ukuran), fn ($q) => $q->whereNull('ukuran'))
             ->where(function ($query) use ($userId, $sessionId) {
                 if ($userId) {
                     $query->where('pengguna_id', $userId)->orWhere('session_id', $sessionId);
@@ -161,7 +152,7 @@ class CartService
             $item = CartItem::create([
                 'pengguna_id' => $userId,
                 'session_id' => $sessionId,
-                'produk_id' => $produk->id_produk,
+                'kode_produk' => $produk->kode_produk,
                 'ukuran' => $ukuran,
                 'qty' => $qty,
                 'selected' => true,

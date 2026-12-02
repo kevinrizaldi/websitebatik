@@ -105,10 +105,9 @@ class RajaOngkirController extends Controller
                     }
                 }
 
-                // Deduplicate by postal_code + subdistrict so every kelurahan is included
-                $combinationKey = $zip.'_'.strtolower($subdistrict);
-                if (! isset($seenCombinations[$combinationKey])) {
-                    $seenCombinations[$combinationKey] = true;
+                // Deduplicate by postal_code so identical postal codes aren't repeated in picker grids
+                if (! isset($seenCombinations[$zip])) {
+                    $seenCombinations[$zip] = true;
                     if (! in_array($zip, $uniqueZipCodes)) {
                         $uniqueZipCodes[] = $zip;
                     }
@@ -163,9 +162,8 @@ class RajaOngkirController extends Controller
                             stripos($districtName, $d['district_name']) !== false) {
                             foreach ($d['postal_codes'] as $zip) {
                                 $subName = $subdistrictHints[$zip] ?? $d['district_name'];
-                                $combinationKey = $zip.'_'.strtolower($subName);
-                                if (! isset($seenCombinations[$combinationKey])) {
-                                    $seenCombinations[$combinationKey] = true;
+                                if (! isset($seenCombinations[$zip])) {
+                                    $seenCombinations[$zip] = true;
                                     if (! in_array($zip, $uniqueZipCodes, true)) {
                                         $uniqueZipCodes[] = $zip;
                                     }
@@ -231,10 +229,8 @@ class RajaOngkirController extends Controller
 
             foreach ($nomItems as $nItem) {
                 $zip = $nItem['postal_code'];
-                $sub = $nItem['subdistrict'];
-                $combinationKey = $zip.'_'.strtolower($sub);
-                if (! isset($seenCombinations[$combinationKey])) {
-                    $seenCombinations[$combinationKey] = true;
+                if (! isset($seenCombinations[$zip])) {
+                    $seenCombinations[$zip] = true;
                     if (! in_array($zip, $uniqueZipCodes, true)) {
                         $uniqueZipCodes[] = $zip;
                     }

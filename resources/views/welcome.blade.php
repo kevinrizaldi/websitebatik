@@ -661,11 +661,10 @@
                                 <p class="text-2xl font-extrabold text-[#B58742] mb-4" x-text="selectedProduct.harga"></p>
 
                                 <div class="border-t border-b border-stone-100 py-3 mb-4 space-y-1.5 text-xs text-stone-600">
-                                    <p><strong class="text-stone-900">Material:</strong> <span x-text="selectedProduct.material"></span></p>
                                     <p><strong class="text-stone-900">Garansi:</strong> 100% Batik Asli Berkualitas</p>
                                 </div>
 
-                                <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mb-6" x-text="selectedProduct.deskripsi"></p>
+                                <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mb-6 whitespace-pre-line" x-text="selectedProduct.deskripsi"></p>
                             </div>
 
                             <div class="space-y-2">

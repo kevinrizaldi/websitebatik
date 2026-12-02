@@ -328,11 +328,7 @@
                                             <span>Ukuran: <strong class="text-stone-700">{{ $item->ukuran }}</strong></span>
                                             <span>•</span>
                                         @endif
-                                        @if ($item->produk?->material)
-                                            <span>Material: <strong class="text-stone-700">{{ $item->produk->material }}</strong></span>
-                                            <span>•</span>
-                                        @endif
-                                        <span>Kode: <span class="font-mono text-stone-600">{{ $item->produk?->kode_produk ?? ('KODE-'.str_pad((string) ($item->produk_id ?? 1), 4, '0', STR_PAD_LEFT)) }}</span></span>
+                                        <span>Kode: <span class="font-mono text-stone-600">{{ $item->produk?->kode_produk ?? ($item->kode_produk ?? '-') }}</span></span>
                                     </div>
                                 </div>
 

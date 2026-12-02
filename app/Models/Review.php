@@ -18,7 +18,7 @@ class Review extends Model
 
     protected $fillable = [
         'pesanan_id',
-        'produk_id',
+        'kode_produk',
         'pengguna_id',
         'nama_pelanggan',
         'rating',
@@ -28,6 +28,7 @@ class Review extends Model
         'status',
         // English compatibility aliases (mapped via mutators):
         'order_id',
+        'produk_id',
         'product_id',
         'user_id',
         'customer_name',
@@ -44,7 +45,7 @@ class Review extends Model
 
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class, 'produk_id');
+        return $this->belongsTo(Product::class, 'kode_produk', 'kode_produk');
     }
 
     public function produk(): BelongsTo
@@ -112,14 +113,24 @@ class Review extends Model
         $this->foto = $value;
     }
 
+    public function getProdukIdAttribute(): mixed
+    {
+        return $this->attributes['kode_produk'] ?? null;
+    }
+
+    public function setProdukIdAttribute(mixed $value): void
+    {
+        $this->attributes['kode_produk'] = $value;
+    }
+
     public function getProductIdAttribute(): mixed
     {
-        return $this->attributes['produk_id'] ?? null;
+        return $this->attributes['kode_produk'] ?? null;
     }
 
     public function setProductIdAttribute(mixed $value): void
     {
-        $this->attributes['produk_id'] = $value;
+        $this->attributes['kode_produk'] = $value;
     }
 
     public function getImagePathAttribute(): ?string
@@ -134,5 +145,22 @@ class Review extends Model
         if (! empty($value) && empty($this->photos)) {
             $this->photos = [(string) $value];
         }
+    }
+
+    public function getPurchasedUkuranAttribute(): ?string
+    {
+        if (! $this->pesanan_id || ! $this->order) {
+            return null;
+        }
+
+        $sizes = $this->order->items
+            ->filter(fn (OrderItem $item): bool => (string) $item->kode_produk === (string) $this->kode_produk)
+            ->map(fn (OrderItem $item): ?string => $item->ukuran)
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        return $sizes !== [] ? implode(', ', $sizes) : null;
     }
 }

@@ -86,7 +86,7 @@ class OrderSeeder extends Seeder
                 'tracking_number' => 'JNE-77182901239',
                 'created_at' => Carbon::parse('2025-02-18 08:12:00'),
                 'items' => [
-                    ['product_id' => 8, 'product_name' => 'Dompet Zipper Pouch Eco Batik (2x)', 'price' => 155000, 'quantity' => 2],
+                    ['product_id' => 8, 'product_name' => 'Dompet Zipper Pouch Eco Batik', 'price' => 155000, 'quantity' => 2],
                     ['product_id' => 5, 'product_name' => 'Outer Batik Kombinasi Tenun Etnik', 'price' => 310000, 'quantity' => 1],
                 ],
                 'courier' => 'JNE Reguler',
@@ -107,7 +107,7 @@ class OrderSeeder extends Seeder
                 'tracking_number' => 'EXP-YOG-0042',
                 'created_at' => Carbon::parse('2025-02-17 19:34:00'),
                 'items' => [
-                    ['product_id' => 3, 'product_name' => 'Kain Batik Tulis Motif Truntum Masterpiece', 'price' => 1450000, 'quantity' => 1],
+                    ['product_id' => 3, 'product_name' => 'Kain Batik Tulis Motif Kawung Solo', 'price' => 1450000, 'quantity' => 1],
                 ],
                 'courier' => 'Kurir Internal Studio',
                 'shipping_status' => 'Diterima',
@@ -167,7 +167,7 @@ class OrderSeeder extends Seeder
                 'tracking_number' => null,
                 'created_at' => Carbon::parse('2026-10-01 01:25:30'),
                 'items' => [
-                    ['product_id' => 3, 'product_name' => 'Kain Batik Tulis Motif Kawung Solo (M)', 'price' => 450000, 'quantity' => 1],
+                    ['product_id' => 3, 'product_name' => 'Kain Batik Tulis Motif Kawung Solo', 'price' => 450000, 'quantity' => 1],
                 ],
                 'courier' => 'JNE Reguler',
                 'shipping_status' => 'Menunggu Pengiriman',
@@ -205,7 +205,7 @@ class OrderSeeder extends Seeder
                 'tracking_number' => null,
                 'created_at' => Carbon::parse('2026-10-01 02:21:55'),
                 'items' => [
-                    ['product_id' => 3, 'product_name' => 'Kain Batik Tulis Motif Kawung Solo (M)', 'price' => 450000, 'quantity' => 2],
+                    ['product_id' => 3, 'product_name' => 'Kain Batik Tulis Motif Kawung Solo', 'price' => 450000, 'quantity' => 2],
                 ],
                 'courier' => 'SiCepat BEST',
                 'shipping_status' => 'Menunggu Pengiriman',
@@ -251,6 +251,19 @@ class OrderSeeder extends Seeder
             ],
         ];
 
+        $productCodeMap = [
+            1 => 'BTK-PRG-001',
+            2 => 'BTK-MGM-002',
+            3 => 'BTK-KWG-003',
+            4 => 'BTK-TRN-004',
+            5 => 'BTK-TNN-005',
+            6 => 'BTK-SDM-006',
+            7 => 'BTK-OLH-007',
+            8 => 'BTK-OLH-008',
+            9 => 'BTK-PRG-009',
+            10 => 'BTK-DRS-010',
+        ];
+
         foreach ($orders as $o) {
             $items = $o['items'];
             $courier = $o['courier'] ?? 'JNE Reguler';
@@ -265,7 +278,6 @@ class OrderSeeder extends Seeder
                 'total_harga' => $o['total_price'],
                 'ongkos_kirim' => $o['shipping_cost'],
                 'metode_pembayaran' => $o['payment_method'],
-                'bukti_pembayaran' => $o['payment_proof'] ?? null,
                 'status' => $o['status'],
                 'status_pembayaran' => $o['payment_status'],
                 'no_resi' => $o['tracking_number'],
@@ -279,10 +291,11 @@ class OrderSeeder extends Seeder
 
             // Populate Items
             foreach ($items as $item) {
+                $kodeProduk = $productCodeMap[$item['product_id']] ?? $item['product_id'];
                 OrderItem::firstOrCreate(
                     [
                         'pesanan_id' => $order->id_pesanan,
-                        'produk_id' => $item['product_id'],
+                        'kode_produk' => $kodeProduk,
                     ],
                     [
                         'nama_produk' => $item['product_name'],

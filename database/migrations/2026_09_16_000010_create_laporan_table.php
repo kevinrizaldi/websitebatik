@@ -8,27 +8,22 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('laporans', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
-            $table->string('kode_laporan', 50)->unique();
+        Schema::create('laporan', function (Blueprint $table) {
+            $table->id('id_laporan');
             $table->string('jenis_laporan', 50)->index();
-            $table->string('judul');
+            $table->string('judul', 150);
             $table->date('tanggal_mulai')->nullable();
             $table->date('tanggal_akhir')->nullable();
             $table->string('filter_status', 50)->nullable();
             $table->string('format', 20)->default('snapshot');
-            $table->integer('total_baris')->default(0);
             $table->integer('total_pesanan')->default(0);
             $table->decimal('total_pendapatan', 15, 2)->default(0);
-            $table->json('ringkasan')->nullable();
-            $table->text('catatan')->nullable();
-            $table->timestamps();
+            $table->timestamp('created_at')->nullable();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('laporans');
+        Schema::dropIfExists('laporan');
     }
 };

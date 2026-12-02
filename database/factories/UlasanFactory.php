@@ -32,8 +32,8 @@ class UlasanFactory extends Factory
         ];
 
         return [
-            'produk_id' => Product::inRandomOrder()->first()?->id ?? 1,
-            'user_id' => User::where('role', 'customer')->inRandomOrder()->first()?->id,
+            'kode_produk' => Product::inRandomOrder()->first()?->kode_produk,
+            'user_id' => User::where('peran', 'customer')->inRandomOrder()->first()?->id,
             'customer_name' => fake('id_ID')->name(),
             'rating' => fake()->randomElement([5, 5, 5, 4, 4, 4, 3, 2]),
             'comment' => fake()->randomElement($batikComments),

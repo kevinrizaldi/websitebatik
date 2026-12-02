@@ -44,7 +44,7 @@ class CartController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'product_id' => ['required', 'integer', 'exists:produk,id_produk'],
+            'product_id' => ['required', 'string', 'exists:produk,kode_produk'],
             'size' => ['nullable', 'string', 'max:50'],
             'ukuran' => ['nullable', 'string', 'max:50'],
             'variant' => ['nullable', 'string', 'max:100'],
@@ -54,12 +54,13 @@ class CartController extends Controller
 
         $product = Product::findOrFail($validated['product_id']);
         $qty = (int) ($validated['quantity'] ?? $validated['qty'] ?? 1);
-        $size = $validated['size'] ?? $validated['ukuran'] ?? null;
+        $rawSize = $validated['size'] ?? $validated['ukuran'] ?? null;
+        $size = is_string($rawSize) && trim($rawSize) !== '' ? trim($rawSize) : $product->resolveDefaultSize();
 
         $existing = CartItem::query()
             ->where('pengguna_id', $request->user()->id)
-            ->where('produk_id', $product->id)
-            ->where('ukuran', $size)
+            ->where('kode_produk', $product->kode_produk)
+            ->when($size !== null, fn ($q) => $q->where('ukuran', $size), fn ($q) => $q->whereNull('ukuran'))
             ->first();
 
         // Same stock rule as web CartService::addToCart / CheckoutService:
@@ -82,7 +83,7 @@ class CartController extends Controller
         } else {
             $cartItem = CartItem::create([
                 'pengguna_id' => $request->user()->id_pengguna,
-                'produk_id' => $product->id_produk,
+                'kode_produk' => $product->kode_produk,
                 'ukuran' => $size,
                 'qty' => $qty,
                 'selected' => true,

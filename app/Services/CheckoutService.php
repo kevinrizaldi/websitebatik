@@ -189,17 +189,18 @@ class CheckoutService
             // Lock and re-validate stock for each unique product to prevent race conditions / overselling
             $lockedProducts = [];
             foreach ($cartItems as $item) {
-                if ($item->produk_id) {
-                    if (! isset($lockedProducts[$item->produk_id])) {
+                $kodeProduk = $item->kode_produk ?? $item->produk_id;
+                if ($kodeProduk) {
+                    if (! isset($lockedProducts[$kodeProduk])) {
                         /** @var Product|null $product */
-                        $product = Product::whereKey($item->produk_id)->lockForUpdate()->first();
+                        $product = Product::whereKey($kodeProduk)->lockForUpdate()->first();
                         if (! $product) {
-                            throw new \InvalidArgumentException("Produk tidak ditemukan untuk item ID {$item->produk_id}.");
+                            throw new \InvalidArgumentException("Produk tidak ditemukan untuk kode {$kodeProduk}.");
                         }
-                        $lockedProducts[$item->produk_id] = $product;
+                        $lockedProducts[$kodeProduk] = $product;
                     }
 
-                    $product = $lockedProducts[$item->produk_id];
+                    $product = $lockedProducts[$kodeProduk];
                     $availableStock = $product->getStokForUkuran($item->ukuran);
                     if ($availableStock < $item->qty) {
                         $sizeNotice = $item->ukuran ? " (Ukuran {$item->ukuran})" : '';
@@ -224,12 +225,13 @@ class CheckoutService
             ]);
 
             foreach ($cartItems as $item) {
-                $product = $lockedProducts[$item->produk_id] ?? $item->produk;
+                $kodeProduk = $item->kode_produk ?? $item->produk_id;
+                $product = ($kodeProduk ? ($lockedProducts[$kodeProduk] ?? null) : null) ?? $item->produk;
                 if ($product) {
                     $itemPrice = (float) $product->harga;
                     OrderItem::create([
                         'pesanan_id' => $order->id_pesanan,
-                        'produk_id' => $product->id_produk,
+                        'kode_produk' => $product->kode_produk,
                         'nama_produk' => $product->nama.($item->ukuran ? ' ('.$item->ukuran.')' : ''),
                         'harga' => $itemPrice,
                         'jumlah' => $item->qty,

@@ -329,6 +329,13 @@ class ProdukSeeder extends Seeder
         ];
 
         foreach ($produks as $item) {
+            if (! empty($item['material'])) {
+                $materialNote = ' Material: '.$item['material'].'.';
+                $item['deskripsi'] = trim(($item['deskripsi'] ?? '').$materialNote);
+                $item['description'] = $item['deskripsi'];
+            }
+            unset($item['material']);
+
             Product::updateOrCreate(
                 ['kode_produk' => $item['kode_produk']],
                 $item

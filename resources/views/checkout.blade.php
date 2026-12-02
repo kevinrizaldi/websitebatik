@@ -942,11 +942,11 @@
                   @endphp
                   {
                       id: {{ $item->id }},
-                      produk_id: {{ $prod ? $prod->id : 'null' }},
+                      produk_id: {{ $prod ? json_encode($prod->kode_produk) : 'null' }},
                       nama: '{{ addslashes($nama) }}',
                       kategori: '{{ addslashes($kategori) }}',
                       ukuran: '{{ $item->ukuran ?? 'All Size' }}',
-                      varian: '{{ addslashes($item->ukuran ? ('Ukuran: ' . $item->ukuran) : ($item->varian ? trim(str_replace('• Lengan Panjang', '', $item->varian)) : 'Ukuran: All Size')) }}',
+                      varian: '{{ addslashes($item->ukuran ? ('Ukuran: ' . $item->ukuran) : 'Ukuran: All Size') }}',
                       qty: {{ $item->qty }},
                       harga: {{ $harga }},
                       berat: {{ (int) ($prod ? ($prod->berat ?? $prod->weight ?? 300) : 300) }},

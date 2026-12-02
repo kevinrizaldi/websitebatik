@@ -26,7 +26,7 @@ class StokController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
                     ->orWhere('kode_produk', 'like', "%{$search}%")
-                    ->orWhere('material', 'like', "%{$search}%")
+                    ->orWhere('deskripsi', 'like', "%{$search}%")
                     ->orWhere('kategori', 'like', "%{$search}%");
             });
         }

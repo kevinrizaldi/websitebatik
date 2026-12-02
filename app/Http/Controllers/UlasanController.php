@@ -35,7 +35,7 @@ class UlasanController extends Controller
     public function store(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
-            'produk_id' => 'required|exists:produk,id_produk',
+            'produk_id' => 'required|string|exists:produk,kode_produk',
             'order_code' => 'nullable|string|exists:pesanan,kode_pesanan',
             'rating' => 'required|integer|min:1|max:5',
             'comment' => 'required|string|min:3|max:1000',
@@ -83,7 +83,7 @@ class UlasanController extends Controller
                 return $this->denyReview($request, $deniedMessage);
             }
 
-            if (! $order->items->contains('produk_id', (int) $validated['produk_id'])) {
+            if (! $order->items->contains('kode_produk', (string) $validated['produk_id'])) {
                 return $this->denyReview($request, 'Produk tersebut tidak ada dalam pesanan ini.');
             }
 
@@ -92,7 +92,7 @@ class UlasanController extends Controller
             $targetOrder = Order::where('pengguna_id', $user->id)
                 ->where('status', Order::STATUS_COMPLETED)
                 ->whereHas('items', function ($query) use ($validated): void {
-                    $query->where('produk_id', $validated['produk_id']);
+                    $query->where('kode_produk', $validated['produk_id']);
                 })
                 ->latest()
                 ->first();
@@ -105,7 +105,7 @@ class UlasanController extends Controller
         // Satu pembelian (order × produk) hanya boleh diulas satu kali.
         // Beli lagi produk yang sama pada order lain = boleh ulas lagi.
         $alreadyReviewed = Review::where('pengguna_id', $user->id)
-            ->where('produk_id', $validated['produk_id'])
+            ->where('kode_produk', $validated['produk_id'])
             ->where('pesanan_id', $targetOrder->id)
             ->exists();
 
@@ -136,7 +136,7 @@ class UlasanController extends Controller
         try {
             $ulasan = Review::create([
                 'pesanan_id' => $targetOrder->id_pesanan,
-                'produk_id' => $validated['produk_id'],
+                'kode_produk' => $validated['produk_id'],
                 'pengguna_id' => $user->id_pengguna,
                 'nama_pelanggan' => $user->nama ?? 'Pelanggan Batik',
                 'rating' => (int) $validated['rating'],

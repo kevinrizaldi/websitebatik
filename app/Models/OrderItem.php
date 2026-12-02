@@ -16,13 +16,14 @@ class OrderItem extends Model
 
     protected $fillable = [
         'pesanan_id',
-        'produk_id',
+        'kode_produk',
         'nama_produk',
         'harga',
         'jumlah',
         'subtotal',
         // Compatibility aliases (mapped via mutators):
         'order_id',
+        'produk_id',
         'product_id',
         'product_name',
         'produk_name',
@@ -42,7 +43,7 @@ class OrderItem extends Model
 
     public function product()
     {
-        return $this->belongsTo(Product::class, 'produk_id');
+        return $this->belongsTo(Product::class, 'kode_produk', 'kode_produk');
     }
 
     public function produk()
@@ -60,14 +61,24 @@ class OrderItem extends Model
         $this->attributes['pesanan_id'] = $value;
     }
 
+    public function getProdukIdAttribute(): mixed
+    {
+        return $this->attributes['kode_produk'] ?? null;
+    }
+
+    public function setProdukIdAttribute(mixed $value): void
+    {
+        $this->attributes['kode_produk'] = $value;
+    }
+
     public function getProductIdAttribute(): mixed
     {
-        return $this->attributes['produk_id'] ?? null;
+        return $this->attributes['kode_produk'] ?? null;
     }
 
     public function setProductIdAttribute(mixed $value): void
     {
-        $this->attributes['produk_id'] = $value;
+        $this->attributes['kode_produk'] = $value;
     }
 
     public function getProductNameAttribute(): string
@@ -108,5 +119,53 @@ class OrderItem extends Model
     public function setQuantityAttribute(mixed $value): void
     {
         $this->attributes['jumlah'] = (int) $value;
+    }
+
+    public function getUkuranAttribute(): ?string
+    {
+        $known = $this->relationLoaded('produk') && $this->produk
+            ? array_keys($this->produk->getSizeStockArray())
+            : null;
+
+        return self::extractSizeFromProductName($this->nama_produk, $known);
+    }
+
+    public function extractPurchasedSize(): ?string
+    {
+        $known = $this->produk ? array_keys($this->produk->getSizeStockArray()) : null;
+
+        return self::extractSizeFromProductName($this->nama_produk, $known);
+    }
+
+    /**
+     * Extract purchased size label from trailing "(...)" in OrderItem nama_produk,
+     * skipping quantity suffixes such as "(2x)".
+     *
+     * @param  array<int, string>|null  $knownSizes
+     */
+    public static function extractSizeFromProductName(?string $productName, ?array $knownSizes = null): ?string
+    {
+        if (! preg_match('/\(([^()]+)\)\s*$/', trim((string) $productName), $matches)) {
+            return null;
+        }
+
+        $candidate = trim($matches[1]);
+        if ($candidate === '' || preg_match('/^\d+\s*(x|pcs)$/i', $candidate) === 1) {
+            return null;
+        }
+
+        if (is_array($knownSizes) && $knownSizes !== []) {
+            foreach ($knownSizes as $knownSize) {
+                if (strcasecmp($knownSize, $candidate) === 0) {
+                    return (string) $knownSize;
+                }
+            }
+        }
+
+        return match (strtoupper($candidate)) {
+            'S', 'M', 'L', 'XL', 'XXL' => strtoupper($candidate),
+            'ALL SIZE' => 'All Size',
+            default => mb_strlen($candidate) <= 50 ? $candidate : null,
+        };
     }
 }

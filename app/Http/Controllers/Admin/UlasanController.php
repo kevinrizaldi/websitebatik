@@ -17,7 +17,7 @@ class UlasanController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = Review::with('produk')->latest();
+        $query = Review::with(['produk', 'order.items'])->latest();
 
         // Filter status
         if ($request->filled('status')) {
@@ -31,7 +31,7 @@ class UlasanController extends Controller
 
         // Filter per produk
         if ($request->filled('produk_id')) {
-            $query->where('produk_id', $request->integer('produk_id'));
+            $query->where('kode_produk', $request->string('produk_id')->toString());
         }
 
         // Pencarian nama pelanggan, komentar, nama produk, atau SKU produk

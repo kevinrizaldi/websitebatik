@@ -70,7 +70,7 @@ Route::get('/', function () {
                 $remainingNeeded = 4 - $bannerProduk->count();
                 $additionalProduk = Product::query()
                     ->where('status', '!=', 'Diarsipkan')
-                    ->whereNotIn('id_produk', $bannerProduk->modelKeys())
+                    ->whereNotIn('kode_produk', $bannerProduk->modelKeys())
                     ->withAvg(['reviews as avg_rating' => $approvedReviews], 'rating')
                     ->latest()
                     ->take($remainingNeeded)
@@ -78,7 +78,7 @@ Route::get('/', function () {
 
                 $bannerProduk = $bannerProduk
                     ->concat($additionalProduk)
-                    ->unique('id_produk')
+                    ->unique('kode_produk')
                     ->values();
             }
         }
@@ -143,10 +143,10 @@ Route::get('/produk-detail/{id?}', function ($id = null) {
     $ratingBars = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
 
     try {
-        $produksTerkait = Product::where('id_produk', '!=', $produk->id_produk)->latest()->take(4)->get();
+        $produksTerkait = Product::where('kode_produk', '!=', $produk->kode_produk)->latest()->take(4)->get();
 
         if (Schema::hasTable('ulasan')) {
-            $approved = Review::where('produk_id', $produk->id)->where('status', 'Disetujui');
+            $approved = Review::where('kode_produk', $produk->kode_produk)->where('status', 'Disetujui');
             $ulasans = (clone $approved)->latest()->take(6)->get();
             $ratingCount = (clone $approved)->count();
             $ratingAvg = $ratingCount > 0 ? round((float) (clone $approved)->avg('rating'), 1) : 0;
@@ -220,14 +220,14 @@ Route::get('/pesanan', function () {
                     ->count();
 
                 if (Schema::hasTable('ulasan')) {
-                    $myReviews = Review::where('pengguna_id', Auth::id())->get(['id_ulasan', 'pesanan_id', 'produk_id', 'rating', 'komentar']);
-                    $reviewedIds = $myReviews->pluck('produk_id')->all();
+                    $myReviews = Review::where('pengguna_id', Auth::id())->get(['id_ulasan', 'pesanan_id', 'kode_produk', 'rating', 'komentar']);
+                    $reviewedIds = $myReviews->pluck('kode_produk')->all();
                     $reviewedPairs = $myReviews->whereNotNull('pesanan_id')->groupBy('pesanan_id')
-                        ->map(fn ($rows) => $rows->pluck('produk_id')->all())
+                        ->map(fn ($rows) => $rows->pluck('kode_produk')->all())
                         ->all();
                     foreach ($myReviews as $review) {
                         if ($review->order_id) {
-                            $reviewMap[$review->order_id][$review->produk_id] = [
+                            $reviewMap[$review->order_id][$review->kode_produk] = [
                                 'id' => $review->id,
                                 'rating' => $review->rating,
                                 'comment' => $review->comment,

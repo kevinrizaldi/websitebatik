@@ -297,7 +297,7 @@ class LaporanController extends Controller
     {
         $items = OrderItem::query()
             ->join('pesanan', 'item_pesanan.pesanan_id', '=', 'pesanan.id_pesanan')
-            ->leftJoin('produk', 'item_pesanan.produk_id', '=', 'produk.id_produk')
+            ->leftJoin('produk', 'item_pesanan.kode_produk', '=', 'produk.kode_produk')
             ->where(function ($query): void {
                 Order::constrainPaidOrders($query);
             })
@@ -306,18 +306,25 @@ class LaporanController extends Controller
             ->when($status, fn ($query) => $query->where('pesanan.status', $status))
             ->whereNotIn('pesanan.status', self::CANCELLED_STATUSES)
             ->get([
-                'item_pesanan.produk_id',
+                'item_pesanan.kode_produk',
                 'item_pesanan.nama_produk',
                 'item_pesanan.harga',
                 'item_pesanan.jumlah',
                 'item_pesanan.subtotal',
                 'produk.kode_produk as product_code',
+                'produk.nama as product_master_name',
                 'produk.kategori as product_category',
                 'produk.stok as product_stock',
             ]);
 
         $rows = $items->groupBy(function ($item): string {
-            return $item->product_id ? 'id-'.$item->product_id : 'name-'.($item->product_name ?? 'unknown');
+            $kode = $item->kode_produk ?: $item->product_code;
+            if (! empty($kode)) {
+                return 'id-'.$kode;
+            }
+            $baseName = trim((string) preg_replace('/\s*\([^)]*\)\s*$/', '', (string) ($item->product_name ?? 'unknown')));
+
+            return 'name-'.($baseName !== '' ? $baseName : 'unknown');
         })->map(function ($grouped): array {
             $first = $grouped->first();
             $qtySold = (int) $grouped->sum('quantity');
@@ -326,10 +333,11 @@ class LaporanController extends Controller
 
                 return $sub > 0 ? $sub : ((float) $item->price * (int) $item->quantity);
             });
+            $fallbackName = trim((string) preg_replace('/\s*\([^)]*\)\s*$/', '', (string) ($first->product_name ?? '')));
 
             return [
-                'product_name' => $first->product_name ?? 'Produk Dihapus',
-                'kode_produk' => $first->product_code ?? '-',
+                'product_name' => $first->product_master_name ?: ($fallbackName !== '' ? $fallbackName : ($first->product_name ?? 'Produk Dihapus')),
+                'kode_produk' => $first->product_code ?? $first->kode_produk ?? '-',
                 'category' => $first->product_category ?? '-',
                 'price' => (float) ($first->price ?? 0),
                 'qty_sold' => $qtySold,

@@ -115,7 +115,7 @@ class ProductController extends Controller
         $data = $this->formatProduct($product, includeReviews: true);
 
         $catId = $product->kategori_id ?? null;
-        $relatedQuery = Product::where('id_produk', '!=', $product->id_produk)
+        $relatedQuery = Product::where('kode_produk', '!=', $product->kode_produk)
             ->with(['category:id_kategori,nama_kategori'])
             ->withTerjual()
             ->latest();
@@ -127,7 +127,7 @@ class ProductController extends Controller
 
         if ($related->count() < 4) {
             $fallback = (clone $relatedQuery)
-                ->whereNotIn('id_produk', $related->pluck('id_produk'))
+                ->whereNotIn('kode_produk', $related->pluck('kode_produk'))
                 ->take(4 - $related->count())
                 ->get();
             $related = $related->concat($fallback);
@@ -168,12 +168,14 @@ class ProductController extends Controller
     private function formatProduct(Product $product, bool $includeReviews = false): array
     {
         $mainImage = MediaUrl::fromProduct($product);
-        $rawOthers = $product->other_images ?? $product->gambar_lainnya ?? [];
-        $otherUrls = collect(is_array($rawOthers) ? $rawOthers : [])
-            ->map(fn ($img): ?string => MediaUrl::resolve(is_string($img) ? $img : null))
+        $allImageUrls = collect($product->gambar_list)
+            ->map(fn (string $img): ?string => MediaUrl::resolve($img))
             ->filter()
             ->values()
             ->all();
+        if ($allImageUrls === [] && $mainImage) {
+            $allImageUrls = [$mainImage];
+        }
 
         $sizeStock = method_exists($product, 'getSizeStockArray')
             ? $product->getSizeStockArray()
@@ -202,14 +204,14 @@ class ProductController extends Controller
             'stock' => (int) ($product->stock ?? $product->stok ?? 0),
             'status' => $product->status,
             'description' => $product->description ?: $product->deskripsi,
-            'material' => $product->material,
             'size' => $product->size ?: $product->ukuran,
             'panduan_ukuran' => $product->panduan_ukuran,
             'size_stock' => $sizeStock,
             'sizes' => $sizeStock,
             'image_url' => $mainImage,
             'image' => $mainImage,
-            'other_images' => $otherUrls,
+            'images' => $allImageUrls,
+            'other_images' => array_slice($allImageUrls, 1),
             'rating' => round((float) ($product->reviews_avg_rating ?? 0), 1),
             'reviews_count' => (int) ($product->reviews_count ?? 0),
             'review_count' => (int) ($product->reviews_count ?? 0),

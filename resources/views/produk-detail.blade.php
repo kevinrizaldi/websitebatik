@@ -6,7 +6,6 @@
     $hargaCoret = (!empty($produk->harga_coret) && (float)$produk->harga_coret > $hargaProduk)
         ? 'Rp ' . number_format((float)$produk->harga_coret, 0, ',', '.')
         : null;
-    $materialProduk = $produk->material ?: 'Katun Primissima Halus Benang 60s';
     $deskripsiProduk = $produk->deskripsi ?: 'Koleksi batik berkualitas tinggi yang nyaman dipakai untuk sehari-hari maupun acara formal.';
     $gambarProduk = $produk ? $produk->gambar_url : asset('images/beranda/folded-shirts.jpg');
     $stokProduk = (int) ($produk->stok ?? 0);
@@ -39,15 +38,8 @@
     $firstAvailableSize = $isKain ? 'All Size' : '';
     $produkId = $produk->id ?? 1;
 
-    // Foto asli produk dari database
-    $galleryThumbnails = [$gambarProduk];
-    if ($produk && !empty($produk->gambar_lainnya) && is_array($produk->gambar_lainnya)) {
-        foreach ($produk->gambar_lainnya as $gl) {
-            if ($gl) {
-                $galleryThumbnails[] = str_starts_with($gl, 'http') ? $gl : (file_exists(public_path($gl)) ? asset($gl) : asset('storage/' . $gl));
-            }
-        }
-    }
+    // Foto asli produk dari database (hingga 10 foto dalam kolom gambar)
+    $galleryThumbnails = $produk ? $produk->gambar_urls : [$gambarProduk];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
@@ -55,7 +47,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $namaProduk }} — Hamzah Style</title>
-    <meta name="description" content="{{ $namaProduk }} berbahan {{ $materialProduk }} dari Hamzah Style. Warisan batik nusantara modern berkualitas premium.">
+    <meta name="description" content="{{ $namaProduk }} — {{ \Illuminate\Support\Str::limit($deskripsiProduk, 140) }}">
     <x-favicon />
 
     <!-- Google Fonts: Poppins -->
@@ -227,7 +219,7 @@
                   },
                   credentials: 'same-origin',
                   body: JSON.stringify({
-                      produk_id: {{ $produkId }},
+                      produk_id: {{ json_encode($produkId) }},
                       qty: this.quantity,
                       ukuran: this.selectedSize,
                       varian: this.selectedSize ? ('Ukuran: ' + this.selectedSize) : 'Ukuran: All Size'
@@ -550,37 +542,8 @@
                     </svg>
                 </button>
 
-                <div x-show="guideOpen" class="px-5 pb-5 text-xs sm:text-sm text-stone-600 leading-relaxed space-y-4 border-t border-[#EAE1D3]/70 pt-4">
-                    @if(!empty($produk->panduan_ukuran))
-                        <div class="bg-[#FAF7F2] border border-[#ECE5D8] rounded-xl p-4 text-xs sm:text-sm text-stone-700 whitespace-pre-line leading-relaxed font-sans">
-                            <div class="text-[11px] font-bold tracking-wider text-[#8C6D58] uppercase mb-1.5 flex items-center gap-1.5">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                Panduan Khusus Produk Ini
-                            </div>
-                            {{ $produk->panduan_ukuran }}
-                        </div>
-                    @endif
-
-                    <div class="overflow-x-auto">
-                        <div class="text-[11px] font-semibold text-stone-500 uppercase tracking-wider mb-2">Panduan Ukuran Baju (cm)</div>
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="border-b border-stone-200 text-stone-500 font-semibold">
-                                    <th class="py-2.5">Ukuran</th>
-                                    <th class="py-2.5">Lingkar Dada</th>
-                                    <th class="py-2.5">Panjang Baju</th>
-                                    <th class="py-2.5">Panjang Lengan</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-stone-100 text-stone-700">
-                                <tr><td class="py-2.5 font-bold">S</td><td>104 cm</td><td>72 cm</td><td>60 cm</td></tr>
-                                <tr><td class="py-2.5 font-bold">M</td><td>108 cm</td><td>74 cm</td><td>61 cm</td></tr>
-                                <tr><td class="py-2.5 font-bold">L</td><td>112 cm</td><td>76 cm</td><td>62 cm</td></tr>
-                                <tr><td class="py-2.5 font-bold">XL</td><td>116 cm</td><td>78 cm</td><td>63 cm</td></tr>
-                                <tr><td class="py-2.5 font-bold">XXL</td><td>120 cm</td><td>80 cm</td><td>64 cm</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+                <div x-show="guideOpen" class="px-5 pb-5 text-xs sm:text-sm text-stone-600 leading-relaxed border-t border-[#EAE1D3]/70 pt-4">
+                    @include('partials.panduan-ukuran-display', ['panduanUkuran' => $produk->panduan_ukuran])
                 </div>
             </div>
             @endif
@@ -599,26 +562,8 @@
 
                 <div x-show="descOpen" class="px-5 pb-5 text-xs sm:text-sm text-stone-600 leading-relaxed space-y-3 border-t border-[#EAE1D3]/70 pt-4">
                     <p class="text-stone-800 leading-relaxed">
-                        {{ $deskripsiProduk }}
+                        {!! nl2br(e($deskripsiProduk)) !!}
                     </p>
-                    <ul class="space-y-1.5 text-stone-700 text-xs sm:text-sm pt-2">
-                        <li class="flex items-start gap-2">
-                            <span class="text-stone-400">•</span>
-                            <span><strong>Model:</strong> Regular Fit yang pas di badan, kerah rapi dengan kancing dalam</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <span class="text-stone-400">•</span>
-                            <span><strong>Bahan:</strong> Katun Prima Halus, adem dan nyaman di kulit</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <span class="text-stone-400">•</span>
-                            <span><strong>Kancing:</strong> Kancing batok kelapa alami dengan jahitan kuat dan rapi</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <span class="text-stone-400">•</span>
-                            <span><strong>Saku:</strong> Satu saku di dada kiri dengan motif batik yang menyatu rapi</span>
-                        </li>
-                    </ul>
                 </div>
             </div>
 
@@ -833,35 +778,7 @@
                 <h3 class="font-serif-title text-xl font-bold text-stone-900">Panduan Ukuran Baju</h3>
                 <button @click="sizeGuideModal = false" class="text-stone-400 hover:text-stone-800 text-xl font-bold">&times;</button>
             </div>
-            @if(!empty($produk->panduan_ukuran))
-                <div class="mb-5 bg-[#FAF7F2] border border-[#ECE5D8] rounded-2xl p-4 text-xs sm:text-sm text-stone-700 whitespace-pre-line leading-relaxed font-sans">
-                    <div class="text-[11px] font-bold tracking-wider text-[#8C6D58] uppercase mb-1.5 flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        Panduan Khusus Produk Ini
-                    </div>
-                    {{ $produk->panduan_ukuran }}
-                </div>
-            @endif
-            <div class="overflow-x-auto text-xs sm:text-sm">
-                <div class="text-[11px] font-semibold text-stone-500 uppercase tracking-wider mb-2">Panduan Ukuran Baju (cm)</div>
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-stone-200 text-stone-500 font-semibold">
-                            <th class="py-2.5">Ukuran</th>
-                            <th class="py-2.5">Lingkar Dada</th>
-                            <th class="py-2.5">Panjang Baju</th>
-                            <th class="py-2.5">Panjang Lengan</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-stone-100 text-stone-700">
-                        <tr><td class="py-2.5 font-bold">S</td><td>104 cm</td><td>72 cm</td><td>60 cm</td></tr>
-                        <tr><td class="py-2.5 font-bold">M</td><td>108 cm</td><td>74 cm</td><td>61 cm</td></tr>
-                        <tr><td class="py-2.5 font-bold">L</td><td>112 cm</td><td>76 cm</td><td>62 cm</td></tr>
-                        <tr><td class="py-2.5 font-bold">XL</td><td>116 cm</td><td>78 cm</td><td>63 cm</td></tr>
-                        <tr><td class="py-2.5 font-bold">XXL</td><td>120 cm</td><td>80 cm</td><td>64 cm</td></tr>
-                    </tbody>
-                </table>
-            </div>
+            @include('partials.panduan-ukuran-display', ['panduanUkuran' => $produk->panduan_ukuran])
         </div>
     </div>
 

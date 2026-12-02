@@ -221,7 +221,7 @@ class OrderController extends Controller
             };
 
             $shipmentData = [
-                'no_resi' => $payload['tracking_number'] ?? $order->tracking_number,
+                'no_resi' => $payload['no_resi'] ?? $order->no_resi,
                 'status_pengiriman' => $pengirimanStatus,
             ];
             if ($newStatus === OrderStatus::SHIPPED) {
@@ -354,11 +354,7 @@ class OrderController extends Controller
                 if (! in_array($order->status, [OrderStatus::COMPLETED, OrderStatus::SHIPPED], true)) {
                     foreach ($order->items as $item) {
                         if ($item->produk) {
-                            $extractedUkuran = null;
-                            if (preg_match('/\((S|M|L|XL|XXL|All Size)\)$/i', (string) $item->produk_name, $m)) {
-                                $extractedUkuran = strtoupper($m[1]);
-                            }
-                            $item->produk->incrementStokForUkuran($extractedUkuran, $item->quantity);
+                            $item->produk->incrementStokForUkuran($item->extractPurchasedSize(), $item->quantity);
                         }
                     }
                 }

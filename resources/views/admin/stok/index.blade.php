@@ -260,7 +260,7 @@
                                             <div class="flex items-center gap-2 mt-1 text-[11px] text-[#7A7269]">
                                                 <span class="font-mono font-semibold">{{ $produk->kode_produk }}</span>
                                                 <span>•</span>
-                                                <span>{{ $produk->material ?? 'Katun Primissima' }}</span>
+                                                <span>{{ $produk->ukuran ?: 'Standar' }}</span>
                                             </div>
                                         </div>
                                     </div>

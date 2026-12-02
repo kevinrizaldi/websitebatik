@@ -77,7 +77,7 @@
               @if(isset($produks) && $produks->isNotEmpty())
                   @foreach($produks as $p)
                   {
-                      id: {{ $p->id }},
+                      id: {{ json_encode($p->kode_produk) }},
                       nama: {{ json_encode($p->nama) }},
                       fullName: {{ json_encode($p->nama) }},
                       kategori: {{ json_encode($p->kategoriRelasi?->nama_kategori ?? $p->kategori ?? 'Koleksi Batik') }},

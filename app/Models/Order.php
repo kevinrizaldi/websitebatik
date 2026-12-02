@@ -117,20 +117,11 @@ class Order extends Model
         'total_price',
         'shipping_cost',
         'payment_method',
-        'payment_proof',
         'tracking_number',
         'payment_status',
-        'payment_type',
         'paid_at',
         'payment_deadline',
         'cancel_requested_at',
-        'raw_notification',
-        'midtrans_order_id',
-        'snap_token',
-        'transaction_id',
-        'bukti_pembayaran',
-        'tipe_pembayaran',
-        'notifikasi_mentah',
     ];
 
     protected $casts = [
@@ -317,11 +308,7 @@ class Order extends Model
         // Restore product stock
         foreach ($this->items as $item) {
             if ($item->produk) {
-                $extractedUkuran = null;
-                if (preg_match('/\((S|M|L|XL|XXL|All Size)\)$/i', (string) $item->produk_name, $m)) {
-                    $extractedUkuran = strtoupper($m[1]);
-                }
-                $item->produk->incrementStokForUkuran($extractedUkuran, $item->quantity);
+                $item->produk->incrementStokForUkuran($item->extractPurchasedSize(), $item->quantity);
             }
         }
 

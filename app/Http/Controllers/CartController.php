@@ -40,7 +40,7 @@ class CartController extends Controller
     public function store(AddToCartRequest $request): JsonResponse|RedirectResponse
     {
         $result = $this->cartService->addToCart(
-            productId: (int) $request->validated('produk_id'),
+            productId: (string) $request->validated('produk_id'),
             requestedQty: (int) ($request->validated('qty') ?? 1),
             ukuran: $request->validated('ukuran'),
             varian: $request->validated('varian')

@@ -199,9 +199,9 @@
                                                 Kode: {{ $ulasan->produk->kode_produk }}
                                             </span>
                                         @endif
-                                        @if (!empty($ulasan->produk?->ukuran))
+                                        @if (!empty($ulasan->purchased_ukuran))
                                             <span class="text-[11px] text-[#8C827A]">
-                                                Size: {{ explode(',', $ulasan->produk->ukuran)[0] }}
+                                                Size: {{ $ulasan->purchased_ukuran }}
                                             </span>
                                         @endif
                                     </div>

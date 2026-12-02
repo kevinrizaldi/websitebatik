@@ -87,7 +87,7 @@ class MidtransService
             $grossAmount += $lineTotal;
 
             $itemDetails[] = [
-                'id' => $item->produk_id ?? 'ITEM-'.$item->id,
+                'id' => $item->kode_produk ?? 'ITEM-'.$item->id,
                 'price' => $priceRupiah,
                 'quantity' => (int) $item->quantity,
                 'name' => mb_substr((string) $item->produk_name, 0, 50),

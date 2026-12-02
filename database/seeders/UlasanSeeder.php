@@ -186,16 +186,30 @@ class UlasanSeeder extends Seeder
             ],
         ];
 
+        $productCodeMap = [
+            1 => 'BTK-PRG-001',
+            2 => 'BTK-MGM-002',
+            3 => 'BTK-KWG-003',
+            4 => 'BTK-TRN-004',
+            5 => 'BTK-TNN-005',
+            6 => 'BTK-SDM-006',
+            7 => 'BTK-OLH-007',
+            8 => 'BTK-OLH-008',
+            9 => 'BTK-PRG-009',
+            10 => 'BTK-DRS-010',
+        ];
+
         foreach ($reviews as $rev) {
             $foto = $rev['photos'] ?? (! empty($rev['image_path']) ? [$rev['image_path']] : null);
+            $kodeProduk = $productCodeMap[$rev['product_id']] ?? $rev['product_id'];
 
             Review::firstOrCreate(
                 [
-                    'produk_id' => $rev['product_id'],
+                    'kode_produk' => $kodeProduk,
                     'nama_pelanggan' => $rev['customer_name'],
                 ],
                 [
-                    'produk_id' => $rev['product_id'],
+                    'kode_produk' => $kodeProduk,
                     'pengguna_id' => $rev['user_id'] ?? null,
                     'nama_pelanggan' => $rev['customer_name'],
                     'rating' => $rev['rating'],

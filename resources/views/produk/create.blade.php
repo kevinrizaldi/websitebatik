@@ -84,7 +84,7 @@
 
                         {{-- Hidden File Inputs --}}
                         <input type="file" name="gambar" id="heroImageInput" accept="image/*" class="hidden" @change="handleHeroChange($event)">
-                        <input type="file" name="gambar_lainnya[]" id="otherImagesInput" multiple accept="image/*" class="hidden" @change="handleOtherChange($event)">
+                        <input type="file" name="gambar_pendukung[]" id="otherImagesInput" multiple accept="image/*" class="hidden" @change="handleOtherChange($event)">
 
                         {{-- Main Hero Image Slot --}}
                         <div class="relative rounded-2xl border-2 border-dashed transition overflow-hidden group"
@@ -193,7 +193,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                                 </svg>
                                 <span class="text-xs font-semibold text-[#1E1B18]">Tarik &amp; Lepaskan Berkas Foto Tambahan Di Sini</span>
-                                <span class="text-[10px] text-[#8C827A]">Mendukung format JPG, PNG, atau WEBP (Rekomendasi rasio 4:5 atau 1:1)</span>
+                                <span class="text-[10px] text-[#8C827A]">Mendukung format JPG, PNG, atau WEBP (Maks. 9 foto tambahan, total 10 foto)</span>
                                 <div x-show="otherPreviews.length > 0" class="pt-1">
                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FAF4ED] text-[#8C6D58] text-[10px] font-semibold border border-[#E5DDD0]">
                                         <span x-text="otherPreviews.length + ' Foto Tambahan Terpilih (Maks. 9)'"></span>
@@ -260,7 +260,7 @@
                                 <input type="text"
                                        name="kode_produk"
                                        value="{{ old('kode_produk') }}"
-                                       placeholder="# HSO-BJK-024"
+                                       placeholder="HSO-BJK-024"
                                        maxlength="30"
                                        required
                                        class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] placeholder-[#9C948A] font-mono focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
@@ -278,7 +278,7 @@
                                        value="{{ old('harga') }}"
                                        placeholder="385000"
                                        min="0"
-                                       max="10000000"
+                                       max="9999999"
                                        onkeydown="if(['e','E','+','-','.'].includes(event.key)) event.preventDefault();"
                                        oninput="this.value = this.value.replace(/[^0-9]/g, ''); if (this.value !== '' && Number(this.value) > Number(this.max)) this.value = this.max;"
                                        required
@@ -294,7 +294,7 @@
                                        value="{{ old('harga_coret') }}"
                                        placeholder="Contoh: 475000"
                                        min="0"
-                                       max="10000000"
+                                       max="9999999"
                                        onkeydown="if(['e','E','+','-','.'].includes(event.key)) event.preventDefault();"
                                        oninput="this.value = this.value.replace(/[^0-9]/g, ''); if (this.value !== '' && Number(this.value) > Number(this.max)) this.value = this.max;"
                                        class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#7A7269] placeholder-[#9C948A] focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">
@@ -525,8 +525,8 @@
                         </div>
 
                         <textarea name="deskripsi"
-                                  rows="4"
-                                  maxlength="255"
+                                  rows="5"
+                                  maxlength="5000"
                                   placeholder="Tuliskan deskripsi lengkap mengenai produk batik ini..."
                                   class="w-full py-2.5 px-3.5 rounded-xl border border-[#ECE5D8] bg-[#FAF7F2] text-xs text-[#1E1B18] leading-relaxed placeholder-[#9C948A] focus:outline-none focus:ring-2 focus:ring-[#8C6D58] focus:bg-white transition">{{ old('deskripsi') }}</textarea>
                     </div>
@@ -673,7 +673,6 @@
                     document.getElementById('heroImageInput').click();
                 },
                 otherPreviews: [],
-                slotLabels: ['Detail Serat', 'Pola Motif', 'Tampak Belakang', 'Ramah Lingkungan'],
                 handleOtherChange(event) {
                     this.addOtherFiles(event.target.files);
                 },
@@ -688,7 +687,7 @@
                     for (const file of files) {
                         if (!file.type.startsWith('image/')) continue;
                         if (this.otherPreviews.length >= 9) {
-                            alert('Maksimal foto tambahan yang dapat diunggah adalah 9 foto.');
+                            alert('Maksimal foto tambahan yang dapat diunggah adalah 9 foto (total 10 foto).');
                             break;
                         }
                         if (file.size > 2 * 1024 * 1024) {

@@ -17,10 +17,13 @@ class Product extends Model
 
     protected $table = 'produk';
 
-    protected $primaryKey = 'id_produk';
+    protected $primaryKey = 'kode_produk';
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
 
     protected $fillable = [
-        'admin_id',
         'kategori_id',
         'nama',
         'kode_produk',
@@ -31,12 +34,10 @@ class Product extends Model
         'berat',
         'status',
         'deskripsi',
-        'material',
         'ukuran',
         'panduan_ukuran',
         'stok_ukuran',
         'gambar',
-        'gambar_lainnya',
         'unggulan',
         // English compatibility aliases (mapped via mutators):
         'category_id',
@@ -49,7 +50,6 @@ class Product extends Model
         'size',
         'size_stock',
         'image',
-        'other_images',
         'is_featured',
     ];
 
@@ -60,7 +60,6 @@ class Product extends Model
         'stok' => 'integer',
         'berat' => 'integer',
         'stok_ukuran' => 'array',
-        'gambar_lainnya' => 'array',
     ];
 
     public static function statusForStock(int $stock): string
@@ -123,12 +122,12 @@ class Product extends Model
 
     public function reviews(): HasMany
     {
-        return $this->hasMany(Review::class, 'produk_id');
+        return $this->hasMany(Review::class, 'kode_produk', 'kode_produk');
     }
 
     public function orderItems(): HasMany
     {
-        return $this->hasMany(OrderItem::class, 'produk_id');
+        return $this->hasMany(OrderItem::class, 'kode_produk', 'kode_produk');
     }
 
     /**
@@ -207,6 +206,11 @@ class Product extends Model
         $this->attributes['kategori_id'] = $value;
     }
 
+    public function setCategoryAttribute(mixed $value): void
+    {
+        $this->attributes['kategori'] = $value;
+    }
+
     public function getDescriptionAttribute(): ?string
     {
         return $this->attributes['deskripsi'] ?? null;
@@ -219,12 +223,85 @@ class Product extends Model
 
     public function getImageAttribute(): ?string
     {
-        return $this->attributes['gambar'] ?? null;
+        return $this->gambar_list[0] ?? null;
     }
 
     public function setImageAttribute(mixed $value): void
     {
-        $this->attributes['gambar'] = $value;
+        if (is_array($value)) {
+            $this->setGambarAttribute($value);
+
+            return;
+        }
+
+        $path = is_string($value) ? trim($value) : '';
+        $existing = $this->gambar_list;
+
+        if ($path === '') {
+            if (count($existing) <= 1) {
+                $this->attributes['gambar'] = null;
+            }
+
+            return;
+        }
+
+        $rest = array_values(array_filter(array_slice($existing, 1), fn (string $p): bool => $p !== $path));
+        $merged = array_slice(array_merge([$path], $rest), 0, 10);
+        $this->attributes['gambar'] = json_encode($merged);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function getGambarListAttribute(): array
+    {
+        return $this->normalizeImageList($this->attributes['gambar'] ?? null);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function getGambarAttribute(): array
+    {
+        return $this->gambar_list;
+    }
+
+    public function setGambarAttribute(mixed $value): void
+    {
+        $list = $this->normalizeImageList($value);
+        $this->attributes['gambar'] = $list !== [] ? json_encode($list) : null;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function normalizeImageList(mixed $value): array
+    {
+        if (is_string($value)) {
+            $trimmed = trim($value);
+            if ($trimmed === '') {
+                return [];
+            }
+            $decoded = json_decode($trimmed, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                $value = $decoded;
+            } else {
+                $value = [$trimmed];
+            }
+        }
+
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $clean = [];
+        foreach ($value as $item) {
+            if (is_string($item) && trim($item) !== '') {
+                $clean[] = trim($item);
+            }
+        }
+
+        return array_slice(array_values(array_unique($clean)), 0, 10);
     }
 
     public function getSizeAttribute(): ?string
@@ -252,23 +329,6 @@ class Product extends Model
     public function setSizeStockAttribute(mixed $value): void
     {
         $this->attributes['stok_ukuran'] = is_array($value) ? json_encode($value) : $value;
-    }
-
-    public function getOtherImagesAttribute(): mixed
-    {
-        $raw = $this->attributes['gambar_lainnya'] ?? null;
-        if (is_string($raw)) {
-            $decoded = json_decode($raw, true);
-
-            return json_last_error() === JSON_ERROR_NONE ? $decoded : $raw;
-        }
-
-        return $raw;
-    }
-
-    public function setOtherImagesAttribute(mixed $value): void
-    {
-        $this->attributes['gambar_lainnya'] = is_array($value) ? json_encode($value) : $value;
     }
 
     // ── Helper Attributes ──────────────────────────────────────────────────────
@@ -328,7 +388,7 @@ class Product extends Model
 
     public function getImageUrlAttribute(): string
     {
-        $image = (string) ($this->image ?? $this->gambar ?? '');
+        $image = (string) ($this->image ?? '');
 
         if (str_starts_with($image, 'http')) {
             return $image;
@@ -369,6 +429,25 @@ class Product extends Model
     public function getGambarUrlAttribute(): string
     {
         return $this->image_url;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function getGambarUrlsAttribute(): array
+    {
+        $urls = [];
+        foreach ($this->gambar_list as $path) {
+            if (str_starts_with($path, 'http')) {
+                $urls[] = $path;
+            } elseif (file_exists(public_path($path))) {
+                $urls[] = asset($path);
+            } elseif (file_exists(storage_path('app/public/'.$path))) {
+                $urls[] = asset('storage/'.$path);
+            }
+        }
+
+        return $urls !== [] ? $urls : [$this->image_url];
     }
 
     // ── Stock per Size Methods ─────────────────────────────────────────────────
@@ -424,6 +503,27 @@ class Product extends Model
         return $this->getSizeStockArray();
     }
 
+    /**
+     * Resolve the default single size for cart quick-add when caller omits size.
+     */
+    public function resolveDefaultSize(): string
+    {
+        $sizeStock = $this->getSizeStockArray();
+        foreach ($sizeStock as $size => $stock) {
+            if ($stock > 0) {
+                return (string) $size;
+            }
+        }
+
+        if ($sizeStock !== []) {
+            return (string) array_key_first($sizeStock);
+        }
+
+        $single = trim((string) ($this->ukuran ?? ''));
+
+        return ($single !== '' && ! str_contains($single, ',')) ? $single : 'All Size';
+    }
+
     public function getStockForSize(?string $size): int
     {
         $arr = $this->getSizeStockArray();
@@ -466,28 +566,32 @@ class Product extends Model
             $this->stock = $newTotal;
             $this->stok = $newTotal;
         } else {
-            $newTotal = max(0, ((int) ($this->stock ?? $this->stok ?? 0)) - $qty);
-            $this->stock = $newTotal;
-            $this->stok = $newTotal;
+            $remaining = $qty;
             $currentSizeStock = $this->size_stock ?? $this->stok_ukuran;
             if (! empty($currentSizeStock) && is_array($currentSizeStock)) {
-                $firstKey = array_key_first($currentSizeStock);
-                if ($firstKey !== null) {
-                    $currentSizeStock[$firstKey] = max(0, ((int) $currentSizeStock[$firstKey]) - $qty);
-                    $this->size_stock = $currentSizeStock;
-                    $this->stok_ukuran = $currentSizeStock;
+                foreach ($currentSizeStock as $szKey => $szStock) {
+                    if ($remaining <= 0) {
+                        break;
+                    }
+                    $avail = max(0, (int) $szStock);
+                    if ($avail > 0) {
+                        $take = min($avail, $remaining);
+                        $currentSizeStock[$szKey] = $avail - $take;
+                        $remaining -= $take;
+                    }
                 }
+                $this->size_stock = $currentSizeStock;
+                $this->stok_ukuran = $currentSizeStock;
+                $newTotal = array_sum(array_map('intval', $currentSizeStock));
+            } else {
+                $newTotal = max(0, ((int) ($this->stock ?? $this->stok ?? 0)) - $qty);
             }
+            $this->stock = $newTotal;
+            $this->stok = $newTotal;
         }
 
         $totalStock = (int) ($this->stock ?? $this->stok);
-        if ($totalStock == 0) {
-            $this->status = 'Habis';
-        } elseif ($totalStock <= 15) {
-            $this->status = 'Stok Menipis';
-        } else {
-            $this->status = 'Tersedia';
-        }
+        $this->status = self::statusForStock($totalStock);
 
         $this->save();
     }

@@ -23,7 +23,7 @@ class AddToCartRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'produk_id' => ['required', 'exists:produk,id_produk'],
+            'produk_id' => ['required', 'string', 'exists:produk,kode_produk'],
             'qty' => ['nullable', 'integer', 'min:1'],
             'ukuran' => ['nullable', 'string', 'max:50'],
             'varian' => ['nullable', 'string', 'max:255'],

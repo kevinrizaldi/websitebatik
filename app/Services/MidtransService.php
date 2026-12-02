@@ -61,7 +61,7 @@ class MidtransService
             $itemPrice = (int) round((float) $item->price);
             $itemQty = (int) $item->quantity;
             $items[] = [
-                'id' => 'PRD-'.$item->produk_id,
+                'id' => 'PRD-'.($item->kode_produk ?? $item->produk_id),
                 'price' => $itemPrice,
                 'quantity' => $itemQty,
                 'name' => Str::limit($item->produk_name, 45, '...'),

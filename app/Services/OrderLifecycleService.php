@@ -109,11 +109,7 @@ class OrderLifecycleService
             // Kembalikan stok produk yang sempat terpotong saat checkout.
             foreach ($order->items as $item) {
                 if ($item->produk) {
-                    $extractedUkuran = null;
-                    if (preg_match('/\((S|M|L|XL|XXL|All Size)\)$/i', (string) $item->produk_name, $m)) {
-                        $extractedUkuran = strtoupper($m[1]);
-                    }
-                    $item->produk->incrementStokForUkuran($extractedUkuran, $item->quantity);
+                    $item->produk->incrementStokForUkuran($item->extractPurchasedSize(), $item->quantity);
                 }
             }
 

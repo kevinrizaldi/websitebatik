@@ -45,8 +45,8 @@ class OrderFactory extends Factory
     public function definition(): array
     {
         $status = $this->faker->randomElement([
-            'Belum Dibayar',
-            'Menunggu Konfirmasi',
+            'Menunggu Pembayaran',
+            'Menunggu Diproses',
             'Diproses',
             'Dikirim',
             'Selesai',
@@ -63,11 +63,6 @@ class OrderFactory extends Factory
                 .$this->faker->numerify('##########');
         }
 
-        // Bukti bayar ada jika sudah melewati tahap Belum Dibayar
-        $paymentProof = in_array($status, ['Menunggu Konfirmasi', 'Diproses', 'Dikirim', 'Selesai'])
-            ? null   // dummy, tidak ada file asli
-            : null;
-
         return [
             'user_id' => $userId,
             'code' => 'ORD-'.now()->format('Ymd').'-'.strtoupper(Str::random(5)),
@@ -79,7 +74,6 @@ class OrderFactory extends Factory
                 750000, 890000, 1150000, 1500000, 2250000,
             ]),
             'payment_method' => $this->faker->randomElement($this->metodePembayaran),
-            'payment_proof' => $paymentProof,
             'status' => $status,
             'tracking_number' => $trackingNumber,
             'created_at' => $this->faker->dateTimeBetween('-3 months', 'now'),
@@ -91,8 +85,7 @@ class OrderFactory extends Factory
     public function belumDibayar(): static
     {
         return $this->state([
-            'status' => 'Belum Dibayar',
-            'payment_proof' => null,
+            'status' => 'Menunggu Pembayaran',
             'tracking_number' => null,
         ]);
     }
