@@ -8,7 +8,6 @@ use App\Http\Controllers\Admin\PelangganController;
 use App\Http\Controllers\Admin\PembayaranController;
 use App\Http\Controllers\Admin\PengirimanController;
 use App\Http\Controllers\Admin\StokController;
-use App\Http\Controllers\Admin\StoreSettingController;
 use App\Http\Controllers\Admin\UlasanController;
 use App\Http\Controllers\AlamatController;
 use App\Http\Controllers\CartController;
@@ -401,9 +400,6 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::post('/orders/{order}/sync-payment', [OrderController::class, 'syncPayment'])->name('orders.sync-payment');
         Route::post('/orders/sync-payments', [OrderController::class, 'syncAllPayments'])->name('orders.sync-all-payments');
 
-        // Pengaturan Toko
-        Route::get('/pengaturan', [StoreSettingController::class, 'index'])->name('pengaturan.index');
-        Route::patch('/pengaturan', [StoreSettingController::class, 'update'])->name('pengaturan.update');
     });
 });
 

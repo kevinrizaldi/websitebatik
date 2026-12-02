@@ -18,15 +18,17 @@ class AdminSeeder extends Seeder
     {
         $email = 'admin@webstorebatik.com';
 
-        $admin = User::updateOrCreate(
-            ['email' => $email],
-            [
-                'nama' => 'Administrator',
-                'password' => Hash::make('admin12345'),
-                'peran' => 'admin',
-                'email_verified_at' => now(),
-            ]
-        );
+        $admin = User::firstOrNew(['email' => $email]);
+        $admin->fill([
+            'nama' => 'Administrator',
+            'password' => Hash::make('admin12345'),
+            'peran' => 'admin',
+            'email_verified_at' => now(),
+        ]);
+        if (! str_starts_with((string) $admin->kode_pengguna, 'ADM-')) {
+            $admin->kode_pengguna = User::generateUserCode('admin');
+        }
+        $admin->save();
 
         if ($admin->wasRecentlyCreated) {
             $this->command->info("✓ Akun admin baru dibuat: {$email}");
@@ -38,17 +40,18 @@ class AdminSeeder extends Seeder
 
         // Akun customer demo
         $customerEmail = 'customer@webstorebatik.com';
-        User::updateOrCreate(
-            ['email' => $customerEmail],
-            [
-                'nama' => 'Budi Santoso',
-                'password' => Hash::make('password123'),
-                'peran' => 'customer',
-                'no_telepon' => '081234567890',
-                'kode_pelanggan' => User::generateCustomerCode(),
-                'email_verified_at' => now(),
-            ]
-        );
+        $customer = User::firstOrNew(['email' => $customerEmail]);
+        $customer->fill([
+            'nama' => 'Budi Santoso',
+            'password' => Hash::make('password123'),
+            'peran' => 'customer',
+            'no_telepon' => '081234567890',
+            'email_verified_at' => now(),
+        ]);
+        if (! str_starts_with((string) $customer->kode_pengguna, 'CST-')) {
+            $customer->kode_pengguna = User::generateUserCode();
+        }
+        $customer->save();
         $this->command->info("✓ Akun customer demo disiapkan: {$customerEmail} (password: password123)");
     }
 }

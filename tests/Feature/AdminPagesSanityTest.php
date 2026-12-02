@@ -77,7 +77,6 @@ class AdminPagesSanityTest extends TestCase
             'admin.pelanggan.index',
             'admin.pembayaran.index',
             'admin.pengiriman.index',
-            'admin.pengaturan.index',
             'admin.laporan.index',
             'admin.stok.index',
             'admin.ulasans.index',

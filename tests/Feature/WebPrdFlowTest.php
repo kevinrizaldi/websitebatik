@@ -89,17 +89,13 @@ class WebPrdFlowTest extends TestCase
         $response->assertStatus(403);
     }
 
-    public function test_admin_can_open_kategori_and_pengaturan_pages(): void
+    public function test_admin_can_open_kategori_page(): void
     {
         $admin = $this->admin();
 
         $this->actingAs($admin)->get(route('admin.kategori.index'))
             ->assertStatus(200)
             ->assertSee('Kelola Kategori');
-
-        $this->actingAs($admin)->get(route('admin.pengaturan.index'))
-            ->assertStatus(200)
-            ->assertSee('Pengaturan Toko');
     }
 
     public function test_customer_cannot_open_admin_kategori_page(): void

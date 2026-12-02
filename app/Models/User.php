@@ -39,12 +39,12 @@ class User extends Authenticatable implements MustVerifyEmail
         'tanggal_lahir',
         'fcm_token',
         'password',
-        'kode_pelanggan',
+        'kode_pengguna',
         'peran',
         // English compatibility aliases (mapped via mutators):
         'name',
         'phone',
-        'customer_code',
+        'user_code',
         'role',
     ];
 
@@ -71,15 +71,17 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
-    /**
-     * Generate a unique customer_code for this user.
-     * Format: CST-{Ymd}-{6 random chars}
-     */
-    public static function generateCustomerCode(): string
+    public static function generateUserCode(string $role = 'customer'): string
     {
+        $prefix = match ($role) {
+            'admin' => 'ADM',
+            'customer' => 'CST',
+            default => 'USR',
+        };
+
         do {
-            $code = 'CST-' . date('Ymd') . '-' . strtoupper(Str::random(6));
-        } while (self::where('kode_pelanggan', $code)->exists());
+            $code = $prefix.'-'.date('Ymd').'-'.strtoupper(Str::random(6));
+        } while (self::where('kode_pengguna', $code)->exists());
 
         return $code;
     }
@@ -182,14 +184,14 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->attributes['peran'] = $value;
     }
 
-    public function getCustomerCodeAttribute(): ?string
+    public function getUserCodeAttribute(): ?string
     {
-        return $this->attributes['kode_pelanggan'] ?? null;
+        return $this->attributes['kode_pengguna'] ?? null;
     }
 
-    public function setCustomerCodeAttribute(mixed $value): void
+    public function setUserCodeAttribute(mixed $value): void
     {
-        $this->attributes['kode_pelanggan'] = $value;
+        $this->attributes['kode_pengguna'] = $value;
     }
 
     /**

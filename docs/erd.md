@@ -168,17 +168,6 @@ erDiagram
         timestamp last_used_at "nullable"
         timestamp expires_at "nullable, index"
     }
-    store_settings {
-        bigint id PK
-        string nama_toko "default 'Website Batik Official'"
-        string kota_asal "default 'Kota Pekalongan'"
-        string provinsi_asal "default 'Jawa Tengah'"
-        string kode_pos_asal "default '51111'"
-        text alamat_asal "nullable"
-        string no_telepon_toko "nullable"
-        string email_toko "nullable"
-        text deskripsi_toko "nullable"
-    }
 ```
 
 ## Catatan relasi (PK / FK / cascade)
@@ -203,7 +192,7 @@ erDiagram
 Catatan lain:
 
 - **Dual kolom EN/ID**: banyak tabel menyimpan pasangan kolom legacy (`name`/`nama`, `price`/`harga`, `stock`/`stok`, dst.). Aplikasi menulis/membaca kolom EN lebih dulu dan jatuh ke kolom ID sebagai fallback — tidak ada migrasi data yang menghapus kolom ID.
-- **`store_settings`** dan framework tables tidak punya relasi FK ke tabel domain.
+- Framework tables tidak punya relasi FK ke tabel domain.
 - **Migration alter**: `province_id`/`city_id` ditambahkan ke `addresses` (RajaOngkir, `2026_11_03`); `google_id`/`avatar` + `password` jadi nullable ditambahkan ke `users` (`2026_11_06`).
 
 ## Inventaris tabel vs file migration
@@ -221,13 +210,12 @@ Catatan lain:
 | 9 | `categories` | `2026_09_16_000001_create_categories_table.php` | domain |
 | 10 | `products` | `2026_09_16_000002_create_products_table.php` | domain |
 | 11 | `addresses` | `2026_09_16_000003_create_addresses_table.php` + `2026_11_03_..._add_rajaongkir_ids...` | domain |
-| 12 | `store_settings` | `2026_09_16_000004_create_store_settings_table.php` | domain |
-| 13 | `orders` | `2026_09_16_000005_create_orders_table.php` | domain |
-| 14 | `order_items` | `2026_09_16_000006_create_order_items_table.php` | domain |
-| 15 | `cart_items` | `2026_09_16_000007_create_cart_items_table.php` | domain |
-| 16 | `payments` | `2026_09_16_000008_create_payments_table.php` | domain |
-| 17 | `shipments` | `2026_09_16_000009_create_shipments_table.php` | domain |
-| 18 | `reviews` | `2026_09_16_000010_create_reviews_table.php` | domain |
+| 12 | `orders` | `2026_09_16_000005_create_orders_table.php` | domain |
+| 13 | `order_items` | `2026_09_16_000006_create_order_items_table.php` | domain |
+| 14 | `cart_items` | `2026_09_16_000007_create_cart_items_table.php` | domain |
+| 15 | `payments` | `2026_09_16_000008_create_payments_table.php` | domain |
+| 16 | `shipments` | `2026_09_16_000009_create_shipments_table.php` | domain |
+| 17 | `reviews` | `2026_09_16_000010_create_reviews_table.php` | domain |
 | 19 | `personal_access_tokens` | `2026_11_12_032729_create_personal_access_tokens_table.php` | domain (Sanctum) |
 
 **Total: 19 tabel dari 16 file migration** (12 domain + 7 framework).

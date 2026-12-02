@@ -178,16 +178,18 @@ class CustomerSeeder extends Seeder
         foreach ($customers as $c) {
             $addressData = $c['address'];
 
-            $user = User::updateOrCreate(
-                ['email' => $c['email']],
-                [
-                    'nama' => $c['name'],
-                    'password' => $c['password'],
-                    'peran' => $c['role'],
-                    'no_telepon' => $c['phone'],
-                    'email_verified_at' => now(),
-                ]
-            );
+            $user = User::firstOrNew(['email' => $c['email']]);
+            $user->fill([
+                'nama' => $c['name'],
+                'password' => $c['password'],
+                'peran' => $c['role'],
+                'no_telepon' => $c['phone'],
+                'email_verified_at' => now(),
+            ]);
+            if (! str_starts_with((string) $user->kode_pengguna, 'CST-')) {
+                $user->kode_pengguna = User::generateUserCode('customer');
+            }
+            $user->save();
 
             if ($addressData !== null) {
                 $labelAlamat = $addressData['label_alamat'] ?? $addressData['label'] ?? 'Rumah';
