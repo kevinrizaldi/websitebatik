@@ -60,7 +60,7 @@ class LaporanController extends Controller
     {
         $report = $this->buildReport($request);
         $report['riwayatLaporan'] = Schema::hasTable('laporan')
-            ? Laporan::with('user:id_pengguna,nama')->latest()->take(10)->get()
+            ? Laporan::latest()->take(10)->get()
             : collect();
 
         return view('admin.laporan.index', $report);
@@ -411,14 +411,13 @@ class LaporanController extends Controller
         ];
     }
 
-    private function recordLaporan(array $report, string $format, ?string $catatan = null): ?Laporan
+    private function recordLaporan(array $report, string $format): ?Laporan
     {
         if (! Schema::hasTable('laporan')) {
             return null;
         }
 
         return Laporan::create([
-            'pengguna_id' => auth()->id(),
             'kode_laporan' => 'LAP-'.now()->format('YmdHis').'-'.Str::upper(Str::random(4)),
             'jenis_laporan' => $report['reportType'],
             'judul' => $report['title'],
@@ -426,11 +425,8 @@ class LaporanController extends Controller
             'tanggal_akhir' => $report['endDate'] ?? null,
             'filter_status' => $report['status'] ?? null,
             'format' => $format,
-            'total_baris' => $report['recordCount'],
             'total_pesanan' => $report['summary']['total_orders'] ?? 0,
             'total_pendapatan' => $report['totalRevenue'] ?? ($report['summary']['total_revenue'] ?? 0),
-            'ringkasan' => $report['summary'] ?? null,
-            'catatan' => $catatan,
         ]);
     }
 

@@ -207,9 +207,9 @@
                             <th class="py-3 px-5">Judul Laporan</th>
                             <th class="py-3 px-5">Periode</th>
                             <th class="py-3 px-5">Format</th>
-                            <th class="py-3 px-5 text-right">Baris / Order</th>
+                            <th class="py-3 px-5 text-right">Pesanan</th>
                             <th class="py-3 px-5 text-right">Total Pendapatan</th>
-                            <th class="py-3 px-5">Dibuat Oleh</th>
+                            <th class="py-3 px-5">Dibuat Pada</th>
                             <th class="py-3 px-5 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -227,13 +227,12 @@
                                     {{ $arsip->tanggal_mulai?->format('d/m/Y') ?? '-' }} s.d. {{ $arsip->tanggal_akhir?->format('d/m/Y') ?? '-' }}
                                 </td>
                                 <td class="py-3 px-5 uppercase text-[11px] font-bold text-[#8C6D58]">{{ $arsip->format }}</td>
-                                <td class="py-3 px-5 text-right">{{ $arsip->total_baris }} / {{ $arsip->total_pesanan }}</td>
+                                <td class="py-3 px-5 text-right">{{ $arsip->total_pesanan }}</td>
                                 <td class="py-3 px-5 text-right font-bold text-[#B85D3B] whitespace-nowrap">
                                     Rp {{ number_format((float) $arsip->total_pendapatan, 0, ',', '.') }}
                                 </td>
                                 <td class="py-3 px-5 text-[#5A544E]">
-                                    {{ $arsip->user?->name ?? 'Admin' }}
-                                    <div class="text-[10px] text-[#8C827A]">{{ $arsip->created_at?->format('d/m/Y H:i') }}</div>
+                                    {{ $arsip->created_at?->format('d/m/Y H:i') }}
                                 </td>
                                 <td class="py-3 px-5 text-right">
                                     <form action="{{ route('admin.laporan.destroy', $arsip) }}" method="POST" onsubmit="return confirm('Hapus riwayat laporan ini?');" class="inline">
