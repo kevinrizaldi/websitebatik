@@ -12,12 +12,13 @@ return new class extends Migration
             return;
         }
 
-        foreach (Schema::getForeignKeys('laporan') as $foreignKey) {
-            if (in_array('pengguna_id', $foreignKey['columns'] ?? [], true) && ! empty($foreignKey['name'])) {
-                Schema::table('laporan', function (Blueprint $table) use ($foreignKey): void {
-                    $table->dropForeign($foreignKey['name']);
-                });
-            }
+        $hasUserForeignKey = collect(Schema::getForeignKeys('laporan'))
+            ->contains(fn (array $foreignKey): bool => in_array('pengguna_id', $foreignKey['columns'] ?? [], true));
+
+        if ($hasUserForeignKey) {
+            Schema::table('laporan', function (Blueprint $table): void {
+                $table->dropForeign(['pengguna_id']);
+            });
         }
 
         $columnsToDrop = array_values(array_filter(

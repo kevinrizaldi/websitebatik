@@ -418,7 +418,6 @@ class LaporanController extends Controller
         }
 
         return Laporan::create([
-            'kode_laporan' => 'LAP-'.now()->format('YmdHis').'-'.Str::upper(Str::random(4)),
             'jenis_laporan' => $report['reportType'],
             'judul' => $report['title'],
             'tanggal_mulai' => $report['startDate'] ?? null,

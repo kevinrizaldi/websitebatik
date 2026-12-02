@@ -15,7 +15,6 @@ class Laporan extends Model
     protected $primaryKey = 'id_laporan';
 
     protected $fillable = [
-        'kode_laporan',
         'jenis_laporan',
         'judul',
         'tanggal_mulai',

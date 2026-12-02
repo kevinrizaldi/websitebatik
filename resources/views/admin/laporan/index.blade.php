@@ -216,7 +216,9 @@
                     <tbody class="divide-y divide-[#F3EDE6] text-[#1E1B18]">
                         @forelse ($riwayatLaporan ?? [] as $arsip)
                             <tr class="hover:bg-[#FCFAF7] transition">
-                                <td class="py-3 px-5 font-mono text-[11px] text-[#7A7269]">{{ $arsip->kode_laporan }}</td>
+                                <td class="py-3 px-5 font-mono text-[11px] text-[#7A7269]">
+                                    LAP-{{ str_pad((string) $arsip->id_laporan, 6, '0', STR_PAD_LEFT) }}
+                                </td>
                                 <td class="py-3 px-5 font-semibold">
                                     {{ $arsip->judul }}
                                     @if ($arsip->filter_status)
