@@ -235,10 +235,17 @@ class MidtransService
         }
 
         // Update Order
-        $order->update([
+        $orderUpdate = [
             'status' => $orderStatus,
             'metode_pembayaran' => 'Midtrans ('.strtoupper($paymentType).')',
-        ]);
+        ];
+        if ($orderStatus === 'Menunggu Diproses') {
+            $orderUpdate['status_pembayaran'] = Order::PAYMENT_PAID;
+            $orderUpdate['tanggal_bayar'] = $order->tanggal_bayar ?? now();
+        } elseif ($orderStatus === 'Dibatalkan') {
+            $orderUpdate['status_pembayaran'] = Order::PAYMENT_CANCELLED;
+        }
+        $order->update($orderUpdate);
 
         if ($order->user && in_array($orderStatus, ['Menunggu Diproses', 'Dibatalkan'], true)) {
             try {
