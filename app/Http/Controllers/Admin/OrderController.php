@@ -41,12 +41,18 @@ class OrderController extends Controller
             'dibatalkan' => Order::where('status', Order::STATUS_CANCELLED)->count(),
         ];
 
-        // Metrik Keuangan & Pembayaran Midtrans Gateway
+        // Metrik Keuangan & Pembayaran Midtrans Gateway (Omzet Bulan Berjalan)
+        $monthStart = now()->startOfMonth();
+        $monthEnd = now()->endOfMonth();
+
         $pendingCount = Order::paymentPending()->count();
         $pendingAmount = (float) Order::paymentPending()->sum('total_harga');
-        $successCount = Order::paid()->count();
-        $successAmount = (float) Order::paid()->sum('total_harga');
-        $gatewayAmount = (float) Payment::whereIn('status_pembayaran', [Payment::STATUS_PAID, 'settlement', 'capture'])->sum('jumlah_bayar');
+        $monthlyPaidQuery = Order::paid()->whereBetween('created_at', [$monthStart, $monthEnd]);
+        $successCount = (clone $monthlyPaidQuery)->count();
+        $successAmount = (float) $monthlyPaidQuery->sum('total_harga');
+        $gatewayAmount = (float) Payment::whereIn('status_pembayaran', [Payment::STATUS_PAID, 'settlement', 'capture'])
+            ->whereBetween('created_at', [$monthStart, $monthEnd])
+            ->sum('jumlah_bayar');
         if ($gatewayAmount <= 0) {
             $gatewayAmount = $successAmount;
         }

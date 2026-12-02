@@ -12,17 +12,6 @@
                     Pantau data transaksi pembayaran, status pengiriman pesanan, dan ringkasan penjualan batik Hamzah Style.
                 </p>
             </div>
-
-            {{-- Action Controls --}}
-            <div class="flex items-center gap-2.5 shrink-0">
-                <div class="inline-flex items-center gap-2.5 rounded-xl border border-[#E8E4DC] bg-white px-4 py-2.5 text-sm font-bold text-[#1E1B18] shadow-2xs">
-                    <svg class="h-5 w-5 text-[#A86544]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
-                    <time datetime="{{ now()->toDateString() }}">{{ now()->translatedFormat('l, d F Y') }}</time>
-                </div>
-
-            </div>
         </div>
 
         {{-- 5 KARTU METRIK UTAMA --}}
@@ -154,7 +143,7 @@
                     <form method="GET" action="{{ route('dashboard') }}" class="flex shrink-0 items-center gap-2">
                         <label for="dashboard-sales-year" class="text-sm font-semibold text-[#5A544E]">Tahun</label>
                         <select id="dashboard-sales-year" name="year" onchange="this.form.submit()"
-                                class="rounded-xl border border-[#EFECE6] bg-white px-3 py-2 text-sm font-semibold text-[#1E1B18] focus:border-[#A86544] focus:ring-[#A86544]">
+                                class="rounded-xl border border-[#EFECE6] bg-white pl-3.5 pr-10 py-2 text-sm font-semibold text-[#1E1B18] focus:border-[#A86544] focus:ring-[#A86544]">
                             @foreach ($chartYearOptions as $yearOption)
                                 <option value="{{ $yearOption }}" @selected($yearOption === $chartYear)>{{ $yearOption }}</option>
                             @endforeach

@@ -115,8 +115,7 @@
                     </p>
                 </div>
                 <div class="mt-4 flex items-center gap-1 text-[11px] font-semibold text-[#A86544]">
-                    
-                    <span>Total pesanan berhasil</span>
+                    <span>{{ now()->translatedFormat('F Y') }} • {{ $successCount ?? 0 }} pesanan berhasil</span>
                 </div>
             </div>
         </div>
