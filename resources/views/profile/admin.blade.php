@@ -56,11 +56,7 @@
         @if ($errors->any())
             <div class="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs sm:text-sm shadow-xs">
                 <p class="font-bold mb-1">Harap perbaiki kesalahan berikut:</p>
-                <ul class="list-disc pl-5 space-y-0.5 text-xs">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
+                <p class="text-xs font-medium">{{ $errors->first() }}</p>
             </div>
         @endif
 
@@ -96,9 +92,6 @@
                         </form>
                         <span class="absolute top-1 right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center text-white text-[10px]"><svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></span>
                     </div>
-                    @error('avatar')
-                        <p role="alert" class="mt-2 text-xs text-rose-600">{{ $message }}</p>
-                    @enderror
 
                     <div>
                         <h3 class="font-serif font-bold text-lg text-[#1E1B18]">{{ $user->name }}</h3>

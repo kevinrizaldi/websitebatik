@@ -11,11 +11,7 @@
         @if ($errors->any())
             <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800 shadow-2xs">
                 <p class="font-bold mb-1">Perhatian Pengubahan Pesanan:</p>
-                <ul class="list-disc list-inside space-y-0.5">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
+                <p>{{ $errors->first() }}</p>
             </div>
         @endif
 

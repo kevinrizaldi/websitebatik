@@ -113,8 +113,8 @@ class ProdukController extends Controller
         $isTesting = app()->runningUnitTests();
 
         $validated = $request->validate([
-            'nama' => 'required|string|max:100|unique:produk,nama|regex:/^[a-zA-Z0-9\s]+$/',
-            'kode_produk' => ['required', 'string', 'max:30', 'regex:/^[a-zA-Z0-9._-]+$/', 'unique:produk,kode_produk'],
+            'nama' => 'bail|required|string|max:100|unique:produk,nama|regex:/^[a-zA-Z0-9\s]+$/',
+            'kode_produk' => ['bail', 'required', 'string', 'max:30', 'regex:/^[a-zA-Z0-9._-]+$/', 'unique:produk,kode_produk'],
             'kategori' => 'required|string|max:50',
             'kategori_id' => 'nullable|exists:kategori,id_kategori',
             'harga' => 'required|numeric|min:0|max:9999999',
@@ -130,23 +130,7 @@ class ProdukController extends Controller
             'gambar' => ($isTesting && ! $request->hasFile('gambar')) ? 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048' : 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
             'gambar_pendukung' => 'nullable|array|max:9',
             'gambar_pendukung.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-        ], [
-            'nama.unique' => 'Nama produk sudah digunakan, tidak boleh sama.',
-            'nama.regex' => 'Nama produk tidak boleh menggunakan simbol.',
-            'kode_produk.regex' => 'Kode produk hanya boleh berisi huruf, angka, tanda hubung (-), garis bawah (_), atau titik (.).',
-            'harga.required' => 'Harga produk wajib diisi.',
-            'harga.numeric' => 'Harga produk harus berupa angka.',
-            'harga.min' => 'Harga produk tidak boleh minus (minimal Rp 0).',
-            'harga.max' => 'Harga produk maksimal adalah Rp 9.999.999.',
-            'harga_coret.gt' => 'Harga coret harus lebih tinggi dari harga jual.',
-            'stok.integer' => 'Stok produk harus berupa bilangan bulat.',
-            'stok.min' => 'Stok produk tidak boleh minus (minimal 0).',
-            'stok.max' => 'Stok produk maksimal adalah 1.000 unit.',
-            'gambar.required' => 'Foto utama produk wajib diunggah.',
-            'gambar.image' => 'Berkas foto utama harus berupa gambar.',
-            'gambar.mimes' => 'Format foto utama harus JPG, JPEG, PNG, atau WEBP.',
-            'gambar.max' => 'Ukuran foto utama maksimal 2 MB.',
-        ]);
+        ], $this->productValidationMessages());
 
         $isKainBatik = str_contains(strtolower($validated['kategori'] ?? ''), 'kain');
 
@@ -252,8 +236,8 @@ class ProdukController extends Controller
         $hasImage = ! empty($produk->gambar_list);
 
         $validated = $request->validate([
-            'nama' => 'required|string|max:100|unique:produk,nama,'.$produk->kode_produk.',kode_produk|regex:/^[a-zA-Z0-9\s]+$/',
-            'kode_produk' => ['required', 'string', 'max:30', 'regex:/^[a-zA-Z0-9._-]+$/', 'unique:produk,kode_produk,'.$produk->kode_produk.',kode_produk'],
+            'nama' => 'bail|required|string|max:100|unique:produk,nama,'.$produk->kode_produk.',kode_produk|regex:/^[a-zA-Z0-9\s]+$/',
+            'kode_produk' => ['bail', 'required', 'string', 'max:30', 'regex:/^[a-zA-Z0-9._-]+$/', 'unique:produk,kode_produk,'.$produk->kode_produk.',kode_produk'],
             'kategori' => 'required|string|max:50',
             'kategori_id' => 'nullable|exists:kategori,id_kategori',
             'harga' => 'required|numeric|min:0|max:9999999',
@@ -271,23 +255,7 @@ class ProdukController extends Controller
             'gambar_pendukung.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'hapus_gambar' => 'nullable|array',
             'hapus_gambar.*' => 'nullable|string',
-        ], [
-            'nama.unique' => 'Nama produk sudah digunakan, tidak boleh sama.',
-            'nama.regex' => 'Nama produk tidak boleh menggunakan simbol.',
-            'kode_produk.regex' => 'Kode produk hanya boleh berisi huruf, angka, tanda hubung (-), garis bawah (_), atau titik (.).',
-            'harga.required' => 'Harga produk wajib diisi.',
-            'harga.numeric' => 'Harga produk harus berupa angka.',
-            'harga.min' => 'Harga produk tidak boleh minus (minimal Rp 0).',
-            'harga.max' => 'Harga produk maksimal adalah Rp 9.999.999.',
-            'harga_coret.gt' => 'Harga coret harus lebih tinggi dari harga jual.',
-            'stok.integer' => 'Stok produk harus berupa bilangan bulat.',
-            'stok.min' => 'Stok produk tidak boleh minus (minimal 0).',
-            'stok.max' => 'Stok produk maksimal adalah 1.000 unit.',
-            'gambar.required' => 'Foto utama produk wajib diunggah.',
-            'gambar.image' => 'Berkas foto utama harus berupa gambar.',
-            'gambar.mimes' => 'Format foto utama harus JPG, JPEG, PNG, atau WEBP.',
-            'gambar.max' => 'Ukuran foto utama maksimal 2 MB.',
-        ]);
+        ], $this->productValidationMessages());
 
         $isKainBatik = str_contains(strtolower($validated['kategori'] ?? ''), 'kain');
 
@@ -499,6 +467,53 @@ class ProdukController extends Controller
         }
 
         return redirect()->back()->with('success', $message);
+    }
+
+    /**
+     * Pesan validasi terstandar dalam Bahasa Indonesia untuk tambah & edit produk.
+     */
+    private function productValidationMessages(): array
+    {
+        return [
+            'nama.required' => 'Nama produk wajib diisi.',
+            'nama.max' => 'Nama produk maksimal 100 karakter.',
+            'nama.unique' => 'Nama produk sudah digunakan, tidak boleh sama.',
+            'nama.regex' => 'Nama produk tidak boleh menggunakan simbol.',
+            'kode_produk.required' => 'Kode produk wajib diisi.',
+            'kode_produk.max' => 'Kode produk maksimal 30 karakter.',
+            'kode_produk.unique' => 'Kode produk sudah digunakan, tidak boleh sama.',
+            'kode_produk.regex' => 'Kode produk hanya boleh berisi huruf, angka, tanda hubung (-), garis bawah (_), atau titik (.).',
+            'kategori.required' => 'Kategori produk wajib dipilih.',
+            'kategori.max' => 'Kategori produk maksimal 50 karakter.',
+            'harga.required' => 'Harga produk wajib diisi.',
+            'harga.numeric' => 'Harga produk harus berupa angka.',
+            'harga.min' => 'Harga produk tidak boleh minus (minimal Rp 0).',
+            'harga.max' => 'Harga produk maksimal adalah Rp 9.999.999.',
+            'harga_coret.numeric' => 'Harga coret harus berupa angka.',
+            'harga_coret.min' => 'Harga coret tidak boleh minus (minimal Rp 0).',
+            'harga_coret.max' => 'Harga coret maksimal adalah Rp 9.999.999.',
+            'harga_coret.gt' => 'Harga coret harus lebih tinggi dari harga jual.',
+            'berat.integer' => 'Berat produk harus berupa bilangan bulat.',
+            'berat.min' => 'Berat produk minimal 1 gram.',
+            'berat.max' => 'Berat produk maksimal 10.000 gram.',
+            'stok.integer' => 'Stok produk harus berupa bilangan bulat.',
+            'stok.min' => 'Stok produk tidak boleh minus (minimal 0).',
+            'stok.max' => 'Stok produk maksimal adalah 1.000 unit.',
+            'stok_ukuran.*.integer' => 'Stok tiap ukuran harus berupa bilangan bulat.',
+            'stok_ukuran.*.min' => 'Stok tiap ukuran tidak boleh minus.',
+            'stok_ukuran.*.max' => 'Stok tiap ukuran maksimal 1.000 unit.',
+            'deskripsi.max' => 'Deskripsi produk maksimal 5.000 karakter.',
+            'ukuran.max' => 'Daftar ukuran maksimal 150 karakter.',
+            'panduan_ukuran.max' => 'Panduan ukuran maksimal 1.000 karakter.',
+            'gambar.required' => 'Foto utama produk wajib diunggah.',
+            'gambar.image' => 'Berkas foto utama harus berupa gambar.',
+            'gambar.mimes' => 'Format foto utama harus JPG, JPEG, PNG, atau WEBP.',
+            'gambar.max' => 'Ukuran foto utama maksimal 2 MB.',
+            'gambar_pendukung.max' => 'Foto pendukung maksimal 9 gambar.',
+            'gambar_pendukung.*.image' => 'Berkas foto pendukung harus berupa gambar.',
+            'gambar_pendukung.*.mimes' => 'Format foto pendukung harus JPG, JPEG, PNG, atau WEBP.',
+            'gambar_pendukung.*.max' => 'Ukuran tiap foto pendukung maksimal 2 MB.',
+        ];
     }
 
     /**

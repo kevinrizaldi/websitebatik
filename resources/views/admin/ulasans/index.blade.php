@@ -28,9 +28,7 @@
 
         @if ($errors->any())
             <div class="p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs sm:text-sm shadow-xs">
-                @foreach ($errors->all() as $error)
-                    <p class="font-medium">• {{ $error }}</p>
-                @endforeach
+                <p class="font-medium">{{ $errors->first() }}</p>
             </div>
         @endif
 
