@@ -78,7 +78,6 @@
                             </span>
                             <span class="text-[#5A544E] text-[11px]">Dari total ulasan</span>
                         </div>
-                        <p class="text-[10px] text-[#8C827A] mt-2">Memiliki akun atau riwayat pesanan</p>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
                         <svg class="w-5 h-5 fill-none" stroke="currentColor" viewBox="0 0 24 24">
@@ -177,7 +176,7 @@
                 @endphp
                 <div class="bg-white rounded-2xl border border-[#ECE5D8] p-5 sm:p-6 shadow-xs hover:border-[#D9D0C5] transition">
                     <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-                        
+
                         {{-- Left Column: User, Product, Rating, Content, Photos, Curator Reply --}}
                         <div class="flex-1 space-y-3.5">
                             {{-- Customer & Product Header Row --}}
