@@ -26,6 +26,7 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
+use App\Services\MidtransService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -215,6 +216,8 @@ Route::get('/pesanan', function () {
                     }
                 }
 
+                app(MidtransService::class)->refreshPendingOrders($orders);
+
                 $pesananAktif = Order::where('pengguna_id', Auth::id())
                     ->whereIn('status', Order::ACTIVE_STATUSES)
                     ->count();
@@ -266,6 +269,8 @@ Route::get('/pesanan/{order}', function ($orderParam) {
 
     if ($order->isPaymentExpired()) {
         $order->markAsExpired();
+    } else {
+        app(MidtransService::class)->refreshPendingOrders([$order]);
     }
 
     $pesananAktif = Order::where('pengguna_id', Auth::id())

@@ -50,13 +50,16 @@ class MidtransWebhookController extends Controller
             return response()->json(['message' => 'Invalid signature.'], 403);
         }
 
-        // -- 3. Lookup payment attempt by midtrans_order_id or order code -----
+        // -- 3. Lookup payment attempt by midtrans_order_id, order code, or transaction_id -----
         $payment = Payment::where('midtrans_order_id', $payload['order_id'])->first();
         if (! $payment) {
             $order = Order::where('kode_pesanan', $payload['order_id'])->first();
             if ($order) {
                 $payment = $order->payments()->latest('id_pembayaran')->first();
             }
+        }
+        if (! $payment && ! empty($payload['transaction_id']) && is_string($payload['transaction_id'])) {
+            $payment = Payment::where('transaction_id', $payload['transaction_id'])->first();
         }
 
         if (! $payment) {

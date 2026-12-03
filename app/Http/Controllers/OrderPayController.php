@@ -74,8 +74,9 @@ class OrderPayController extends Controller
                 return;
             }
 
-            $statusData = $this->midtransService->getTransactionStatus($activePayment->midtrans_order_id);
-            if ($statusData !== null) {
+            $expectedOrderId = $activePayment->midtrans_order_id ?: $order->code;
+            $statusData = $this->midtransService->getTransactionStatus($expectedOrderId, $activePayment->snap_token);
+            if ($statusData !== null && ($statusData['order_id'] ?? null) === $expectedOrderId) {
                 $this->processor->apply($activePayment, $statusData);
             }
         } catch (\Throwable $e) {

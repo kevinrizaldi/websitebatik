@@ -23,12 +23,21 @@ class OrderController extends Controller
     /**
      * List orders belonging to the authenticated user.
      */
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, MidtransService $midtrans): JsonResponse
     {
         $status = $request->query('status');
         if (is_string($status) && $status !== '') {
             $status = OrderStatus::normalize($status);
         }
+
+        $pendingMidtransOrders = $request->user()
+            ->orders()
+            ->paymentPending()
+            ->with('payments')
+            ->latest()
+            ->take(5)
+            ->get();
+        $midtrans->refreshPendingOrders($pendingMidtransOrders);
 
         $orders = $request->user()
             ->orders()
@@ -47,13 +56,14 @@ class OrderController extends Controller
     /**
      * Show a single order owned by the authenticated user.
      */
-    public function show(Request $request, Order $order): JsonResponse
+    public function show(Request $request, Order $order, MidtransService $midtrans): JsonResponse
     {
         if ((int) $order->user_id !== (int) $request->user()->id) {
             return response()->json(['message' => 'Tidak diizinkan.'], 403);
         }
 
-        $order->load(['items.product', 'shipment', 'reviews']);
+        $order->load(['items.product', 'shipment', 'reviews', 'payments']);
+        $midtrans->refreshPendingOrders([$order]);
 
         return response()->json([
             'data' => $this->formatOrder($order),

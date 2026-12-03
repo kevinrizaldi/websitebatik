@@ -45,8 +45,10 @@ class PaymentSyncController extends Controller
             return response()->json(['message' => 'Tidak ada percobaan pembayaran aktif.'], 404);
         }
 
+        $expectedOrderId = $payment->midtrans_order_id ?: $order->code;
+
         try {
-            $statusResponse = $this->midtransService->getTransactionStatus($payment->midtrans_order_id);
+            $statusResponse = $this->midtransService->getTransactionStatus($expectedOrderId, $payment->snap_token);
         } catch (\Exception $e) {
             Log::warning('PaymentSync: Midtrans GET-status failed', [
                 'order_id' => $order->id,
@@ -68,7 +70,7 @@ class PaymentSyncController extends Controller
         }
 
         // Verify the status response belongs to our attempt (not a stale/different order id).
-        if (($statusResponse['order_id'] ?? null) !== $payment->midtrans_order_id) {
+        if (($statusResponse['order_id'] ?? null) !== $expectedOrderId) {
             // Mismatch: ignore the response and return current state.
             $payment->refresh();
 

@@ -27,6 +27,13 @@ class MidtransService
         $this->snapUrl = (string) config('midtrans.snap_url');
     }
 
+    protected function hasConfiguredServerKey(): bool
+    {
+        return ! empty($this->serverKey)
+            && ! str_contains($this->serverKey, 'demo-key')
+            && ! str_contains($this->serverKey, 'YOUR_KEY');
+    }
+
     /**
      * Create Snap Token for an Order.
      *
@@ -34,9 +41,7 @@ class MidtransService
      */
     public function createSnapTransaction(Order $order): array
     {
-        $hasRealKey = ! empty($this->serverKey)
-            && ! str_contains($this->serverKey, 'demo-key')
-            && ! str_contains($this->serverKey, 'YOUR_KEY');
+        $hasRealKey = $this->hasConfiguredServerKey();
 
         // Reuse stored token, except MOCK fallback tokens which are regenerated
         // once real API credentials are configured.
@@ -117,7 +122,7 @@ class MidtransService
         $token = null;
         $redirectUrl = null;
 
-        if (! empty($this->serverKey) && ! str_contains($this->serverKey, 'demo-key') && ! str_contains($this->serverKey, 'YOUR_KEY')) {
+        if ($this->hasConfiguredServerKey()) {
             try {
                 $response = Http::withBasicAuth($this->serverKey, '')
                     ->withHeaders(['Content-Type' => 'application/json', 'Accept' => 'application/json'])
@@ -148,9 +153,16 @@ class MidtransService
         }
 
         // Store or update Payment record
+        $existingPayment = $order->pembayaran;
+        $midtransOrderId = $existingPayment?->midtrans_order_id;
+        if (empty($midtransOrderId) && ! Payment::where('midtrans_order_id', $order->code)->exists()) {
+            $midtransOrderId = $order->code;
+        }
+
         Payment::updateOrCreate(
             ['pesanan_id' => $order->id_pesanan],
             [
+                'midtrans_order_id' => $midtransOrderId,
                 'metode_pembayaran' => $order->payment_method ?? 'Midtrans Gateway',
                 'status_pembayaran' => $order->isCountedAsPaid() ? Payment::STATUS_PAID : Payment::STATUS_PENDING,
                 'jumlah_bayar' => $order->total_price,
@@ -166,38 +178,49 @@ class MidtransService
     }
 
     /**
-     * Process webhook notification from Midtrans.
+     * Process webhook notification or authenticated GET-status payload from Midtrans.
      *
      * @param  array<string, mixed>  $notification
      */
-    public function handleNotification(array $notification): ?Order
+    public function handleNotification(array $notification, bool $verifySignature = true): ?Order
     {
         $orderId = $notification['order_id'] ?? null;
-        $statusCode = $notification['status_code'] ?? '';
-        $grossAmount = $notification['gross_amount'] ?? '';
-        $signatureKey = $notification['signature_key'] ?? '';
-        $transactionStatus = $notification['transaction_status'] ?? '';
-        $fraudStatus = $notification['fraud_status'] ?? '';
-        $paymentType = $notification['payment_type'] ?? 'midtrans';
+        $statusCode = (string) ($notification['status_code'] ?? '');
+        $grossAmount = (string) ($notification['gross_amount'] ?? '');
+        $signatureKey = (string) ($notification['signature_key'] ?? '');
+        $transactionStatus = (string) ($notification['transaction_status'] ?? '');
+        $fraudStatus = (string) ($notification['fraud_status'] ?? '');
+        $paymentType = (string) ($notification['payment_type'] ?? 'midtrans');
+        $transactionId = isset($notification['transaction_id']) && is_string($notification['transaction_id'])
+            ? $notification['transaction_id']
+            : null;
 
-        if (! $orderId) {
+        if (! $orderId || ! is_string($orderId)) {
             return null;
+        }
+
+        // Verify signature for untrusted incoming webhook calls when server key is configured
+        if ($verifySignature && ! empty($this->serverKey)) {
+            $expectedSignature = hash('sha512', $orderId.$statusCode.$grossAmount.$this->serverKey);
+            if (! hash_equals($expectedSignature, $signatureKey)) {
+                Log::warning("Midtrans signature mismatch for order {$orderId}");
+
+                return null;
+            }
         }
 
         /** @var Order|null $order */
         $order = Order::where('kode_pesanan', $orderId)->first();
         if (! $order) {
-            return null;
+            $matchedPayment = Payment::where('midtrans_order_id', $orderId)->with('order')->first();
+            if (! $matchedPayment && $transactionId) {
+                $matchedPayment = Payment::where('transaction_id', $transactionId)->with('order')->first();
+            }
+            $order = $matchedPayment?->order;
         }
 
-        // Verify signature if remote server key is configured
-        if (! empty($this->serverKey)) {
-            $expectedSignature = hash('sha512', $orderId.$statusCode.$grossAmount.$this->serverKey);
-            if (! hash_equals($expectedSignature, (string) $signatureKey)) {
-                Log::warning("Midtrans signature mismatch for order {$orderId}");
-
-                return null;
-            }
+        if (! $order) {
+            return null;
         }
 
         // Verify gross amount matches the order total price exactly
@@ -256,11 +279,12 @@ class MidtransService
         }
 
         $statusChanged = $orderStatus !== $order->status;
+        $methodLabel = $this->formatPaymentMethodLabel($paymentType, $notification);
 
         // Update Order
         $orderUpdate = [
             'status' => $orderStatus,
-            'metode_pembayaran' => 'Midtrans ('.strtoupper($paymentType).')',
+            'metode_pembayaran' => $methodLabel,
         ];
         if ($orderStatus === Order::STATUS_WAITING_PROCESS) {
             $orderUpdate['status_pembayaran'] = Order::PAYMENT_PAID;
@@ -279,17 +303,37 @@ class MidtransService
         }
 
         // Update or create Payment record
-        Payment::updateOrCreate(
-            ['pesanan_id' => $order->id_pesanan],
-            [
-                'metode_pembayaran' => 'Midtrans ('.strtoupper($paymentType).')',
-                'status_pembayaran' => $paymentStatus,
-                'jumlah_bayar' => (float) $grossAmount ?: $order->total_price,
-                'tanggal_bayar' => $paymentStatus === Payment::STATUS_PAID ? now() : null,
-                'transaction_id' => $notification['transaction_id'] ?? null,
-                'payment_response' => $notification,
-            ]
-        );
+        $existingPayment = Payment::where('midtrans_order_id', $orderId)->first() ?? $order->pembayaran;
+        $extractedDetails = app(\App\Services\Midtrans\MidtransService::class)->extractPaymentDetails($notification);
+        $mergedDetails = ! empty($extractedDetails)
+            ? array_merge($existingPayment?->detail_pembayaran ?? [], $extractedDetails)
+            : $existingPayment?->detail_pembayaran;
+
+        $midtransOrderId = $existingPayment?->midtrans_order_id;
+        if (empty($midtransOrderId)) {
+            $candidate = $order->code;
+            if (! Payment::where('midtrans_order_id', $candidate)->exists()) {
+                $midtransOrderId = $candidate;
+            }
+        }
+
+        $paymentAttributes = [
+            'pesanan_id' => $order->id_pesanan,
+            'midtrans_order_id' => $midtransOrderId,
+            'metode_pembayaran' => Str::limit($methodLabel, 50, ''),
+            'status_pembayaran' => $paymentStatus,
+            'jumlah_bayar' => (float) $grossAmount ?: $order->total_price,
+            'tanggal_bayar' => $paymentStatus === Payment::STATUS_PAID ? ($existingPayment?->tanggal_bayar ?? now()) : null,
+            'transaction_id' => $transactionId ?? $existingPayment?->transaction_id,
+            'detail_pembayaran' => $mergedDetails,
+            'payment_response' => $notification,
+        ];
+
+        if ($existingPayment) {
+            $existingPayment->update($paymentAttributes);
+        } else {
+            Payment::create($paymentAttributes);
+        }
 
         // Ensure Pengiriman record is initialized
         $order->getOrInitPengiriman();
@@ -298,14 +342,59 @@ class MidtransService
     }
 
     /**
-     * Tarik status terbaru dari Midtrans GET-status API lalu terapkan
-     * pemetaan yang sama seperti webhook. Dipakai saat webhook tidak bisa
-     * menjangkau server (mis. localhost) — dipanggil saat membuka halaman
-     * pembayaran dan saat kembali dari popup Snap.
+     * Format a human-readable payment method label (including VA bank such as SEABANK).
+     *
+     * @param  array<string, mixed>  $notification
+     */
+    protected function formatPaymentMethodLabel(string $paymentType, array $notification): string
+    {
+        $normalizedType = strtolower(trim($paymentType));
+        if ($normalizedType === 'bank_transfer' && ! empty($notification['va_numbers'][0]['bank'])) {
+            $bank = strtoupper((string) $notification['va_numbers'][0]['bank']);
+
+            return Str::limit("Midtrans ({$bank} VA)", 50, '');
+        }
+
+        return Str::limit('Midtrans ('.strtoupper($paymentType ?: 'midtrans').')', 50, '');
+    }
+
+    /**
+     * Query Midtrans Core API v2 status endpoint for an order ID or transaction ID.
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function fetchCoreV2TransactionStatus(string $identifier): ?array
+    {
+        $base = $this->isProduction ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
+        $response = Http::withBasicAuth($this->serverKey, '')
+            ->withHeaders(['Accept' => 'application/json'])
+            ->timeout(8)
+            ->get($base.'/v2/'.urlencode($identifier).'/status');
+
+        if (! $response->successful()) {
+            return null;
+        }
+
+        $json = $response->json();
+        if (
+            ! is_array($json)
+            || (string) ($json['status_code'] ?? '') === '404'
+            || empty($json['transaction_status'])
+            || empty($json['order_id'])
+        ) {
+            return null;
+        }
+
+        return $json;
+    }
+
+    /**
+     * Tarik status terbaru dari Midtrans (Core API v2 lalu fallback ke Snap Status API)
+     * dan terapkan pemetaan status yang sama seperti webhook.
      */
     public function refreshFromMidtrans(Order $order): ?Order
     {
-        if (empty($this->serverKey) || str_contains($this->serverKey, 'demo-key') || str_contains($this->serverKey, 'YOUR_KEY')) {
+        if (! $this->hasConfiguredServerKey()) {
             return null;
         }
 
@@ -314,21 +403,104 @@ class MidtransService
         }
 
         try {
-            $base = $this->isProduction ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
-            $response = Http::withBasicAuth($this->serverKey, '')
-                ->withHeaders(['Accept' => 'application/json'])
-                ->timeout(10)
-                ->get($base.'/v2/'.urlencode($order->code).'/status');
+            $order->loadMissing('payments');
+            $payments = $order->payments->sortByDesc('id_pembayaran');
 
-            if (! $response->successful()) {
-                return null;
+            $candidateOrderIds = array_values(array_unique(array_filter(array_merge(
+                $payments->pluck('midtrans_order_id')->all(),
+                [$order->code]
+            ))));
+
+            foreach ($candidateOrderIds as $candidateId) {
+                $v2Payload = $this->fetchCoreV2TransactionStatus((string) $candidateId);
+                if ($v2Payload !== null && ($v2Payload['order_id'] ?? null) === $candidateId) {
+                    return $this->handleNotification($v2Payload, verifySignature: false);
+                }
             }
 
-            return $this->handleNotification($response->json() ?? []);
+            $snapHelper = app(\App\Services\Midtrans\MidtransService::class);
+            $snapTokens = array_values(array_unique(array_filter(
+                $payments->pluck('snap_token')->all(),
+                fn ($token) => is_string($token) && $token !== '' && ! str_starts_with($token, 'MOCK_SNAP_')
+            )));
+
+            foreach ($snapTokens as $snapToken) {
+                $snapPayload = $snapHelper->getSnapTransactionStatus(
+                    $snapToken,
+                    $candidateOrderIds,
+                    $this->serverKey,
+                    $this->snapUrl,
+                    throwOnError: false
+                );
+                if ($snapPayload !== null) {
+                    return $this->handleNotification($snapPayload, verifySignature: false);
+                }
+            }
+
+            foreach ($payments as $payment) {
+                if (empty($payment->transaction_id)) {
+                    continue;
+                }
+                $v2ByTx = $this->fetchCoreV2TransactionStatus((string) $payment->transaction_id);
+                if ($v2ByTx !== null && ($v2ByTx['transaction_id'] ?? null) === $payment->transaction_id) {
+                    $v2ByTx['order_id'] = $payment->midtrans_order_id ?: $order->code;
+
+                    return $this->handleNotification($v2ByTx, verifySignature: false);
+                }
+            }
+
+            return null;
         } catch (Exception $e) {
             Log::warning("Midtrans status refresh failed for order {$order->code}: ".$e->getMessage());
 
             return null;
+        }
+    }
+
+    /**
+     * Refresh status for unpaid non-expired orders that already started a real Midtrans attempt.
+     *
+     * @param  iterable<int, Order>  $orders
+     */
+    public function refreshPendingOrders(iterable $orders, int $limit = 5): void
+    {
+        if (! $this->hasConfiguredServerKey()) {
+            return;
+        }
+
+        $checked = 0;
+        foreach ($orders as $order) {
+            if ($checked >= $limit) {
+                break;
+            }
+
+            if ($order->status !== Order::STATUS_UNPAID || $order->isPaymentExpired()) {
+                continue;
+            }
+
+            $hasMidtransAttempt = $order->payments->contains(function (Payment $payment): bool {
+                $hasToken = is_string($payment->snap_token)
+                    && $payment->snap_token !== ''
+                    && ! str_starts_with($payment->snap_token, 'MOCK_SNAP_');
+
+                return $payment->status_pembayaran === Payment::STATUS_PENDING
+                    && ($hasToken || ! empty($payment->midtrans_order_id) || ! empty($payment->transaction_id));
+            });
+
+            if (! $hasMidtransAttempt) {
+                continue;
+            }
+
+            $checked++;
+
+            try {
+                $refreshed = $this->refreshFromMidtrans($order);
+                if ($refreshed !== null) {
+                    $order->refresh();
+                }
+            } catch (\Throwable $e) {
+                Log::warning("Auto-sync Midtrans skipped for order {$order->code}: ".$e->getMessage());
+            }
         }
     }
 }

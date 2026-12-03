@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Midtrans\Config as MidtransConfig;
@@ -432,28 +433,121 @@ class MidtransService
     }
 
     /**
+     * Query Midtrans Snap Status API by snap_token.
+     *
+     * Used as fallback when Core API /v2/{order_id}/status returns 404 (such as
+     * Midtrans Sandbox OpenAPI Virtual Account / SeaBank transactions that are
+     * indexed under the Snap token rather than the merchant order_id).
+     *
+     * @param  string|string[]  $expectedOrderIds
+     * @return array<string, mixed>|null
+     */
+    public function getSnapTransactionStatus(
+        string $snapToken,
+        string|array $expectedOrderIds = [],
+        ?string $serverKey = null,
+        ?string $snapBaseUrl = null,
+        bool $throwOnError = true,
+    ): ?array {
+        if ($snapToken === '' || str_starts_with($snapToken, 'MOCK_SNAP_')) {
+            return null;
+        }
+
+        $key = $serverKey ?: (string) config('midtrans.server_key');
+        if ($key === '') {
+            return null;
+        }
+
+        $base = rtrim(
+            $snapBaseUrl ?: (string) config('midtrans.snap_url') ?: (config('midtrans.is_production')
+                ? 'https://app.midtrans.com/snap/v1/transactions'
+                : 'https://app.sandbox.midtrans.com/snap/v1/transactions'),
+            '/'
+        );
+        $url = $base.'/'.urlencode($snapToken).'/status';
+
+        $response = Http::withBasicAuth($key, '')
+            ->withHeaders(['Accept' => 'application/json'])
+            ->timeout(8)
+            ->get($url);
+
+        if ($response->status() === 404) {
+            return null;
+        }
+
+        if (! $response->successful()) {
+            if ($throwOnError) {
+                throw new \RuntimeException("Midtrans Snap status request failed with HTTP {$response->status()}");
+            }
+
+            return null;
+        }
+
+        $payload = $response->json();
+        if (
+            ! is_array($payload)
+            || (string) ($payload['status_code'] ?? '') === '404'
+            || ! isset($payload['transaction_status'])
+            || ! is_string($payload['transaction_status'])
+            || $payload['transaction_status'] === ''
+        ) {
+            return null;
+        }
+
+        $allowedIds = array_values(array_filter(
+            is_array($expectedOrderIds) ? $expectedOrderIds : [$expectedOrderIds],
+            fn ($id) => is_string($id) && $id !== ''
+        ));
+
+        if (! empty($allowedIds) && ! in_array($payload['order_id'] ?? null, $allowedIds, true)) {
+            return null;
+        }
+
+        return $payload;
+    }
+
+    /**
      * The ONLY method that calls the real Midtrans GET-status API.
      * Returns the raw response array, or null when Midtrans returns 404 (no transaction yet).
+     * Falls back to Snap Status API when $snapToken is given and Core API v2 returns 404.
      * Kept as a separate public method so tests can mock it.
      *
      * @return array<string, mixed>|null
      *
      * @throws \Exception on non-404 API failure.
      */
-    public function getTransactionStatus(string $midtransOrderId): ?array
+    public function getTransactionStatus(string $midtransOrderId, ?string $snapToken = null): ?array
     {
         $this->configure();
 
+        $status = null;
+
         try {
             $response = Transaction::status($midtransOrderId);
+            $normalized = $this->normalizeSdkResponse($response);
 
-            return $this->normalizeSdkResponse($response);
-        } catch (\Exception $e) {
-            if ((int) $e->getCode() === 404) {
-                return null; // transaction not yet created at Midtrans
+            if (
+                ! empty($normalized)
+                && (string) ($normalized['status_code'] ?? '') !== '404'
+                && ! empty($normalized['transaction_status'])
+            ) {
+                $status = $normalized;
             }
-            throw $e;
+        } catch (\Exception $e) {
+            if ((int) $e->getCode() !== 404) {
+                throw $e;
+            }
         }
+
+        if ($status !== null) {
+            return $status;
+        }
+
+        if (is_string($snapToken) && $snapToken !== '') {
+            return $this->getSnapTransactionStatus($snapToken, [$midtransOrderId], throwOnError: true);
+        }
+
+        return null;
     }
 
     /**
