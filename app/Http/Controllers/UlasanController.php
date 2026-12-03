@@ -29,7 +29,7 @@ class UlasanController extends Controller
 
     /**
      * Store customer product review.
-     * PRD: ulasan hanya dapat diberikan setelah pesanan selesai (diterima)
+     * Ulasan hanya dapat diberikan setelah pesanan selesai (diterima)
      * dan produk tersebut ada dalam pesanan yang selesai.
      */
     public function store(Request $request): JsonResponse|RedirectResponse
