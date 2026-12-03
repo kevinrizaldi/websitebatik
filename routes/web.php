@@ -18,151 +18,18 @@ use App\Http\Controllers\PaymentChangeMethodController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentQrController;
 use App\Http\Controllers\PaymentSyncController;
+use App\Http\Controllers\PesananController;
 use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RajaOngkirController;
+use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\UlasanController as CustomerUlasanController;
-use App\Models\Category;
-use App\Models\Order;
-use App\Models\Product;
-use App\Models\Review;
-use App\Services\MidtransService;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
 
-Route::get('/', function () {
-    if (Auth::check() && Auth::user()->isAdmin()) {
-        return redirect()->route('dashboard');
-    }
-
-    $produks = collect();
-    $produkTerbaru = collect();
-    $produkRating = collect();
-    $bannerProduk = collect();
-    $kategoris = collect();
-    try {
-        $approvedReviews = static fn ($query) => $query->where('status', 'Disetujui');
-
-        if (Schema::hasTable('produk')) {
-            $produks = Product::query()
-                ->where('status', '!=', 'Diarsipkan')
-                ->where('unggulan', true)
-                ->withAvg(['reviews as avg_rating' => $approvedReviews], 'rating')
-                ->withCount(['reviews as approved_reviews_count' => $approvedReviews])
-                ->withTerjual()
-                ->latest()
-                ->take(8)
-                ->get();
-        }
-        if (Schema::hasTable('produk')) {
-            // Prioritaskan produk utama (unggulan) pilihan admin untuk carousel banner
-            $featuredProduk = Product::query()
-                ->where('status', '!=', 'Diarsipkan')
-                ->where('unggulan', true)
-                ->withAvg(['reviews as avg_rating' => $approvedReviews], 'rating')
-                ->latest()
-                ->take(4)
-                ->get();
-
-            $bannerProduk = $featuredProduk;
-
-            if ($bannerProduk->count() < 4) {
-                $remainingNeeded = 4 - $bannerProduk->count();
-                $additionalProduk = Product::query()
-                    ->where('status', '!=', 'Diarsipkan')
-                    ->whereNotIn('kode_produk', $bannerProduk->modelKeys())
-                    ->withAvg(['reviews as avg_rating' => $approvedReviews], 'rating')
-                    ->latest()
-                    ->take($remainingNeeded)
-                    ->get();
-
-                $bannerProduk = $bannerProduk
-                    ->concat($additionalProduk)
-                    ->unique('kode_produk')
-                    ->values();
-            }
-        }
-        if (Schema::hasTable('kategori')) {
-            $kategoris = Category::withCount('produks')->orderBy('nama_kategori')->get();
-        }
-    } catch (Throwable $e) {
-        Log::warning('Error loading homepage data: '.$e->getMessage(), ['exception' => $e]);
-        $produks = collect();
-        $produkTerbaru = collect();
-        $produkRating = collect();
-        $bannerProduk = collect();
-        $kategoris = collect();
-    }
-
-    return view('welcome', compact('produks', 'produkTerbaru', 'produkRating', 'bannerProduk', 'kategoris'));
-})->name('home');
-
-$catalogHandler = function () {
-    $produks = collect();
-    $kategoris = collect();
-    try {
-        if (Schema::hasTable('produk')) {
-            $approvedReviews = static fn ($query) => $query->where('status', 'Disetujui');
-            $produks = Product::query()
-                ->where('status', '!=', 'Diarsipkan')
-                ->withAvg(['reviews as avg_rating' => $approvedReviews], 'rating')
-                ->withCount(['reviews as approved_reviews_count' => $approvedReviews])
-                ->withTerjual()
-                ->latest()
-                ->get();
-        }
-        if (Schema::hasTable('kategori')) {
-            $kategoris = Category::withCount('produks')->orderBy('nama_kategori')->get();
-        }
-    } catch (Throwable $e) {
-        Log::warning('Error loading produk catalog: '.$e->getMessage(), ['exception' => $e]);
-        $produks = collect();
-        $kategoris = collect();
-    }
-
-    return view('koleksi', compact('produks', 'kategoris'));
-};
-
-Route::get('/koleksi', $catalogHandler)->name('koleksi.index');
+Route::get('/', [StorefrontController::class, 'home'])->name('home');
+Route::get('/koleksi', [StorefrontController::class, 'koleksi'])->name('koleksi.index');
 Route::get('/produk', fn () => redirect()->route('koleksi.index', request()->query()));
-
-Route::get('/produk-detail/{id?}', function ($id = null) {
-    if (! $id) {
-        abort(404);
-    }
-
-    $produk = Product::find($id);
-    if (! $produk) {
-        abort(404);
-    }
-
-    $produksTerkait = collect();
-    $ulasans = collect();
-    $ratingAvg = 0;
-    $ratingCount = 0;
-    $ratingBars = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
-
-    try {
-        $produksTerkait = Product::where('kode_produk', '!=', $produk->kode_produk)->latest()->take(4)->get();
-
-        if (Schema::hasTable('ulasan')) {
-            $approved = Review::where('kode_produk', $produk->kode_produk)->where('status', 'Disetujui');
-            $ulasans = (clone $approved)->latest()->take(6)->get();
-            $ratingCount = (clone $approved)->count();
-            $ratingAvg = $ratingCount > 0 ? round((float) (clone $approved)->avg('rating'), 1) : 0;
-            foreach ([5, 4, 3, 2, 1] as $star) {
-                $ratingBars[$star] = (clone $approved)->where('rating', $star)->count();
-            }
-        }
-    } catch (Throwable $e) {
-        Log::warning('Error loading product detail relations: '.$e->getMessage(), ['exception' => $e]);
-        $produksTerkait = collect();
-        $ulasans = collect();
-    }
-
-    return view('produk-detail', compact('produk', 'produksTerkait', 'ulasans', 'ratingAvg', 'ratingCount', 'ratingBars'));
-})->name('produk.detail');
+Route::get('/produk-detail/{id?}', [StorefrontController::class, 'produkDetail'])->name('produk.detail');
 
 Route::get('/keranjang', [CartController::class, 'index'])->name('keranjang.index');
 Route::post('/keranjang/tambah', [CartController::class, 'store'])
@@ -197,88 +64,8 @@ Route::get('/alamat/geocode', [AlamatController::class, 'geocode'])->name('alama
 Route::get('/alamat/reverse-geocode', [AlamatController::class, 'reverseGeocode'])->name('alamat.reverse-geocode');
 Route::get('/alamat/ip-location', [AlamatController::class, 'ipLocation'])->name('alamat.ip-location');
 
-Route::get('/pesanan', function () {
-    $orders = collect();
-    $reviewedIds = [];
-    $reviewedPairs = [];
-    $reviewMap = [];
-    try {
-        if (Schema::hasTable('pesanan')) {
-            if (Auth::check()) {
-                $orders = Order::with(['items.produk', 'payments'])
-                    ->where('pengguna_id', Auth::id())
-                    ->latest()
-                    ->get();
-
-                foreach ($orders as $ord) {
-                    if ($ord->isPaymentExpired()) {
-                        $ord->markAsExpired();
-                    }
-                }
-
-                app(MidtransService::class)->refreshPendingOrders($orders);
-
-                $pesananAktif = Order::where('pengguna_id', Auth::id())
-                    ->whereIn('status', Order::ACTIVE_STATUSES)
-                    ->count();
-
-                if (Schema::hasTable('ulasan')) {
-                    $myReviews = Review::where('pengguna_id', Auth::id())->get(['id_ulasan', 'pesanan_id', 'kode_produk', 'rating', 'komentar']);
-                    $reviewedIds = $myReviews->pluck('kode_produk')->all();
-                    $reviewedPairs = $myReviews->whereNotNull('pesanan_id')->groupBy('pesanan_id')
-                        ->map(fn ($rows) => $rows->pluck('kode_produk')->all())
-                        ->all();
-                    foreach ($myReviews as $review) {
-                        if ($review->order_id) {
-                            $reviewMap[$review->order_id][$review->kode_produk] = [
-                                'id' => $review->id,
-                                'rating' => $review->rating,
-                                'comment' => $review->comment,
-                            ];
-                        }
-                    }
-                }
-            } else {
-                $orders = collect();
-                $pesananAktif = 0;
-            }
-        }
-    } catch (Throwable $e) {
-        $orders = collect();
-        $pesananAktif = 0;
-    }
-
-    return view('pesanan', compact('orders', 'reviewedIds', 'reviewedPairs', 'reviewMap', 'pesananAktif'));
-})->name('pesanan.index');
-
-Route::get('/pesanan/{order}', function ($orderParam) {
-    if (! Auth::check()) {
-        return redirect()->route('login');
-    }
-
-    $cleanParam = trim(ltrim((string) $orderParam, '#'));
-
-    $order = Order::with(['items.produk', 'shipment', 'payments', 'user'])
-        ->where('pengguna_id', Auth::id())
-        ->where(function ($q) use ($cleanParam, $orderParam) {
-            $q->where('kode_pesanan', $orderParam)
-                ->orWhere('kode_pesanan', $cleanParam)
-                ->orWhere('id_pesanan', is_numeric($cleanParam) ? (int) $cleanParam : 0);
-        })
-        ->firstOrFail();
-
-    if ($order->isPaymentExpired()) {
-        $order->markAsExpired();
-    } else {
-        app(MidtransService::class)->refreshPendingOrders([$order]);
-    }
-
-    $pesananAktif = Order::where('pengguna_id', Auth::id())
-        ->whereIn('status', Order::ACTIVE_STATUSES)
-        ->count();
-
-    return view('pesanan-detail', compact('order', 'pesananAktif'));
-})->name('pesanan.show');
+Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
+Route::get('/pesanan/{order}', [PesananController::class, 'show'])->name('pesanan.show');
 
 Route::get('/pesanan-detail/{order}', fn ($order) => redirect()->route('pesanan.show', $order));
 

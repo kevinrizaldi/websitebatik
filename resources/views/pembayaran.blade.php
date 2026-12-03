@@ -170,7 +170,7 @@
 
                         <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
                             <span>Butuh bantuan pembayaran?</span>
-                            <a href="https://wa.me/6281234567890" target="_blank" class="font-bold text-[#201A17] hover:text-[#B58742] transition">
+                            <a href="https://wa.me/6285854209209" target="_blank" class="font-bold text-[#201A17] hover:text-[#B58742] transition">
                                 WhatsApp CS &rarr;
                             </a>
                         </div>

@@ -33,7 +33,7 @@
                 <h4 class="font-bold text-stone-900 text-sm mb-3 whitespace-nowrap">Saluran Penjualan Resmi</h4>
                 <ul class="space-y-2.5 text-xs sm:text-sm text-stone-600">
                     <li>
-                        <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 hover:text-stone-900 transition whitespace-nowrap">
+                        <a href="https://wa.me/6285854209209" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 hover:text-stone-900 transition whitespace-nowrap">
                             <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                                 <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.592 2.654-.696c1.029.575 1.767.877 2.806.877 3.18 0 5.766-2.586 5.767-5.766.001-3.18-2.585-5.76-5.767-5.76zm3.377 8.21c-.14.394-.814.733-1.125.782-.311.049-.714.072-2.029-.446-1.677-.661-2.738-2.383-2.822-2.495-.084-.112-.68-1.027-.68-1.958s.484-1.39.656-1.577c.172-.187.375-.233.5-.233.125 0 .25.002.359.007.115.006.269-.044.421.322.157.377.534 1.306.581 1.401.047.095.078.206.016.33-.062.125-.094.203-.187.312-.093.109-.197.243-.281.326-.094.094-.192.196-.083.383.109.187.484.799 1.039 1.293.714.636 1.316.833 1.503.926.187.094.297.078.406-.047.109-.125.469-.547.594-.734.125-.187.25-.156.422-.094.172.062 1.094.516 1.281.609.188.094.313.141.359.219.047.078.047.453-.093.847z"/>
                             </svg>
@@ -91,7 +91,7 @@
 
         <!-- Bottom Copyright Line -->
         <div class="pt-6 border-t border-[#ECE4D8] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
-            <p>&copy; 2025 Hamzah Style. All rights reserved.</p>
+            <p>&copy; {{ date('Y') }} Hamzah Style. All rights reserved.</p>
             <p>Made with pride in Indonesia</p>
         </div>
     </div>

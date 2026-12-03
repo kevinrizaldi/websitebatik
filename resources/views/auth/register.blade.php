@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>Daftar Akun | Hamzah Store</title>
+    <title>Daftar Akun | Hamzah Style</title>
     <x-favicon />
 
     <!-- Google Fonts: Poppins -->

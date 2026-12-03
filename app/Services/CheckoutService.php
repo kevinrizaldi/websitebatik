@@ -80,17 +80,16 @@ class CheckoutService
     }
 
     /**
-     * Calculate subtotal, voucher discount, shipping, and grand total.
+     * Calculate subtotal, shipping, and grand total.
      *
      * @param  Collection<int, CartItem>  $cartItems
      * @return array{
      *     subtotal: float,
-     *     discount: float,
      *     shipping: float,
      *     grand_total: float
      * }
      */
-    public function calculateOrderTotals(Collection $cartItems, ?string $voucher = null, ?float $shippingCost = null, ?User $user = null): array
+    public function calculateOrderTotals(Collection $cartItems, ?float $shippingCost = null): array
     {
         $subtotal = 0.0;
         foreach ($cartItems as $item) {
@@ -98,43 +97,19 @@ class CheckoutService
             $subtotal += ($price * $item->qty);
         }
 
-        $discount = 0.0;
-        $voucherInput = strtoupper(trim((string) $voucher));
-        if (in_array($voucherInput, ['SIRKULAR50K', 'LESTARI50K', 'LESTARICAPSULE'], true) && $subtotal >= 200000) {
-            $alreadyUsed = false;
-            if ($user && $user->exists) {
-                $alreadyUsed = Order::where('pengguna_id', $user->id)
-                    ->where('alamat', 'like', "%[Voucher: {$voucherInput}]%")
-                    ->whereNotIn('status', [Order::STATUS_CANCELLED, 'Dibatalkan'])
-                    ->exists();
-            }
-
-            if (! $alreadyUsed) {
-                $discount = 50000.0;
-            }
-        }
-
-        $isFreeShipping = ($subtotal >= 955000);
-
-        if ($isFreeShipping) {
-            $shipping = 0.0;
+        // Guard against manipulated shipping costs below safe minimum (e.g. 0 or negative)
+        if ($shippingCost !== null && $shippingCost >= 5000) {
+            $shipping = min((float) $shippingCost, 5000000.0);
         } else {
-            // Guard against manipulated shipping costs below safe minimum (e.g. 0 or negative)
-            if ($shippingCost !== null && $shippingCost >= 5000) {
-                $shipping = min((float) $shippingCost, 5000000.0);
-            } else {
-                $shipping = 20000.0;
-            }
+            $shipping = 20000.0;
         }
 
-        $grandTotal = max(0.0, $subtotal - $discount + $shipping);
+        $grandTotal = max(0.0, $subtotal + $shipping);
 
         return [
             'subtotal' => $subtotal,
-            'discount' => $discount,
             'shipping' => $shipping,
             'grand_total' => $grandTotal,
-            'voucher' => $discount > 0 ? $voucherInput : null,
         ];
     }
 
@@ -173,7 +148,7 @@ class CheckoutService
      * @param  array<string, mixed>  $validated
      * @param  Collection<int, CartItem>  $cartItems
      */
-    public function createOrder(User $user, array $validated, Collection $cartItems, float $grandTotal, float $shipping, ?string $appliedVoucher = null): Order
+    public function createOrder(User $user, array $validated, Collection $cartItems, float $grandTotal, float $shipping): Order
     {
         do {
             $orderCode = 'ORD-'.date('Ymd').'-'.strtoupper(Str::random(6));
@@ -181,10 +156,9 @@ class CheckoutService
 
         $shippingOption = $validated['shipping_option'] ?? 'JNE Reguler';
 
-        return DB::transaction(function () use ($user, $validated, $cartItems, $grandTotal, $orderCode, $shippingOption, $shipping, $appliedVoucher) {
+        return DB::transaction(function () use ($user, $validated, $cartItems, $grandTotal, $orderCode, $shippingOption, $shipping) {
             $notesText = ! empty($validated['notes']) ? ' (Catatan: '.$validated['notes'].')' : '';
-            $voucherTag = ! empty($appliedVoucher) ? ' [Voucher: '.$appliedVoucher.']' : '';
-            $fullAddress = $validated['address'].$notesText.$voucherTag.' [Kurir: '.$shippingOption.']';
+            $fullAddress = $validated['address'].$notesText.' [Kurir: '.$shippingOption.']';
 
             // Lock and re-validate stock for each unique product to prevent race conditions / overselling
             $lockedProducts = [];
